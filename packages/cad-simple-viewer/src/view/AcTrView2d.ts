@@ -5153,6 +5153,21 @@ export class AcTrView2d extends AcEdBaseView {
           continue
         }
 
+        // INSERT whose block table record is not registered yet (LibreDWG used
+        // to append paper-space entities before later BLOCK_RECORD entries).
+        // Committing the empty group as a null batch placeholder permanently
+        // hides the title block; release the claim so a later pass can retry.
+        if (
+          entity instanceof AcDbBlockReference &&
+          !entity.drawableBlockTableRecord
+        ) {
+          threeEntity?.dispose()
+          if (objectId) {
+            this._claimedConvertObjectIds.delete(objectId)
+          }
+          continue
+        }
+
         if (threeEntity) {
           threeEntity.objectId = entity.objectId
           threeEntity.ownerId = entity.ownerId

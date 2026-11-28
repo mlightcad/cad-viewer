@@ -59,6 +59,66 @@ describe('AcPdfDocumentWriter extents', () => {
     expect(size.height).toBeGreaterThan(2000)
   })
 
+  it('frames a title-block INSERT by its sheet box, not its dense stamp leaves', async () => {
+    // Paper-space sheet: A0 frame INSERT (parent box = full sheet) whose
+    // children are mostly stamp/table TEXT in the bottom-right corner, plus
+    // a viewport clip sibling. Leaf-majority clustering used to peel the
+    // frame and frame only the ~400×30 stamp strip.
+    const frame = new AcPdfEntity()
+    frame.box.min.set(1104.77, -367.52)
+    frame.box.max.set(2293.77, 473.48)
+    frame.entityType = 'INSERT'
+    frame.addOp({
+      kind: 'stroke',
+      points: [
+        { x: 1104.77, y: -367.52 },
+        { x: 2293.77, y: 473.48 }
+      ],
+      style: { rgb: { r: 0, g: 0, b: 0 }, opacity: 1, lineWidth: 0 }
+    })
+    for (let row = 0; row < 6; row++) {
+      for (let col = 0; col < 20; col++) {
+        const x0 = 1890 + col * 18
+        const y0 = -350 + row * 5
+        const leaf = entityWithBox(x0, y0, x0 + 16, y0 + 4)
+        frame.addChild(leaf)
+      }
+    }
+
+    const viewport = entityWithBox(1200, -300, 2050, 430)
+    const bytes = await AcPdfDocumentWriter.write([viewport, frame], {
+      insunits: 4,
+      background: 'none'
+    })
+    const size = await pageSize(bytes)
+    // Full A0-ish extents (~1189×841 mm) at mm→pt with 2% padding → both
+    // sides well above the collapsed stamp strip (~1124×85 pt).
+    expect(size.width).toBeGreaterThan(2500)
+    expect(size.height).toBeGreaterThan(2000)
+    expect(size.width / size.height).toBeLessThan(2)
+  })
+
+  it('ignores zero-size paper TEXT points that would otherwise outvote the sheet', async () => {
+    // Mirrors 问题二 layout roots: A0 frame + viewport + many empty TEXT
+    // insertion points near the stamp. Count-majority clustering framed only
+    // those points (~1×60 drawing units).
+    const frame = entityWithBox(1104.77, -367.52, 2293.77, 473.48)
+    const viewport = entityWithBox(1131.66, -274.44, 1985.82, 461.41)
+    const roots = [viewport, frame]
+    for (let i = 0; i < 12; i++) {
+      const x = 2030.6 + i * 0.05
+      const y = -265 + i * 5
+      roots.push(entityWithBox(x, y, x, y))
+    }
+    const bytes = await AcPdfDocumentWriter.write(roots, {
+      insunits: 4,
+      background: 'none'
+    })
+    const size = await pageSize(bytes)
+    expect(size.width).toBeGreaterThan(2500)
+    expect(size.height).toBeGreaterThan(2000)
+  })
+
   it('frames using an explicit fitBox even when drawable union is huge', async () => {
     const entities = [
       entityWithBox(0, 0, 1, 1),

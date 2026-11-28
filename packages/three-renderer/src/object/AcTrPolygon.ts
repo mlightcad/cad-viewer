@@ -17,7 +17,10 @@ import type { AcTrDrawMode } from '../draw/AcTrDrawMode.js'
 import { AcTrRenderContext } from '../renderer/AcTrRenderContext.js'
 import { AcTrBufferGeometryUtil } from '../util/AcTrBufferGeometryUtil.js'
 import { AcTrEntity } from './AcTrEntity.js'
-import { resolveSelfIntersectingHatchLoop } from './AcTrHatchLoopRepair.js'
+import {
+  isFillableHatchLoop,
+  resolveSelfIntersectingHatchLoop
+} from './AcTrHatchLoopRepair.js'
 
 function toVector2(points: AcGePoint2dLike[]): THREE.Vector2[] {
   return points
@@ -109,9 +112,9 @@ export class AcTrPolygon extends AcTrEntity {
         tessellate: { value: () => pointBoundaries }
       }) as AcGeArea2d
     ).buildHierarchy(tessellateOptions)
-    const hasRenderableBoundaries = pointBoundaries.some(
-      loop => loop.length >= 3
-    )
+    // Require a non-zero-area ring after dedup — closed out-and-back line
+    // paths tessellate to length >= 3 but cannot produce fill geometry.
+    const hasRenderableBoundaries = pointBoundaries.some(isFillableHatchLoop)
 
     // Offset tessellated loops in float64 *before* THREE.ShapeGeometry writes
     // Float32Array positions. At |x| ≈ 3.85e7 the float32 ULP is ~4 drawing

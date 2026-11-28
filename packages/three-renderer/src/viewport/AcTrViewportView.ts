@@ -186,11 +186,12 @@ export class AcTrViewportView extends AcTrBaseView {
 
     const dx = Math.abs(viewport.centerPoint.x - viewport.viewCenter.x)
     const dy = Math.abs(viewport.centerPoint.y - viewport.viewCenter.y)
-    // Centers still near the paper rectangle. Tighter than "anywhere inside
-    // the box" so a model viewport whose viewCenter merely lands on the
-    // sheet is not swept in; looser than 1e-6 so a mildly panned paper view
-    // still matches.
-    const rel = 0.25
+    // viewCenter still inside the paper viewport rectangle (half-width /
+    // half-height from centerPoint). Tighter than "anywhere on the sheet"
+    // so a model viewport whose viewCenter merely lands on the sheet is not
+    // swept in; looser than 0.25 so a default panned toward a title-block
+    // stamp still matches.
+    const rel = 0.5
     if (dx >= width * rel || dy >= height * rel) return false
 
     // Paper zoom stays near 1:1. Model viewports that fit large models into

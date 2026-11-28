@@ -95,7 +95,11 @@ function isPannedPaperSpaceDefault(viewport: {
 
   const dx = Math.abs(viewport.centerPoint.x - viewport.viewCenter.x)
   const dy = Math.abs(viewport.centerPoint.y - viewport.viewCenter.y)
-  const rel = 0.25
+  // viewCenter still inside the paper viewport rectangle (half-width /
+  // half-height from centerPoint). Tighter than "anywhere on the sheet";
+  // looser than 0.25 so a default panned toward a title-block stamp still
+  // matches (see 问题二 A0 layout, viewport 15F30).
+  const rel = 0.5
   if (dx >= width * rel || dy >= height * rel) return false
 
   const scale = viewHeight / height
