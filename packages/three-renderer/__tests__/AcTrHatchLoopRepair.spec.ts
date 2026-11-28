@@ -2,6 +2,7 @@ import { AcGePoint2d } from '@mlightcad/data-model'
 
 import {
   hatchLoopHasSelfIntersection,
+  isFillableHatchLoop,
   resolveSelfIntersectingHatchLoop
 } from '../src/object/AcTrHatchLoopRepair'
 
@@ -25,6 +26,27 @@ function hatch14AeFootLoop() {
 describe('AcTrHatchLoopRepair', () => {
   it('detects the T-junction self-intersection in hatch 14AE-style foot', () => {
     expect(hatchLoopHasSelfIntersection(hatch14AeFootLoop())).toBe(true)
+  })
+
+  it('rejects closed out-and-back line paths as non-fillable', () => {
+    // WALL-HATCH handle F from 问题五-2.dwg: two opposite edges on one segment.
+    // Tessellation duplicates the closing vertex so length is 3, but area is 0.
+    const outAndBack = [
+      new AcGePoint2d(50580.45, 17391.67),
+      new AcGePoint2d(50580.45, 17571.67),
+      new AcGePoint2d(50580.45, 17391.67)
+    ]
+    expect(isFillableHatchLoop(outAndBack)).toBe(false)
+  })
+
+  it('accepts a simple triangle as fillable', () => {
+    expect(
+      isFillableHatchLoop([
+        new AcGePoint2d(0, 0),
+        new AcGePoint2d(10, 0),
+        new AcGePoint2d(0, 5)
+      ])
+    ).toBe(true)
   })
 
   it('leaves a simple rectangle unchanged', () => {

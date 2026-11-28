@@ -28,10 +28,15 @@ export function splitDominantCluster(
     return boxes
   }
   const keyed = boxes
-    .map(box => ({
-      value: axis === 'x' ? (box.minX + box.maxX) / 2 : (box.minY + box.maxY) / 2,
-      box
-    }))
+    .map(box => {
+      const w = Math.max(box.maxX - box.minX, 0)
+      const h = Math.max(box.maxY - box.minY, 0)
+      return {
+        value: axis === 'x' ? (box.minX + box.maxX) / 2 : (box.minY + box.maxY) / 2,
+        box,
+        weight: Math.max(w * h, w, h)
+      }
+    })
     .sort((a, b) => a.value - b.value)
   const span = keyed[keyed.length - 1]!.value - keyed[0]!.value
   if (!(span > 0)) {
@@ -51,7 +56,10 @@ export function splitDominantCluster(
   }
   const left = keyed.slice(0, bestIndex)
   const right = keyed.slice(bestIndex)
-  const majority = left.length >= right.length ? left : right
+  // Size-weighted majority so dense title-block labels cannot outvote a sheet.
+  const leftWeight = left.reduce((sum, item) => sum + item.weight, 0)
+  const rightWeight = right.reduce((sum, item) => sum + item.weight, 0)
+  const majority = leftWeight >= rightWeight ? left : right
   const sizes = boxes.map(box =>
     Math.max(box.maxX - box.minX, box.maxY - box.minY, 1e-9)
   )

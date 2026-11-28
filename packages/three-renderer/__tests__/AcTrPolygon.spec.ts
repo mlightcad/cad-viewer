@@ -1,7 +1,8 @@
 import {
   AcGeArea2d,
   AcGePoint2d,
-  AcGePolyline2d
+  AcGePolyline2d,
+  log
 } from '@mlightcad/data-model'
 import * as THREE from 'three'
 
@@ -288,6 +289,31 @@ describe('AcTrPolygon self-intersecting outer with holes', () => {
     expect(isFilledAt(polygon, 8, 4)).toBe(false) // inside hole (right lobe)
     expect(isFilledAt(polygon, 8, 2)).toBe(true) // right lobe outside hole
     expect(isFilledAt(polygon, 2, 2)).toBe(true) // left lobe stays solid
+  })
+})
+
+describe('AcTrPolygon degenerate out-and-back hatch loops', () => {
+  it('does not warn for zero-area closed line paths', () => {
+    // Tessellated as 3 points (closing vertex duplicated) but not fillable —
+    // previously logged "Failed to convert hatch boundaries!" for every such
+    // WALL-HATCH in 问题五-2.dwg.
+    const loop = [
+      new AcGePoint2d(50580.45, 17391.67),
+      new AcGePoint2d(50580.45, 17571.67),
+      new AcGePoint2d(50580.45, 17391.67)
+    ]
+    const area = {
+      tessellate: () => [loop],
+      buildHierarchy: () => ({
+        children: [{ index: 0, children: [] }]
+      })
+    } as unknown as AcGeArea2d
+
+    const warn = jest.spyOn(log, 'warn').mockImplementation(() => {})
+    const polygon = new AcTrPolygon(area, defaultTraits, new AcTrRenderContext())
+    expect(polygon.children).toHaveLength(0)
+    expect(warn).not.toHaveBeenCalledWith('Failed to convert hatch boundaries!')
+    warn.mockRestore()
   })
 })
 

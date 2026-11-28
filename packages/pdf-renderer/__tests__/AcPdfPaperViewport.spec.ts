@@ -85,6 +85,20 @@ describe('AcPdfPaperViewport', () => {
     ).toBe(false)
   })
 
+  it('detects a paper default panned toward a title-block stamp', () => {
+    // 问题二 A0 layout viewport 15F30: dy/height ≈ 0.266 (failed the old 0.25).
+    expect(
+      isDefaultPaperSpaceViewport({
+        centerPoint: { x: 1679.0713435568243, y: 137.0428962326539 },
+        viewCenter: { x: 2060.5196682653436, y: -247.3330288825672 },
+        width: 3606.8621987716556,
+        height: 1446.7975336645854,
+        viewHeight: 310.88394558502023,
+        viewTarget: { x: 0, y: 0 }
+      })
+    ).toBe(true)
+  })
+
   it('does not flag a near-paper 1:1 model viewport with a non-zero viewTarget', () => {
     expect(
       isDefaultPaperSpaceViewport({

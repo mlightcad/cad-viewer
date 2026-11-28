@@ -59,6 +59,30 @@ function openRing(points: AcGePoint2dLike[]): AcGePoint2dLike[] {
 }
 
 /**
+ * True when a tessellated hatch loop can produce a fill polygon.
+ *
+ * DWG hatch paths sometimes store a zero-area out-and-back (two opposite
+ * edges along the same segment, or a closed polyline with only two unique
+ * vertices). Tessellation still yields `length >= 3` because the closing
+ * vertex is duplicated, which previously tripped a false
+ * "Failed to convert hatch boundaries!" warning even though earcut / Shape
+ * geometry correctly produce no fill.
+ */
+export function isFillableHatchLoop(points: AcGePoint2dLike[]): boolean {
+  const ring = openRing(points)
+  if (ring.length < 3) {
+    return false
+  }
+  let twiceArea = 0
+  for (let i = 0; i < ring.length; i++) {
+    const p = ring[i]
+    const q = ring[(i + 1) % ring.length]
+    twiceArea += p.x * q.y - q.x * p.y
+  }
+  return twiceArea !== 0
+}
+
+/**
  * Returns whether the closed loop crosses itself.
  *
  * Hatch edge paths from DWG often meet at T-junctions without inserting a

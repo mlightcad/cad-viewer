@@ -224,6 +224,13 @@ function boxFromFit(fit: {
   return box
 }
 
+/** Characteristic size so thin edges still vote and point boxes weigh nothing. */
+function boxClusterWeight(box: AcGeBox2d): number {
+  const w = Math.max(box.max.x - box.min.x, 0)
+  const h = Math.max(box.max.y - box.min.y, 0)
+  return Math.max(w * h, w, h)
+}
+
 function splitDominantCluster(
   boxes: AcGeBox2d[],
   axis: 'x' | 'y'
@@ -234,7 +241,8 @@ function splitDominantCluster(
   const keyed = boxes
     .map(box => ({
       value: axis === 'x' ? (box.min.x + box.max.x) / 2 : (box.min.y + box.max.y) / 2,
-      box
+      box,
+      weight: boxClusterWeight(box)
     }))
     .sort((a, b) => a.value - b.value)
   const span = keyed[keyed.length - 1].value - keyed[0].value
@@ -255,7 +263,12 @@ function splitDominantCluster(
   }
   const left = keyed.slice(0, bestIndex)
   const right = keyed.slice(bestIndex)
-  const majority = left.length >= right.length ? left : right
+  // Weight by geometry size, not entity count: dense title-block TEXT /
+  // ATTRIB leaves (or empty-string insertion points) must not outvote a
+  // sheet frame or viewport.
+  const leftWeight = left.reduce((sum, item) => sum + item.weight, 0)
+  const rightWeight = right.reduce((sum, item) => sum + item.weight, 0)
+  const majority = leftWeight >= rightWeight ? left : right
   // Require an outlier-scale gap relative to typical spacing inside the
   // majority side. Using the majority's full axis extent fails when that
   // side still contains a second far subcluster (origin leftover + INSERT
@@ -288,6 +301,12 @@ function splitDominantCluster(
  * union of every drawable are unreliable: origin leftovers plus INSERT
  * double-transforms sit tens of millions of units away and collapse the
  * real drawing to a speck.
+ *
+ * Cluster candidates are one box per drawable subtree with a known frame.
+ * Recursing into every INSERT leaf overweights dense title-block tables
+ * (hundreds of small TEXT boxes) so majority-gap peeling drops the sheet
+ * frame and viewports, framing only the stamp strip. Empty TEXT insertion
+ * points (zero-size boxes) are skipped for the same reason.
  */
 function unionDrawableBoxes(entities: AcPdfEntity[]): AcGeBox2d {
   let boxes: AcGeBox2d[] = []
@@ -303,7 +322,13 @@ function unionDrawableBoxes(entities: AcPdfEntity[]): AcGeBox2d {
       Number.isFinite(box.max.x) &&
       Number.isFinite(box.max.y)
     ) {
-      boxes.push(box)
+      // Point boxes (empty-string TEXT, etc.) add density without extent.
+      if (boxClusterWeight(box) > 0) {
+        // Parent already unions its children (INSERT / group). Use that one
+        // candidate so leaf density cannot peel the sheet away from the frame.
+        boxes.push(box)
+      }
+      return
     }
     // Async mtext groups keep an empty parent box until/unless refreshed;
     // still consider children so INSERT/arc-aligned labels frame correctly.
