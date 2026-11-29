@@ -71,9 +71,13 @@ export class AcTrViewportView extends AcTrBaseView {
    *    diverge and `viewHeight` may differ from paper `height`, but the view
    *    still looks at paper coordinates (centers remain close relative to the
    *    paper rectangle) at a paper-like scale with a zero `viewTarget`.
-   *    Without this check, the default is treated as a model viewport and
-   *    model-space annotations whose WCS happens to overlap the sheet render
-   *    huge on top of the layout (e.g. WJL-540-300-035.1.1 layout A3).
+   *    Near 1:1 the position window stays tight (0.25) so a real model
+   *    viewport whose `viewCenter` merely lands inside the paper box is not
+   *    swept in; zoomed paper views may use a wider window (0.5) for
+   *    title-block pans. Without this check, the default is treated as a
+   *    model viewport and model-space annotations whose WCS happens to
+   *    overlap the sheet render huge on top of the layout (e.g.
+   *    WJL-540-300-035.1.1 layout A3).
    * 3. Some LibreDWG parses leave the default's paper `centerPoint` at the
    *    origin `(0,0)` while still storing a sheet-local `viewCenter` and a
    *    1:1 `viewHeight == height` with a zero `viewTarget`. That broken
@@ -184,20 +188,22 @@ export class AcTrViewportView extends AcTrBaseView {
       return false
     }
 
-    const dx = Math.abs(viewport.centerPoint.x - viewport.viewCenter.x)
-    const dy = Math.abs(viewport.centerPoint.y - viewport.viewCenter.y)
-    // viewCenter still inside the paper viewport rectangle (half-width /
-    // half-height from centerPoint). Tighter than "anywhere on the sheet"
-    // so a model viewport whose viewCenter merely lands on the sheet is not
-    // swept in; looser than 0.25 so a default panned toward a title-block
-    // stamp still matches.
-    const rel = 0.5
-    if (dx >= width * rel || dy >= height * rel) return false
-
     // Paper zoom stays near 1:1. Model viewports that fit large models into
     // small paper boxes have viewHeight/height ≫ 1 (often 10–100+).
     const scale = viewHeight / height
-    return scale >= 0.1 && scale <= 5
+    if (scale < 0.1 || scale > 5) return false
+
+    const dx = Math.abs(viewport.centerPoint.x - viewport.viewCenter.x)
+    const dy = Math.abs(viewport.centerPoint.y - viewport.viewCenter.y)
+    // viewCenter still inside the paper viewport rectangle (half-width /
+    // half-height from centerPoint). At ~1:1 keep the tight 0.25 window so
+    // a real model viewport whose viewCenter merely lands inside the paper
+    // box is not swept in (r14-frozen Layout1, dxRel≈0.37). When the paper
+    // view is also zoomed (title-block stamp), allow a wider window so a
+    // default panned toward the stamp still matches (问题二 A0, dyRel≈0.266).
+    const nearUnity = scale >= 0.9 && scale <= 1.1
+    const rel = nearUnity ? 0.25 : 0.5
+    return dx < width * rel && dy < height * rel
   }
 
   /**

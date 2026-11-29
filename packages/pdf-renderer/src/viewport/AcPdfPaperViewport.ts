@@ -93,17 +93,20 @@ function isPannedPaperSpaceDefault(viewport: {
     return false
   }
 
+  const scale = viewHeight / height
+  if (scale < 0.1 || scale > 5) return false
+
   const dx = Math.abs(viewport.centerPoint.x - viewport.viewCenter.x)
   const dy = Math.abs(viewport.centerPoint.y - viewport.viewCenter.y)
   // viewCenter still inside the paper viewport rectangle (half-width /
-  // half-height from centerPoint). Tighter than "anywhere on the sheet";
-  // looser than 0.25 so a default panned toward a title-block stamp still
-  // matches (see 问题二 A0 layout, viewport 15F30).
-  const rel = 0.5
-  if (dx >= width * rel || dy >= height * rel) return false
-
-  const scale = viewHeight / height
-  return scale >= 0.1 && scale <= 5
+  // half-height from centerPoint). At ~1:1 keep the tight 0.25 window so
+  // a real model viewport whose viewCenter merely lands inside the paper
+  // box is not swept in (r14-frozen Layout1, dxRel≈0.37). When the paper
+  // view is also zoomed (title-block stamp), allow a wider window so a
+  // default panned toward the stamp still matches (问题二 A0, dyRel≈0.266).
+  const nearUnity = scale >= 0.9 && scale <= 1.1
+  const rel = nearUnity ? 0.25 : 0.5
+  return dx < width * rel && dy < height * rel
 }
 
 /**

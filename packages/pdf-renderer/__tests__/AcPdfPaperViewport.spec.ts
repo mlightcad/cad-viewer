@@ -112,6 +112,22 @@ describe('AcPdfPaperViewport', () => {
     ).toBe(false)
   })
 
+  it('does not flag a 1:1 model viewport whose viewCenter sits inside the paper box', () => {
+    // r14-frozen.dwg Layout1 content VP: scale ≈ 1, dxRel ≈ 0.37, zero
+    // viewTarget. A flat rel=0.5 window false-positived this and skipped
+    // model content through the viewport.
+    expect(
+      isDefaultPaperSpaceViewport({
+        centerPoint: { x: 309.8568253166882, y: 394.2349621658069 },
+        viewCenter: { x: 525.1933388468883, y: 461.62612097011186 },
+        width: 577,
+        height: 400,
+        viewHeight: 400.00000081997104,
+        viewTarget: { x: 0, y: 0 }
+      })
+    ).toBe(false)
+  })
+
   it('resolves VPLAYER frozen layer names from frozenLayerIds', () => {
     const db = createDb()
     const layer = new AcDbLayerTableRecord({ name: 'VpFrozen' })
