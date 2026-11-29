@@ -44,19 +44,29 @@ const toggleNotificationCenter = () => {
   cursor: pointer;
   width: 30px;
   position: relative;
+  overflow: visible;
 }
 
+/*
+ * Empty el-badge is only an anchor. Element Plus defaults
+ * (right + translateX(100%)) hang the count outside the 30px button, where
+ * the next status-bar control clips it. Keep the content inset instead.
+ */
 .ml-notification-badge {
   position: absolute;
-  top: -2px;
-  right: -2px;
+  inset: 0;
+  pointer-events: none;
 }
 
-.ml-notification-badge :deep(.el-badge__content) {
-  font-size: 10px;
-  min-width: 16px;
-  height: 16px;
-  line-height: 16px;
-  padding: 0 4px;
+.ml-notification-badge :deep(.el-badge__content.is-fixed) {
+  top: 2px;
+  right: 2px;
+  transform: none;
+  font-size: 9px;
+  min-width: 14px;
+  height: 14px;
+  line-height: 14px;
+  padding: 0 3px;
+  border-width: 0;
 }
 </style>

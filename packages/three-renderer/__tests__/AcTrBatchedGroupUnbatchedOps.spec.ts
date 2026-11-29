@@ -201,6 +201,52 @@ describe('AcTrBatchedGroup unbatched operations', () => {
     expect(box.max.x).toBeLessThan(0)
   })
 
+  it('leaves textured IMAGE/OLE materials untinted under compare / reading mode', () => {
+    const group = new AcTrBatchedGroup()
+    const texture = new THREE.DataTexture(
+      new Uint8Array([255, 0, 0, 255]),
+      1,
+      1
+    )
+    texture.needsUpdate = true
+    const material = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      map: texture,
+      transparent: true
+    })
+    const geometry = new THREE.PlaneGeometry(10, 10)
+    const mesh = new THREE.Mesh(geometry, material)
+    getSceneDrawableUserData(mesh).noBatch = true
+    mesh.updateMatrixWorld(true)
+
+    group.addEntity(createEntity('ole-textured', mesh))
+
+    let sceneMesh: THREE.Mesh | undefined
+    group.traverse(child => {
+      if (
+        child instanceof THREE.Mesh &&
+        (child.material as THREE.MeshBasicMaterial).map
+      ) {
+        sceneMesh = child
+      }
+    })
+    expect(sceneMesh).toBeDefined()
+    const sceneMaterial = sceneMesh!.material as THREE.MeshBasicMaterial
+    expect(sceneMaterial.color.getHex()).toBe(0xffffff)
+    expect(sceneMaterial.map).toBeTruthy()
+
+    group.setCompareDisplay({ enabled: true, baseColor: 0x000000 })
+
+    // Still the same textured material — not a black compare clone.
+    expect(sceneMesh!.material).toBe(sceneMaterial)
+    expect(sceneMaterial.color.getHex()).toBe(0xffffff)
+    expect(sceneMaterial.map).toBeTruthy()
+    expect(getObjectUserData(sceneMesh!).originalMaterial).toBeUndefined()
+
+    group.setCompareDisplay({ enabled: false, overrides: [] })
+    expect(sceneMesh!.material).toBe(sceneMaterial)
+  })
+
   it('unions bounds from unbatched placement-root children in computeBoundingBox', () => {
     const group = new AcTrBatchedGroup()
     const insertion = {
