@@ -224,6 +224,14 @@ function boxFromFit(fit: {
   return box
 }
 
+/**
+ * Absolute coordinate / span ceiling for PDF framing.
+ *
+ * Matches SVG / HTML zoom-to-fit. Values at or above this are corrupt
+ * (bad transforms, RAY leftovers) and never contribute to the page box.
+ */
+const ABSURD_PDF_EXTENT = 1e10
+
 /** Characteristic size so thin edges still vote and point boxes weigh nothing. */
 function boxClusterWeight(box: AcGeBox2d): number {
   const w = Math.max(box.max.x - box.min.x, 0)
@@ -231,9 +239,38 @@ function boxClusterWeight(box: AcGeBox2d): number {
   return Math.max(w * h, w, h)
 }
 
+function boxSpan(box: AcGeBox2d): number {
+  return Math.max(box.max.x - box.min.x, box.max.y - box.min.y, 0)
+}
+
+function isAbsurdClusterBox(box: AcGeBox2d): boolean {
+  if (boxSpan(box) >= ABSURD_PDF_EXTENT) {
+    return true
+  }
+  return (
+    Math.abs(box.min.x) >= ABSURD_PDF_EXTENT ||
+    Math.abs(box.min.y) >= ABSURD_PDF_EXTENT ||
+    Math.abs(box.max.x) >= ABSURD_PDF_EXTENT ||
+    Math.abs(box.max.y) >= ABSURD_PDF_EXTENT
+  )
+}
+
+/**
+ * Caps per-box majority weight so one corrupt INSERT AABB (origin↔survey
+ * double-transform, or a paper block whose children leaked model coords)
+ * cannot outvote the real sheet / site cluster. Dense title-block leaves
+ * are already excluded by collecting one box per parent subtree.
+ */
+function cappedClusterWeight(box: AcGeBox2d, medianSize: number): number {
+  const raw = boxClusterWeight(box)
+  const cap = Math.max(medianSize, 1e-9) * Math.max(medianSize, 1e-9) * 100
+  return Math.min(raw, cap)
+}
+
 function splitDominantCluster(
   boxes: AcGeBox2d[],
-  axis: 'x' | 'y'
+  axis: 'x' | 'y',
+  medianSize: number
 ): AcGeBox2d[] {
   if (boxes.length < 8) {
     return boxes
@@ -242,7 +279,7 @@ function splitDominantCluster(
     .map(box => ({
       value: axis === 'x' ? (box.min.x + box.max.x) / 2 : (box.min.y + box.max.y) / 2,
       box,
-      weight: boxClusterWeight(box)
+      weight: cappedClusterWeight(box, medianSize)
     }))
     .sort((a, b) => a.value - b.value)
   const span = keyed[keyed.length - 1].value - keyed[0].value
@@ -263,9 +300,8 @@ function splitDominantCluster(
   }
   const left = keyed.slice(0, bestIndex)
   const right = keyed.slice(bestIndex)
-  // Weight by geometry size, not entity count: dense title-block TEXT /
-  // ATTRIB leaves (or empty-string insertion points) must not outvote a
-  // sheet frame or viewport.
+  // Size-weighted (capped) majority: dense title-block TEXT must not outvote
+  // a sheet, and one huge corrupt INSERT must not outvote the sheet either.
   const leftWeight = left.reduce((sum, item) => sum + item.weight, 0)
   const rightWeight = right.reduce((sum, item) => sum + item.weight, 0)
   const majority = leftWeight >= rightWeight ? left : right
@@ -275,11 +311,6 @@ function splitDominantCluster(
   // double-transform): majExtent becomes huge and peeling never starts.
   // Median nearest-neighbor gap stays small for real drawings and for
   // dense samples (gradient hatch rows), so nearby columns are kept.
-  const sizes = boxes.map(box =>
-    Math.max(box.max.x - box.min.x, box.max.y - box.min.y, 1e-9)
-  )
-  sizes.sort((a, b) => a - b)
-  const medianSize = sizes[Math.floor(sizes.length / 2)] || 1
   const majNnGaps: number[] = []
   for (let i = 1; i < majority.length; i++) {
     majNnGaps.push(majority[i].value - majority[i - 1].value)
@@ -307,9 +338,16 @@ function splitDominantCluster(
  * (hundreds of small TEXT boxes) so majority-gap peeling drops the sheet
  * frame and viewports, framing only the stamp strip. Empty TEXT insertion
  * points (zero-size boxes) are skipped for the same reason.
+ *
+ * Paper-space pages also drop INSERT AABBs several times larger than any
+ * viewport frame: corrupt blocks that leaked model-space children otherwise
+ * win the size-weighted majority and shrink the sheet to a corner speck.
+ * Non-INSERT geometry (IMAGE, WIPEOUT, GROUP, …) is left alone even when
+ * larger than the viewport so a full-sheet raster still frames the page.
  */
 function unionDrawableBoxes(entities: AcPdfEntity[]): AcGeBox2d {
-  let boxes: AcGeBox2d[] = []
+  const candidates: { box: AcGeBox2d; entityType: string }[] = []
+  let viewportSpan = 0
   const visit = (entity: AcPdfEntity) => {
     if (!entity.visible) {
       return
@@ -326,7 +364,11 @@ function unionDrawableBoxes(entities: AcPdfEntity[]): AcGeBox2d {
       if (boxClusterWeight(box) > 0) {
         // Parent already unions its children (INSERT / group). Use that one
         // candidate so leaf density cannot peel the sheet away from the frame.
-        boxes.push(box)
+        const type = entity.entityType
+        candidates.push({ box, entityType: type })
+        if (type === 'VIEWPORT_CONTENT' || type === 'VIEWPORT') {
+          viewportSpan = Math.max(viewportSpan, boxSpan(box))
+        }
       }
       return
     }
@@ -342,6 +384,25 @@ function unionDrawableBoxes(entities: AcPdfEntity[]): AcGeBox2d {
   for (const entity of entities) {
     visit(entity)
   }
+
+  // Hard-reject absurd boxes first so one ~1e75 AABB cannot inflate medians.
+  let kept = candidates.filter(item => !isAbsurdClusterBox(item.box))
+
+  // Paper layouts: drop only INSERT AABBs larger than the sheet. Title blocks
+  // are typically ~1.0–1.4× the main viewport; corrupt INSERTs that leaked
+  // model-space children are several times larger and must not frame.
+  if (viewportSpan > 0) {
+    const limit = viewportSpan * 1.5
+    const nearViewport = kept.filter(
+      item => item.entityType !== 'INSERT' || boxSpan(item.box) <= limit
+    )
+    if (nearViewport.length > 0) {
+      kept = nearViewport
+    }
+  }
+
+  let boxes = kept.map(item => item.box)
+
   const fallback = new AcGeBox2d()
   for (const box of boxes) {
     fallback.union(box)
@@ -349,11 +410,14 @@ function unionDrawableBoxes(entities: AcPdfEntity[]): AcGeBox2d {
   if (boxes.length < 8) {
     return fallback
   }
+  const sizes = boxes.map(box => Math.max(boxSpan(box), 1e-9))
+  sizes.sort((a, b) => a - b)
+  const medianSize = sizes[Math.floor(sizes.length / 2)] || 1
   let previous = -1
   while (boxes.length !== previous) {
     previous = boxes.length
-    boxes = splitDominantCluster(boxes, 'x')
-    boxes = splitDominantCluster(boxes, 'y')
+    boxes = splitDominantCluster(boxes, 'x', medianSize)
+    boxes = splitDominantCluster(boxes, 'y', medianSize)
   }
   const clustered = new AcGeBox2d()
   for (const box of boxes) {
