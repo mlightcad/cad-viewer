@@ -93,6 +93,19 @@ export class AcTrMeshGlyphWorldBatch {
   private readonly _hoveredIds = new Set<string>()
   /** Active highlight overlays keyed by entity object id. */
   private readonly _highlightsByObjectId = new Map<string, THREE.Object3D[]>()
+  /** Whether compare / reading-mode base tint is active. */
+  private _compareEnabled = false
+  /** Unchanged / reading-mode base color while compare display is on. */
+  private _compareBaseColor = 0x9ca3af
+  /** Live InstancedMeshes created by {@link flush}. */
+  private readonly _liveMeshes = new Set<THREE.InstancedMesh>()
+  /** Style-cache materials before compare tint, keyed by InstancedMesh. */
+  private readonly _originalMaterials = new Map<
+    THREE.InstancedMesh,
+    THREE.Material
+  >()
+  /** Owned compare-tint clones currently assigned to live meshes. */
+  private readonly _compareMaterials = new Set<THREE.Material>()
 
   get placementCount(): number {
     return this._placementCount
@@ -238,6 +251,8 @@ export class AcTrMeshGlyphWorldBatch {
 
       const layerParent = resolveLayerParent?.(bucket.layerName, bucket.ownerId)
       ;(layerParent ?? this._root).add(mesh)
+      this._liveMeshes.add(mesh)
+      this._originalMaterials.set(mesh, bucket.material)
     }
 
     this._buckets.clear()
@@ -250,7 +265,32 @@ export class AcTrMeshGlyphWorldBatch {
       this._startHiddenObjectIds.clear()
     }
 
+    // Reading mode / compare may already be on when glyphs flush after open.
+    if (this._compareEnabled) {
+      this.syncCompareMaterials()
+    }
+
     return this._root
+  }
+
+  /**
+   * Tints every mesh-glyph InstancedMesh to the compare / reading-mode base
+   * color. Shared template glyphs have no packed slot uniforms, so the whole
+   * drawable swaps to a cloned material (same approach as
+   * {@link AcTrSharedGeometryBatch.setCompareDisplayColors}).
+   *
+   * @param options.enabled - Whether compare / reading-mode tinting is active.
+   * @param options.baseColor - Unchanged-entity / reading-mode color.
+   */
+  setCompareDisplayColors(options: {
+    enabled: boolean
+    baseColor?: number
+  }) {
+    this._compareEnabled = options.enabled
+    if (options.baseColor != null) {
+      this._compareBaseColor = options.baseColor
+    }
+    this.syncCompareMaterials()
   }
 
   /**
@@ -439,6 +479,7 @@ export class AcTrMeshGlyphWorldBatch {
     for (const objectId of [...this._highlightsByObjectId.keys()]) {
       this.clearHighlights(objectId)
     }
+    this.disposeCompareMaterials()
     if (this._root) {
       // Meshes may live under layer groups, not only under _root.
       const meshes = new Set<THREE.InstancedMesh>()
@@ -446,6 +487,9 @@ export class AcTrMeshGlyphWorldBatch {
         for (const slot of slots) {
           meshes.add(slot.mesh)
         }
+      }
+      for (const mesh of this._liveMeshes) {
+        meshes.add(mesh)
       }
       this._root.traverse(obj => {
         const mesh = obj as THREE.InstancedMesh
@@ -466,7 +510,51 @@ export class AcTrMeshGlyphWorldBatch {
     this._startHiddenObjectIds.clear()
     this._selectedIds.clear()
     this._hoveredIds.clear()
+    this._liveMeshes.clear()
+    this._originalMaterials.clear()
     this._placementCount = 0
+    this._compareEnabled = false
+  }
+
+  /**
+   * Builds or clears owned compare-tint clones and pushes them to live meshes.
+   *
+   * Previous clones are disposed only after drawables have been rebound so a
+   * mid-frame render never samples a disposed material.
+   */
+  private syncCompareMaterials() {
+    const previous = [...this._compareMaterials]
+    this._compareMaterials.clear()
+
+    for (const mesh of this._liveMeshes) {
+      const original =
+        this._originalMaterials.get(mesh) ?? (mesh.material as THREE.Material)
+      if (!this._originalMaterials.has(mesh)) {
+        this._originalMaterials.set(mesh, original)
+      }
+      if (!this._compareEnabled) {
+        mesh.material = original
+        continue
+      }
+      const tinted = AcTrMaterialUtil.cloneMaterial(original) as THREE.Material
+      AcTrMaterialUtil.setMaterialColor(
+        tinted,
+        new THREE.Color(this._compareBaseColor)
+      )
+      this._compareMaterials.add(tinted)
+      mesh.material = tinted
+    }
+
+    for (const material of previous) {
+      material.dispose()
+    }
+  }
+
+  private disposeCompareMaterials() {
+    for (const material of this._compareMaterials) {
+      material.dispose()
+    }
+    this._compareMaterials.clear()
   }
 
   /**

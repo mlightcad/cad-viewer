@@ -19,6 +19,7 @@ export const HTML_VIEWER_RUNTIME_FILE = 'viewer-runtime.iife.js'
 export { AcApExportHtmlCmd } from './AcApExportHtmlCmd.js'
 export {
   AcApHtmlConvertor,
+  withAcApHtmlExportDisplayRestored,
   type AcApHtmlExportResult
 } from './AcApHtmlConvertor.js'
 export {

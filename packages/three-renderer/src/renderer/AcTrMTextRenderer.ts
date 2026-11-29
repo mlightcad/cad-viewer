@@ -111,6 +111,15 @@ export class AcTrMTextRenderer {
   private _meshGlyphInstancing = true
   private _meshGlyphBatch = new AcTrMeshGlyphWorldBatch()
   /**
+   * Compare / reading-mode tint for scene-level mesh glyphs. Survives
+   * detach/reset so a newly installed empty batch (or a restored session)
+   * inherits the view's current display mode.
+   */
+  private _meshGlyphCompare = {
+    enabled: false,
+    baseColor: 0x9ca3af
+  }
+  /**
    * Fonts successfully pushed into the active worker pool (or main renderer)
    * via {@link loadFonts}. Cleared when the unified renderer is destroyed.
    */
@@ -328,6 +337,7 @@ export class AcTrMTextRenderer {
   resetMeshGlyphBatch(): void {
     this._meshGlyphBatch.dispose()
     this._meshGlyphBatch = new AcTrMeshGlyphWorldBatch()
+    this.reapplyMeshGlyphCompare()
   }
 
   /**
@@ -337,6 +347,7 @@ export class AcTrMTextRenderer {
   detachMeshGlyphBatch(): AcTrMeshGlyphWorldBatch {
     const previous = this._meshGlyphBatch
     this._meshGlyphBatch = new AcTrMeshGlyphWorldBatch()
+    this.reapplyMeshGlyphCompare()
     return previous
   }
 
@@ -350,6 +361,34 @@ export class AcTrMTextRenderer {
     }
     this._meshGlyphBatch.dispose()
     this._meshGlyphBatch = batch
+    this.reapplyMeshGlyphCompare()
+  }
+
+  /**
+   * Applies compare / reading-mode base tint to scene-level mesh-glyph
+   * InstancedMeshes. They live outside {@link AcTrBatchedGroup} and would
+   * otherwise keep their authored colours (yellow / white on a white canvas).
+   *
+   * @param options.enabled - Whether tinting is active.
+   * @param options.baseColor - Forced ink colour (black in reading mode).
+   */
+  setMeshGlyphCompareDisplay(options: {
+    enabled: boolean
+    baseColor?: number
+  }): void {
+    this._meshGlyphCompare.enabled = options.enabled
+    if (options.baseColor != null) {
+      this._meshGlyphCompare.baseColor = options.baseColor
+    }
+    this.reapplyMeshGlyphCompare()
+  }
+
+  /** Pushes stored compare options onto the active mesh-glyph batch. */
+  private reapplyMeshGlyphCompare(): void {
+    this._meshGlyphBatch.setCompareDisplayColors({
+      enabled: this._meshGlyphCompare.enabled,
+      baseColor: this._meshGlyphCompare.baseColor
+    })
   }
 
   /**

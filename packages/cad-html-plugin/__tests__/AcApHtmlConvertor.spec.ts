@@ -4,7 +4,10 @@ jest.mock('@mlightcad/cad-simple-viewer', () => ({
 
 import { AcTrView2d } from '@mlightcad/cad-simple-viewer'
 
-import { AcApHtmlConvertor } from '../src/AcApHtmlConvertor'
+import {
+  AcApHtmlConvertor,
+  withAcApHtmlExportDisplayRestored
+} from '../src/AcApHtmlConvertor'
 
 describe('AcApHtmlConvertor', () => {
   const convertor = new AcApHtmlConvertor()
@@ -72,6 +75,61 @@ describe('AcApHtmlConvertor', () => {
         includeInvisibleLayers: true,
         includeLayouts: false
       })
+    })
+  })
+
+  describe('withAcApHtmlExportDisplayRestored', () => {
+    function createReadingModeView(enabled: boolean) {
+      const view = Object.create(AcTrView2d.prototype) as AcTrView2d & {
+        readingModeEnabled: boolean
+        setReadingMode: jest.Mock
+      }
+      Object.assign(view, {
+        readingModeEnabled: enabled,
+        setReadingMode: jest.fn((next: boolean) => {
+          view.readingModeEnabled = next
+        })
+      })
+      return view
+    }
+
+    it('temporarily clears reading mode around the export callback', async () => {
+      const view = createReadingModeView(true)
+
+      let readingModeDuringExport = true
+      const result = await withAcApHtmlExportDisplayRestored(view, async () => {
+        readingModeDuringExport = view.readingModeEnabled
+        return 'ok'
+      })
+
+      expect(result).toBe('ok')
+      expect(readingModeDuringExport).toBe(false)
+      expect(view.readingModeEnabled).toBe(true)
+      expect(view.setReadingMode).toHaveBeenNthCalledWith(1, false)
+      expect(view.setReadingMode).toHaveBeenNthCalledWith(2, true)
+      expect(view.setReadingMode).toHaveBeenCalledTimes(2)
+    })
+
+    it('does not touch reading mode when it is already off', async () => {
+      const view = createReadingModeView(false)
+
+      await withAcApHtmlExportDisplayRestored(view, async () => 'ok')
+
+      expect(view.setReadingMode).not.toHaveBeenCalled()
+    })
+
+    it('restores reading mode when the export callback throws', async () => {
+      const view = createReadingModeView(true)
+
+      await expect(
+        withAcApHtmlExportDisplayRestored(view, async () => {
+          throw new Error('snapshot failed')
+        })
+      ).rejects.toThrow('snapshot failed')
+
+      expect(view.readingModeEnabled).toBe(true)
+      expect(view.setReadingMode).toHaveBeenNthCalledWith(1, false)
+      expect(view.setReadingMode).toHaveBeenNthCalledWith(2, true)
     })
   })
 })
