@@ -113,6 +113,28 @@ describe('AcTrHatchLoopRepair', () => {
     expect(totalArea(regions)).toBeCloseTo(8800)
     expect(regions.some(region => pointInPoly(30, 50, region))).toBe(false)
   })
+
+  it('repairs an out-and-back spike offset by about one epsilon', () => {
+    // After origin-centering, a tessellated out-and-back can leave a ~1e-6
+    // lateral offset. PolyBool at the capped 1e-6 epsilon then throws
+    // "Zero-length segment detected"; nearby epsilons still rebuild.
+    const regions = resolveSelfIntersectingHatchLoop(
+      ring([
+        [-50, -25],
+        [50, -25],
+        [50, 75],
+        [0, 75],
+        [0.0000013822645996697247, -75],
+        [0, 75],
+        [-50, 75]
+      ])
+    )
+    expect(regions).toHaveLength(1)
+    expect(hatchLoopHasSelfIntersection(regions[0])).toBe(false)
+    expect(totalArea(regions)).toBeCloseTo(10000)
+    expect(regions.some(region => pointInPoly(0, 0, region))).toBe(true)
+    expect(regions.some(region => pointInPoly(0, -50, region))).toBe(false)
+  })
 })
 
 function pointInPoly(
