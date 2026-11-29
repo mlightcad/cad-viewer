@@ -350,6 +350,39 @@ describe('AcTrViewportView.isDefaultPaperSpaceViewport', () => {
       })
     ).toBe(false)
   })
+
+  it('detects a paper default panned toward a title-block stamp', () => {
+    // 问题二 A0 layout viewport 15F30: dy/height ≈ 0.266 with scale ≈ 0.215.
+    // Zoomed paper views may use the wider position window.
+    expect(
+      AcTrViewportView.isDefaultPaperSpaceViewport({
+        number: 1,
+        centerPoint: { x: 1679.0713435568243, y: 137.0428962326539 },
+        viewCenter: { x: 2060.5196682653436, y: -247.3330288825672 },
+        width: 3606.8621987716556,
+        height: 1446.7975336645854,
+        viewHeight: 310.88394558502023,
+        viewTarget: { x: 0, y: 0 }
+      })
+    ).toBe(true)
+  })
+
+  it('does not flag a 1:1 model viewport whose viewCenter sits inside the paper box', () => {
+    // r14-frozen.dwg Layout1 content VP: scale ≈ 1, dxRel ≈ 0.37, zero
+    // viewTarget. A flat rel=0.5 window false-positived this and skipped
+    // model content through the viewport.
+    expect(
+      AcTrViewportView.isDefaultPaperSpaceViewport({
+        number: 2,
+        centerPoint: { x: 309.8568253166882, y: 394.2349621658069 },
+        viewCenter: { x: 525.1933388468883, y: 461.62612097011186 },
+        width: 577,
+        height: 400,
+        viewHeight: 400.00000081997104,
+        viewTarget: { x: 0, y: 0 }
+      })
+    ).toBe(false)
+  })
 })
 
 describe('AcTrBaseView center', () => {
