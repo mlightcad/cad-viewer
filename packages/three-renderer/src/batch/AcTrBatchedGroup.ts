@@ -2069,6 +2069,10 @@ export class AcTrBatchedGroup extends THREE.Group {
   /**
    * Tints an unbatched drawable (and its children) with a shared compare material.
    *
+   * Textured IMAGE / OLE leaves are left alone: MeshBasicMaterial multiplies
+   * texel by `material.color`, so a reading-mode / compare base of black would
+   * wipe the picture to a solid fill.
+   *
    * @param object - Root drawable.
    * @param colorHex - 24-bit RGB color.
    */
@@ -2078,6 +2082,9 @@ export class AcTrBatchedGroup extends THREE.Group {
   ) {
     if ('material' in object) {
       const material = object.material as THREE.Material | THREE.Material[]
+      if (this.materialHasTextureMap(material)) {
+        return
+      }
       const objectData = getObjectUserData(object)
       if (objectData.originalMaterial == null) {
         objectData.originalMaterial = material
