@@ -62,6 +62,32 @@ function setFrozenInsertLayerHides(view: AcTrView2d, frozen: boolean) {
   view.isDirty = true
 }
 
+/**
+ * Runs `fn` with reading mode cleared so HTML export captures authored
+ * materials and the layout canvas used for ACI-7 remapping.
+ *
+ * Reading mode is visual-only (white clear + compare black tint). Exporting
+ * while it is on treats the white clear as `sourceBackground` and can bake
+ * compare-tinted mesh materials, which turns ACI-7 linework invisible on a
+ * black export canvas and remaps yellow TrueType text to near-white.
+ */
+export async function withAcApHtmlExportDisplayRestored<T>(
+  view: AcTrView2d,
+  fn: () => Promise<T>
+): Promise<T> {
+  const wasReadingMode = view.readingModeEnabled
+  if (wasReadingMode) {
+    view.setReadingMode(false)
+  }
+  try {
+    return await fn()
+  } finally {
+    if (wasReadingMode) {
+      view.setReadingMode(true)
+    }
+  }
+}
+
 /** Bytes produced by {@link AcApHtmlConvertor.exportToResult} (no download). */
 export interface AcApHtmlExportResult {
   /** Suggested download name including extension. */
@@ -229,45 +255,54 @@ export class AcApHtmlConvertor {
     const sourceName = fileName || document.fileName || document.docTitle
     const baseName = getDrawingExportBaseName(sourceName)
     t0 = performance.now()
-    // Live freeze hides cross-layer INSERT slots before collection. Reveal
-    // them for the snapshot, then restore freeze appearance afterward.
-    setFrozenInsertLayerHides(exportView, false)
-    let snapshot: AcExHtmlSnapshot
-    try {
-      snapshot = await this._snapshotBuilder.buildAsync(
-        exportView.cadScene,
-        document.database,
-        {
-          title: baseName,
-          background: exportView.backgroundColor,
-          exportInvisibleLayers: resolved.exportInvisibleLayers,
-          exportLayouts: resolved.exportLayouts,
-          exportEmptyLayouts: resolved.exportEmptyLayouts,
-          initialView: resolved.initialView,
-          viewerMode: resolved.viewerMode,
-          // Skip camera capture when the active empty paper tab will be
-          // remapped to model space — otherwise `initialView: 'current'`
-          // would open model with paper-space pan/zoom.
-          viewState: shouldCaptureAcApHtmlViewState(
-            resolved,
-            exportView,
-            document.database
+    // Reading mode must be off while collecting: its white clear and compare
+    // tint are display-only and break ACI-7 remapping / TrueType text colors.
+    const snapshot = await withAcApHtmlExportDisplayRestored(
+      exportView,
+      async () => {
+        // Live freeze hides cross-layer INSERT slots before collection. Reveal
+        // them for the snapshot, then restore freeze appearance afterward.
+        setFrozenInsertLayerHides(exportView, false)
+        let built: AcExHtmlSnapshot
+        try {
+          built = await this._snapshotBuilder.buildAsync(
+            exportView.cadScene,
+            document.database,
+            {
+              title: baseName,
+              background: exportView.backgroundColor,
+              exportInvisibleLayers: resolved.exportInvisibleLayers,
+              exportLayouts: resolved.exportLayouts,
+              exportEmptyLayouts: resolved.exportEmptyLayouts,
+              initialView: resolved.initialView,
+              viewerMode: resolved.viewerMode,
+              // Skip camera capture when the active empty paper tab will be
+              // remapped to model space — otherwise `initialView: 'current'`
+              // would open model with paper-space pan/zoom.
+              viewState: shouldCaptureAcApHtmlViewState(
+                resolved,
+                exportView,
+                document.database
+              )
+                ? captureAcApHtmlViewState(exportView)
+                : undefined,
+              canvasAspectRatio:
+                exportView.width / Math.max(exportView.height, 1)
+            }
           )
-            ? captureAcApHtmlViewState(exportView)
-            : undefined,
-          canvasAspectRatio: exportView.width / Math.max(exportView.height, 1)
+        } finally {
+          setFrozenInsertLayerHides(exportView, true)
         }
-      )
-    } finally {
-      setFrozenInsertLayerHides(exportView, true)
-    }
-    // Live geometry is baked for the active layout canvas (white in paper
-    // space). Remap near-black / near-white ink onto the chosen canvas.
-    // `'space'` remaps each layout on its own: model black, paper white.
-    acexHtmlApplyBackground(
-      snapshot,
-      exportView.backgroundColor,
-      resolved.background
+        // Live geometry is baked for the active layout canvas (white in paper
+        // space). Remap near-black / near-white ink onto the chosen canvas.
+        // `'space'` remaps each layout on its own: model black, paper white.
+        acexHtmlApplyBackground(
+          built,
+          exportView.backgroundColor,
+          resolved.background
+        )
+        return built
+      }
     )
     logExportTiming('snapshot build', performance.now() - t0)
 
