@@ -134,6 +134,21 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
    */
   private readonly _mtextGlyphCache = new Map<string, AcPdfCachedGlyph>()
   private readonly _shapeGlyphCache = new Map<string, AcPdfCachedGlyph>()
+  /**
+   * Glyph keys that finished rendering with no drawable geometry. Remembered
+   * so later collect passes do not re-schedule the same empty work (which
+   * would keep {@link collectBlockRoots} looping until its pass budget).
+   */
+  private readonly _mtextGlyphEmpty = new Set<string>()
+  private readonly _shapeGlyphEmpty = new Set<string>()
+  /**
+   * Empty complex-linetype glyph keys. Kept separate from the entity empty
+   * sets so a one-shot miss here cannot suppress later {@link applyVectorMtext}
+   * / {@link shape} retries for the same key (SHX/CDN fonts often settle
+   * across collect passes). Complex path still converges after one empty.
+   */
+  private readonly _complexMtextGlyphEmpty = new Set<string>()
+  private readonly _complexShapeGlyphEmpty = new Set<string>()
   private readonly _mtextGlyphInflight = new Map<
     string,
     Promise<AcPdfCachedGlyph>
@@ -141,6 +156,19 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
   private readonly _shapeGlyphInflight = new Map<
     string,
     Promise<AcPdfCachedGlyph>
+  >()
+  /**
+   * Decoded image ops keyed by blob size/type + boundary. Blob identity is
+   * not stable across collect re-walks, so content-ish keys are required for
+   * the second pass to paint synchronously.
+   */
+  private readonly _imageOpCache = new Map<
+    string,
+    Extract<AcPdfOp, { kind: 'image' }> | null
+  >()
+  private readonly _imageOpInflight = new Map<
+    string,
+    Promise<Extract<AcPdfOp, { kind: 'image' }> | null>
   >()
   private readonly _context: AcGiContext
 
@@ -590,7 +618,11 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
         // vector-only while fonts.load() is still in flight, and searchable
         // textMode:'text' output is lost. Once settled (success or miss),
         // stop deferring so failed resolves do not spin forever.
-        if (!fonts.isSettled(fontName)) {
+        if (
+          !fonts.isSettled(fontName) &&
+          !this._fontLoadDeferred.has(fontName)
+        ) {
+          this._fontLoadDeferred.add(fontName)
           this.trackPending(
             fonts.load(fontName).then(() => {
               /* next collect pass uses sync text when load succeeded */
@@ -834,6 +866,9 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
         entity.actualText = plain
       }
     }
+    if (this._mtextGlyphEmpty.has(key)) {
+      return
+    }
     const inflight = this._mtextGlyphInflight.get(key)
     if (!inflight) {
       const render = Promise.resolve(
@@ -849,17 +884,13 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
           }
           // Empty results are usually "font not ready yet"; caching them would
           // permanently suppress every later instance with the same key.
-          const hasGeometry =
-            entry.primitives.triangles.length >= 6 ||
-            entry.primitives.polylines.length >= 2 ||
-            (entry.colorGroups?.some(
-              g =>
-                g.primitives.triangles.length >= 6 ||
-                g.primitives.polylines.length >= 2
-            ) ??
-              false)
+          const hasGeometry = glyphEntryHasGeometry(entry)
           if (hasGeometry) {
             this._mtextGlyphCache.set(key, entry)
+          } else if (this.mtextGlyphMissIsFinal(mapped.font)) {
+            // Font face already settled (or no embeddable fonts): empty will
+            // not improve on the next pass — remember it so collect converges.
+            this._mtextGlyphEmpty.add(key)
           }
           return entry
         }
@@ -883,6 +914,20 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
       }
     })
     this.trackPending(pending)
+  }
+
+  /**
+   * True when an empty mtext glyph result will not improve on a later collect
+   * pass. Vector-only exports (no font manager) must keep retrying — SHX /
+   * CDN glyph engines often return empty until fonts finish loading across
+   * collect passes. With embeddable fonts, an empty result after the face
+   * has settled is permanent.
+   */
+  private mtextGlyphMissIsFinal(fontName: string): boolean {
+    if (!this._fonts) {
+      return false
+    }
+    return this._fonts.isSettled(fontName)
   }
 
   shape(shape: AcGiShapeData, style?: AcGiTextStyle, _delay?: boolean) {
@@ -914,6 +959,9 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
       this.applyCachedGlyphs(entity, cached, localPos, stroke, fill)
       return this.pushEntity(entity)
     }
+    if (this._shapeGlyphEmpty.has(key)) {
+      return this.pushEntity(entity)
+    }
     const inflight = this._shapeGlyphInflight.get(key)
     if (!inflight) {
       const render = Promise.resolve(provider.renderShape(shape, mapped)).then(
@@ -922,7 +970,11 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
             primitives: result.primitives,
             box: result.box
           }
-          this._shapeGlyphCache.set(key, entry)
+          if (glyphEntryHasGeometry(entry)) {
+            this._shapeGlyphCache.set(key, entry)
+          } else {
+            this._shapeGlyphEmpty.add(key)
+          }
           return entry
         }
       )
@@ -939,13 +991,34 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
 
   image(blob: Blob, style: AcGiImageStyle) {
     const entity = new AcPdfEntity()
-    const pending = blobToImageOp(blob, style).then(op => {
-      if (!op) {
-        return
+    const key = imageOpCacheKey(blob, style)
+    const cached = this._imageOpCache.get(key)
+    if (cached !== undefined) {
+      if (cached) {
+        applyImageOp(entity, cached)
       }
-      entity.addOp(op)
-      entity.box.expandByPoint({ x: op.x, y: op.y })
-      entity.box.expandByPoint({ x: op.x + op.width, y: op.y + op.height })
+      return this.pushEntity(entity)
+    }
+    const inflight = this._imageOpInflight.get(key)
+    if (!inflight) {
+      const render = blobToImageOp(blob, style).then(op => {
+        this._imageOpCache.set(key, op)
+        this._imageOpInflight.delete(key)
+        return op
+      })
+      this._imageOpInflight.set(key, render)
+      const pending = render.then(op => {
+        if (op) {
+          applyImageOp(entity, op)
+        }
+      })
+      this.trackPending(pending)
+      return this.pushEntity(entity)
+    }
+    const pending = inflight.then(op => {
+      if (op) {
+        applyImageOp(entity, op)
+      }
     })
     this.trackPending(pending)
     return this.pushEntity(entity)
@@ -976,6 +1049,7 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
    */
   beginCollectPass(): void {
     this._deferredWork = 0
+    this._fontLoadDeferred.clear()
   }
 
   /**
@@ -985,6 +1059,9 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
   endCollectPass(): boolean {
     return this._deferredWork > 0
   }
+
+  /** Font names already queued for load during the current collect pass. */
+  private readonly _fontLoadDeferred = new Set<string>()
 
   private trackPending(pending: Promise<void>): void {
     this._deferredWork++
@@ -1134,6 +1211,11 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
    *
    * Matches {@link AcTrComplexLineBuilder}: TEXT via MiddleCenter MTEXT,
    * SHAPE via shape glyphs, with LibreDWG blank-text description fallback.
+   *
+   * Uses the same glyph caches as {@link mtext}/{@link shape} and prefers a
+   * synchronous path when fonts/glyphs are already warm. Always scheduling
+   * async work here previously forced {@link collectBlockRoots} through its
+   * full pass budget on drawings with many complex-linetype segments.
    */
   private appendComplexLineTypePlacement(
     entity: AcPdfEntity,
@@ -1155,6 +1237,15 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
       this._subEntityTraits,
       this.styleContext
     )
+    // Embedded labels are only a fraction of a unit tall. The page minimum
+    // stroke is often thicker than the letter, so SHX strokes become blobs
+    // that stay blocky at any zoom. Real PDF text is resolution-independent;
+    // the vector fallback uses a width proportional to the text height.
+    const glyphStroke = {
+      ...dashless,
+      lineWidth: size * 0.06,
+      exactWidth: true
+    }
 
     if (isComplexTextElement(flag)) {
       const text = resolveLinetypeEmbeddedText(
@@ -1164,34 +1255,63 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
       if (text.trim().length === 0) {
         return
       }
+      const position = { x: placement.x, y: placement.y }
       const mtext: AcGiMTextData = {
         text,
         height: size,
         width: 0,
-        position: { x: placement.x, y: placement.y, z: 0 },
+        position: { x: position.x, y: position.y, z: 0 },
         rotation: placement.angle,
         attachmentPoint: AcGiMTextAttachmentPoint.MiddleCenter,
         widthFactor: textStyle.widthFactor || 1
       }
       const mapped = this.resolveStyle(textStyle)
-      // Embedded labels are only a fraction of a unit tall. The page minimum
-      // stroke is often thicker than the letter, so SHX strokes become blobs
-      // that stay blocky at any zoom. Real PDF text is resolution-independent;
-      // the vector fallback uses a width proportional to the text height.
-      const glyphStroke = {
-        ...dashless,
-        lineWidth: size * 0.06,
-        exactWidth: true
+
+      // Sync PDF text when the face is already loaded.
+      if (this._textMode === 'text' && this._fonts?.has(mapped.font)) {
+        const textNode = new AcPdfEntity()
+        if (
+          this.applyTextLayout(
+            textNode,
+            // Layout in local space; translate the child to the placement.
+            { ...mtext, position: { x: 0, y: 0, z: 0 } },
+            mapped.font,
+            fill,
+            { x: 0, y: 0 },
+            mapped.widthFactor
+          )
+        ) {
+          if (position.x !== 0 || position.y !== 0) {
+            textNode.applyMatrix(
+              new AcGeMatrix3d().makeTranslation(position.x, position.y, 0)
+            )
+          }
+          entity.addChild(textNode)
+          return
+        }
+      } else if (
+        this._textMode === 'text' &&
+        this._fonts &&
+        !this._fonts.isSettled(mapped.font) &&
+        !this._fontLoadDeferred.has(mapped.font)
+      ) {
+        this._fontLoadDeferred.add(mapped.font)
+        this.trackPending(
+          this._fonts.load(mapped.font).then(() => {
+            /* next collect pass uses sync text when load succeeded */
+          })
+        )
       }
-      const pending = this.paintComplexLineTypeText(
+
+      this.appendCachedMtextGlyphChild(
         entity,
         mtext,
         mapped,
         fill,
         glyphStroke,
+        position,
         provider
       )
-      this.trackPending(pending)
       return
     }
 
@@ -1209,83 +1329,134 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
         widthFactor: textStyle.widthFactor || 1
       }
       const mapped = this.resolveStyle(textStyle)
-      const glyphStroke = {
-        ...dashless,
-        lineWidth: size * 0.06,
-        exactWidth: true
-      }
-      const pending = Promise.resolve(
-        provider.renderShape(shape, mapped)
-      ).then(result => {
-        const glyphNode = new AcPdfEntity()
-        applyGlyphs(
-          glyphNode,
-          result.primitives,
-          result.box,
-          glyphStroke,
-          fill,
-          undefined,
-          this.styleContext
-        )
-        glyphNode.applyMatrix(
-          new AcGeMatrix3d().makeTranslation(placement.x, placement.y, 0)
-        )
-        entity.addChild(glyphNode)
-      })
-      this.trackPending(pending)
+      this.appendCachedShapeGlyphChild(
+        entity,
+        shape,
+        mapped,
+        fill,
+        glyphStroke,
+        { x: placement.x, y: placement.y },
+        provider
+      )
     }
   }
 
   /**
-   * Paints one linetype TEXT placement.
+   * Attaches a complex-linetype TEXT glyph child, sync when the mtext glyph
+   * cache is warm; otherwise schedules one shared render for the key.
    *
-   * Prefers real PDF text (resolution-independent). Falls back to the glyph
-   * provider when the font cannot be embedded (typical for SHX).
+   * Cache misses only warm the shared glyph cache and mark the collect pass
+   * deferred. Attaching children asynchronously is skipped: the next sync
+   * collect pass clones already-filled templates (see
+   * {@link collectBlockRoots}), and per-placement `then` callbacks on
+   * hundreds of thousands of segments would dominate pass-0 time.
    */
-  private async paintComplexLineTypeText(
-    entity: AcPdfEntity,
+  private appendCachedMtextGlyphChild(
+    parent: AcPdfEntity,
     mtext: AcGiMTextData,
-    style: AcGiTextStyle,
+    mapped: AcGiTextStyle,
     fill: ReturnType<typeof AcPdfStyleUtil.fillStyle>,
-    glyphStroke: ReturnType<typeof AcPdfStyleUtil.strokeStyle>,
+    stroke: ReturnType<typeof AcPdfStyleUtil.strokeStyle>,
+    position: { x: number; y: number },
     provider: AcPdfGlyphProvider
-  ): Promise<void> {
-    const position = { x: mtext.position.x, y: mtext.position.y }
-    if (this._textMode === 'text' && this._fonts) {
-      const ok = await this._fonts.load(style.font)
-      if (ok) {
-        const textNode = new AcPdfEntity()
-        if (
-          this.applyTextLayout(
-            textNode,
-            mtext,
-            style.font,
-            fill,
-            position,
-            style.widthFactor
-          )
-        ) {
-          entity.addChild(textNode)
-          return
-        }
-      }
-    }
+  ): void {
     const glyphColors = this.resolveGlyphColorSettings()
-    const result = await provider.renderMText(mtext, style, glyphColors)
-    const glyphNode = new AcPdfEntity()
-    applyGlyphs(
-      glyphNode,
-      result.primitives,
-      result.box,
-      glyphStroke,
-      fill,
-      result.colorGroups,
-      this.styleContext
+    const key = mtextGlyphKey(mtext, mapped, glyphColors)
+    const cached = this._mtextGlyphCache.get(key)
+    if (cached) {
+      const glyphNode = new AcPdfEntity()
+      this.applyCachedGlyphs(glyphNode, cached, position, stroke, fill)
+      parent.addChild(glyphNode)
+      return
+    }
+    if (
+      this._mtextGlyphEmpty.has(key) ||
+      this._complexMtextGlyphEmpty.has(key)
+    ) {
+      return
+    }
+    if (this._mtextGlyphInflight.has(key)) {
+      // Another placement already deferred this key for the pass.
+      return
+    }
+    const render = Promise.resolve(
+      provider.renderMText(mtext, mapped, glyphColors)
+    ).then(result => {
+      const entry: AcPdfCachedGlyph = {
+        primitives: result.primitives,
+        colorGroups: result.colorGroups,
+        box: result.box
+      }
+      if (glyphEntryHasGeometry(entry)) {
+        this._mtextGlyphCache.set(key, entry)
+      } else {
+        // One empty is enough to stop re-walking huge segment counts, but
+        // stay off the shared entity empty set so applyVectorMtext can still
+        // retry the same key after fonts settle.
+        this._complexMtextGlyphEmpty.add(key)
+      }
+      return entry
+    })
+    this.trackGlyphInflight(this._mtextGlyphInflight, key, render)
+    this.trackPending(
+      render.then(() => {
+        /* cache warm-up only; next collect pass attaches sync children */
+      })
     )
-    glyphNode.applyMatrix(
-      new AcGeMatrix3d().makeTranslation(position.x, position.y, 0)
+  }
+
+  /**
+   * Attaches a complex-linetype SHAPE glyph child, sync when the shape glyph
+   * cache is warm. Cache misses only warm the shared cache (see
+   * {@link appendCachedMtextGlyphChild}).
+   */
+  private appendCachedShapeGlyphChild(
+    parent: AcPdfEntity,
+    shape: AcGiShapeData,
+    mapped: AcGiTextStyle,
+    fill: ReturnType<typeof AcPdfStyleUtil.fillStyle>,
+    stroke: ReturnType<typeof AcPdfStyleUtil.strokeStyle>,
+    position: { x: number; y: number },
+    provider: AcPdfGlyphProvider
+  ): void {
+    const key = shapeGlyphKey(shape, mapped)
+    const cached = this._shapeGlyphCache.get(key)
+    if (cached) {
+      const glyphNode = new AcPdfEntity()
+      this.applyCachedGlyphs(glyphNode, cached, position, stroke, fill)
+      parent.addChild(glyphNode)
+      return
+    }
+    if (
+      this._shapeGlyphEmpty.has(key) ||
+      this._complexShapeGlyphEmpty.has(key)
+    ) {
+      return
+    }
+    if (this._shapeGlyphInflight.has(key)) {
+      return
+    }
+    const render = Promise.resolve(provider.renderShape(shape, mapped)).then(
+      result => {
+        const entry: AcPdfCachedGlyph = {
+          primitives: result.primitives,
+          box: result.box
+        }
+        if (glyphEntryHasGeometry(entry)) {
+          this._shapeGlyphCache.set(key, entry)
+        } else {
+          // Same split as complex MTEXT: converge without poisoning shape().
+          this._complexShapeGlyphEmpty.add(key)
+        }
+        return entry
+      }
     )
-    entity.addChild(glyphNode)
+    this.trackGlyphInflight(this._shapeGlyphInflight, key, render)
+    this.trackPending(
+      render.then(() => {
+        /* cache warm-up only; next collect pass attaches sync children */
+      })
+    )
   }
 
   private resolveComplexLineTypeTextStyle(
@@ -1413,6 +1584,37 @@ interface AcPdfCachedGlyph {
   /** Bounding box of the text-local primitives. */
   box: AcPdfGlyphBox
   actualText?: string
+}
+
+function glyphEntryHasGeometry(entry: AcPdfCachedGlyph): boolean {
+  return (
+    entry.primitives.triangles.length >= 6 ||
+    entry.primitives.polylines.length >= 2 ||
+    (entry.colorGroups?.some(
+      g =>
+        g.primitives.triangles.length >= 6 ||
+        g.primitives.polylines.length >= 2
+    ) ??
+      false)
+  )
+}
+
+function imageOpCacheKey(blob: Blob, style: AcGiImageStyle): string {
+  const boundary = style.boundary ?? []
+  return JSON.stringify([
+    blob.size,
+    blob.type || '',
+    boundary.map(p => [p.x, p.y])
+  ])
+}
+
+function applyImageOp(
+  entity: AcPdfEntity,
+  op: Extract<AcPdfOp, { kind: 'image' }>
+): void {
+  entity.addOp(op)
+  entity.box.expandByPoint({ x: op.x, y: op.y })
+  entity.box.expandByPoint({ x: op.x + op.width, y: op.y + op.height })
 }
 
 /**
