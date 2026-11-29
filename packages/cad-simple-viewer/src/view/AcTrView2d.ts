@@ -3989,6 +3989,12 @@ export class AcTrView2d extends AcEdBaseView {
       targetLayout.setCompareDisplay(mapped)
     } else {
       this._scene.setCompareDisplay(mapped)
+      // TrueType TEXT/MTEXT glyphs are InstancedMeshes outside BatchedGroup;
+      // without this, reading mode leaves them in their authored colours.
+      AcTrMTextRenderer.getInstance().setMeshGlyphCompareDisplay({
+        enabled: options.enabled,
+        baseColor
+      })
     }
     this._isDirty = true
   }
@@ -4070,6 +4076,11 @@ export class AcTrView2d extends AcEdBaseView {
 
     this.selectionSet.clear()
     this.htmlTransientManager.dispose()
+    // Mesh-glyph compare lives on the MTextRenderer singleton; clear it so a
+    // replacement view does not inherit reading-mode tint from this one.
+    AcTrMTextRenderer.getInstance().setMeshGlyphCompareDisplay({
+      enabled: false
+    })
     this._scene.clear()
     this._renderer.dispose()
     AcDbRenderingCache.instance.clear()

@@ -149,3 +149,82 @@ describe('AcTrMeshGlyphWorldBatch large-coordinate precision', () => {
     disposeAll(parts)
   })
 })
+
+describe('AcTrMeshGlyphWorldBatch compare / reading-mode tint', () => {
+  const makeColoredBatch = (colorHex: number) => {
+    const batch = new AcTrMeshGlyphWorldBatch()
+    const geometry = new THREE.BoxGeometry(1, 1, 1)
+    const material = new THREE.MeshBasicMaterial({ color: colorHex })
+    const matrix = new Float32Array(new THREE.Matrix4().identity().elements)
+    batch.enqueue([matrix], geometry, material, {
+      objectId: 'text-yellow',
+      layerName: '0'
+    })
+    const fallback = new THREE.Group()
+    batch.flush(fallback)
+    let mesh: THREE.InstancedMesh | undefined
+    fallback.traverse(obj => {
+      if ((obj as THREE.InstancedMesh).isInstancedMesh) {
+        mesh = obj as THREE.InstancedMesh
+      }
+    })
+    return { batch, geometry, material, fallback, mesh: mesh! }
+  }
+
+  it('tints flushed mesh glyphs to the reading-mode base color', () => {
+    const parts = makeColoredBatch(0xffff00)
+    expect(parts.mesh).toBeDefined()
+    expect(
+      (parts.mesh.material as THREE.MeshBasicMaterial).color.getHex()
+    ).toBe(0xffff00)
+
+    parts.batch.setCompareDisplayColors({
+      enabled: true,
+      baseColor: 0x000000
+    })
+    expect(
+      (parts.mesh.material as THREE.MeshBasicMaterial).color.getHex()
+    ).toBe(0x000000)
+    expect(parts.mesh.material).not.toBe(parts.material)
+
+    parts.batch.setCompareDisplayColors({ enabled: false })
+    expect(
+      (parts.mesh.material as THREE.MeshBasicMaterial).color.getHex()
+    ).toBe(0xffff00)
+    expect(parts.mesh.material).toBe(parts.material)
+
+    parts.batch.dispose()
+    parts.geometry.dispose()
+    parts.material.dispose()
+  })
+
+  it('applies compare base tint to meshes flushed after setCompareDisplayColors', () => {
+    const batch = new AcTrMeshGlyphWorldBatch()
+    batch.setCompareDisplayColors({ enabled: true, baseColor: 0x000000 })
+
+    const geometry = new THREE.BoxGeometry(1, 1, 1)
+    const material = new THREE.MeshBasicMaterial({ color: 0xffffff })
+    const matrix = new Float32Array(new THREE.Matrix4().identity().elements)
+    batch.enqueue([matrix], geometry, material, {
+      objectId: 'text-white',
+      layerName: '0'
+    })
+    const fallback = new THREE.Group()
+    batch.flush(fallback)
+
+    let mesh: THREE.InstancedMesh | undefined
+    fallback.traverse(obj => {
+      if ((obj as THREE.InstancedMesh).isInstancedMesh) {
+        mesh = obj as THREE.InstancedMesh
+      }
+    })
+    expect(mesh).toBeDefined()
+    expect((mesh!.material as THREE.MeshBasicMaterial).color.getHex()).toBe(
+      0x000000
+    )
+
+    batch.dispose()
+    geometry.dispose()
+    material.dispose()
+  })
+})
