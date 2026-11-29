@@ -1,5 +1,230 @@
 # @mlightcad/cad-editor-demo
 
+## 1.8.0
+
+### Minor Changes
+
+- 05ce536: feat: completes PDF import with pdftext OCR, pdfhatch and pdfdim recovery plus review palettes, and adds Smart Blocks Search and Detect. New SCALE, LEADER/MLEADER, UCS, named-view and clipboard commands land alongside a shared LLM settings plugin, an SVG Open converter, the AI ribbon tab, and the simple UI folded into cad-simple-viewer.
+- 0d92680: fix: makes published type declarations resolve under moduleResolution nodenext by emitting explicit .js import specifiers, keeps middle-button panning working while the PAN command is active, and upgrades realdwg-web to 1.15.30 to pick up the latest data-model and DWG conversion fixes.
+- 39d0a82: feat: makes the Properties palette editable in Write mode, lets plugins register ribbon menus and palettes, and opens BDETECT with an options panel. Agent redraw adds evidence-tracked cad.redraw with pixel comparison plus a clearer busy and context meter. PDF import recognizes dimensions and exploded text via local PaddleOCR, honours image clips and hatch order, and HTML package zips include a drawing thumbnail. Also fixes elevated geometry clipping, block linework precision, and Model_Space placeholders while reading.
+- 8ce90b5: feat: renames `@mlightcad/cad-viewer` to `@mlightcad/cad-editor`, adds headless PDF export with monochrome mode plus script savePdf/saveHtml APIs, and ships richer entity snapshots for drawing analysis. Agent settings move to a multi-provider model catalog with collapsible tool-call groups. Canvas typing starts commands with Space to confirm or repeat, and coordinate entry matches AutoCAD syntax. Public HTML/PDF core exports use AcExHtml/AcExPdf prefixes; hatch, wipeout, and PDF-export hangs are fixed
+- feat: renames the published package to @mlightcad/cad-editor and delivers AutoCAD-style modify tools (TRIM, EXTEND, FILLET, CHAMFER, JOIN, MIRROR, EXPLODE, SCALE, arrays), HATCH parity, UCS/UCSICON, and an editable Properties palette. PDF import gains recover modes with dimension, hatch, block and exploded-text recognition (local PaddleOCR), Smart Blocks BSEARCH/BDETECT, shared LLM settings, and a plugin UI registry. Also opens SVG drawings, adds LEADER/MLEADER, and hardens PDF/HTML export framing and reading-mode display.
+- 19c1add: feat: renames the `@mlightcad/cad-viewer` package to `@mlightcad/cad-editor`
+
+  The Vue 3 UI package is now published as `@mlightcad/cad-editor`, matching its
+  folder under `packages/`. Consumers must update imports
+  (`import { MlCadViewer } from '@mlightcad/cad-editor'`), the dependency name in
+  `package.json`, and version-pinned CDN paths, which now point at
+  `dist/cad-editor.js` / `dist/cad-editor.css`. The repository itself is still
+  named `cad-viewer`. `@mlightcad/cad-viewer` stays at 1.7.x and receives no
+  further releases.
+
+### Patch Changes
+
+- a6b5042: Add `@mlightcad/cad-simple-viewer/file-open-panel` so landing pages can load the file picker and data-source registry without pulling `AcApDocManager` / three-renderer. Demo apps lazy-load the full viewer after a drawing is chosen; `@mlightcad/cad-editor/locale` exposes i18n without mounting `MlCadViewer`.
+- b9af87c: feat(cad-paddleocr-plugin): add lazy local PaddleOCR provider for exploded text
+
+  Registers `paddleocr` in `AcApTextRecognitionService`. PDF import lists each
+  _available_ OCR option under “Recognize exploded text”: local PaddleOCR and
+  every configured vision-capable LLM **model** (e.g. `kkidc — model-id`), not
+  a single provider row; long labels stay inside the dialog. The AI ribbon PDF
+  “Recover Text” control is a dropdown so you can pick Auto or a specific model
+  for `pdftext`. Unavailable options are omitted. Demos copy ONNX Runtime wasm
+  to `vendor/onnxruntime/` and resolve that path against `document.baseURI` so
+  PaddleOCR works with Vite `base: './'`. Wasm and ONNX models load only on
+  first PaddleOCR use.
+
+- 0dd562b: feat(ui): let plugins register ribbon, export menus, and palette tabs
+
+  Plugin chrome (ribbon groups, File → Export rows, simple-UI toolbar buttons, and palette tabs) is declared by each plugin's `/register` module through `AcApUiRegistry`. The Vue editor and simple UI draw whatever is registered, so a package that is not installed contributes no buttons. `chtml` and `cpdf` open framework-free dialogs owned by the HTML and PDF plugins. `store.features` and the Vue export dialogs are removed. Headless hosts pass `dialog: false` so those commands stay prompts. See the upgrade guide.
+
+- 29d8375: feat: adds a lightweight `@mlightcad/cad-simple-viewer/file-open-panel` landing entry so demos can pick a drawing before loading the full viewer, and fuzzy layer-name search in the simple UI layer panel. PDF and HTML export now respect Off, Frozen, and no-plot layers; HTML keeps OLE/IMAGE layer toggles working after geometry release and skips baking selection overlays into the offline scene
+- ea0c8b5: fix: keeps MTEXT background masks under their glyphs after INSERT compact by preserving original child order in the group compactor, and loads OrbitControls via an explicit .js import so ESM resolution does not break. Also upgrades mtext-renderer to 0.13.8 and mtext-input-box to 0.3.8
+- d3ca80e: feat: adds drawDim\* script APIs for real dimensions, suggested-task prompts and a context-usage ring in the agent palette, and narrower entity queries so large drawings avoid script_timeout. Also frames the first Model visit from converted geometry when opening into a paper layout so ZOOM Original does not land on a blank view
+- ac1f322: Add `@mlightcad/cad-svg-converter` so File → Open can load `.svg` as editable CAD entities (basic vector subset). `cad-simple-viewer` routes the `svg` converter key and accepts `.svg` in open UI; `cad-editor` registers the converter in `initializeCadViewer`.
+- Updated dependencies [797e770]
+- Updated dependencies [c987f64]
+- Updated dependencies [64ca714]
+- Updated dependencies [135bf80]
+- Updated dependencies [5e6c08e]
+- Updated dependencies [8279755]
+- Updated dependencies [9667011]
+- Updated dependencies [f6f75a4]
+- Updated dependencies [64ca714]
+- Updated dependencies [dd031f0]
+- Updated dependencies [eedfef2]
+- Updated dependencies [f8fac23]
+- Updated dependencies [9c6be36]
+- Updated dependencies [6551be6]
+- Updated dependencies [2ee892d]
+- Updated dependencies [2632f9e]
+- Updated dependencies [03ff81b]
+- Updated dependencies [206a3d2]
+- Updated dependencies [2018b40]
+- Updated dependencies [e2aea74]
+- Updated dependencies [279f460]
+- Updated dependencies [228004a]
+- Updated dependencies [75c44d2]
+- Updated dependencies [aa2a7f7]
+- Updated dependencies [1477693]
+- Updated dependencies [2632f9e]
+- Updated dependencies [c3dcfa2]
+- Updated dependencies [b03a34d]
+- Updated dependencies [76a6673]
+- Updated dependencies [b340dd6]
+- Updated dependencies [ac569e8]
+- Updated dependencies [663c251]
+- Updated dependencies [e4d1399]
+- Updated dependencies [f8fac23]
+- Updated dependencies [b7a838f]
+- Updated dependencies [10af594]
+- Updated dependencies [f599e38]
+- Updated dependencies [a6b5042]
+- Updated dependencies [8a78a3e]
+- Updated dependencies [2a75363]
+- Updated dependencies [0b7c923]
+- Updated dependencies [5926492]
+- Updated dependencies [8d904c1]
+- Updated dependencies [0acd637]
+- Updated dependencies [8355362]
+- Updated dependencies [8d904c1]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [8d904c1]
+- Updated dependencies [e27a600]
+- Updated dependencies [301b596]
+- Updated dependencies [704af08]
+- Updated dependencies [85cfbfc]
+- Updated dependencies [8355362]
+- Updated dependencies [96bda0d]
+- Updated dependencies [663829e]
+- Updated dependencies [8bfe54b]
+- Updated dependencies [8355362]
+- Updated dependencies [eedfef2]
+- Updated dependencies [cfb4cc6]
+- Updated dependencies [e27a600]
+- Updated dependencies [5519a1e]
+- Updated dependencies [5519a1e]
+- Updated dependencies [b03a34d]
+- Updated dependencies [b03a34d]
+- Updated dependencies [9a09628]
+- Updated dependencies [cafbb8f]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [d89b4e3]
+- Updated dependencies [f5b6152]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [d89b4e3]
+- Updated dependencies [d89b4e3]
+- Updated dependencies [4252a9d]
+- Updated dependencies [7399150]
+- Updated dependencies [67b0897]
+- Updated dependencies [29d8375]
+- Updated dependencies [2741958]
+- Updated dependencies [f8fac23]
+- Updated dependencies [a1a707b]
+- Updated dependencies [1784dd4]
+- Updated dependencies [1cf426f]
+- Updated dependencies [c2cc263]
+- Updated dependencies [17e4920]
+- Updated dependencies [b340dd6]
+- Updated dependencies [b340dd6]
+- Updated dependencies [f39393b]
+- Updated dependencies [aeaed4c]
+- Updated dependencies [eb0f5e8]
+- Updated dependencies [b9af87c]
+- Updated dependencies [0dd562b]
+- Updated dependencies [aad8aed]
+- Updated dependencies [47c83c2]
+- Updated dependencies [529b935]
+- Updated dependencies [c525fa8]
+- Updated dependencies [529b935]
+- Updated dependencies [66328f6]
+- Updated dependencies [c525fa8]
+- Updated dependencies [47c83c2]
+- Updated dependencies [d7787ad]
+- Updated dependencies [d66d654]
+- Updated dependencies [510b0dc]
+- Updated dependencies [4e7a21a]
+- Updated dependencies [0ff8b62]
+- Updated dependencies [a3cba74]
+- Updated dependencies [e4b1046]
+- Updated dependencies [885bc1a]
+- Updated dependencies [ec6b73d]
+- Updated dependencies [ec6b73d]
+- Updated dependencies [137e36e]
+- Updated dependencies [cafbb8f]
+- Updated dependencies [3fefca4]
+- Updated dependencies [7b6bac6]
+- Updated dependencies [1795cc0]
+- Updated dependencies [242c8db]
+- Updated dependencies [efe8963]
+- Updated dependencies [1795cc0]
+- Updated dependencies [90e5d82]
+- Updated dependencies [7f15f66]
+- Updated dependencies [f80a8c1]
+- Updated dependencies [43c3a93]
+- Updated dependencies [7f15f66]
+- Updated dependencies [833c202]
+- Updated dependencies [84f82ff]
+- Updated dependencies [84f82ff]
+- Updated dependencies [05b2041]
+- Updated dependencies [7b6bac6]
+- Updated dependencies [ed40d25]
+- Updated dependencies [4bbb670]
+- Updated dependencies [c571cbc]
+- Updated dependencies [0dd562b]
+- Updated dependencies [0617037]
+- Updated dependencies [29d8375]
+- Updated dependencies [ea0c8b5]
+- Updated dependencies [d3ca80e]
+- Updated dependencies [05ce536]
+- Updated dependencies [0d92680]
+- Updated dependencies [39d0a82]
+- Updated dependencies [8ce90b5]
+- Updated dependencies
+- Updated dependencies [ee7d5da]
+- Updated dependencies [19c1add]
+- Updated dependencies [17e4920]
+- Updated dependencies [e0738a9]
+- Updated dependencies [17e4920]
+- Updated dependencies [b340dd6]
+- Updated dependencies [b8fbeac]
+- Updated dependencies [ab2447c]
+- Updated dependencies [75c44d2]
+- Updated dependencies [b4306a7]
+- Updated dependencies [68d4365]
+- Updated dependencies [f6048ff]
+- Updated dependencies [6d80103]
+- Updated dependencies [ac1f322]
+- Updated dependencies [e63a383]
+- Updated dependencies [37494c6]
+- Updated dependencies [c06985d]
+- Updated dependencies [69825da]
+- Updated dependencies [b03a34d]
+- Updated dependencies [b03a34d]
+- Updated dependencies [b03a34d]
+- Updated dependencies [b03a34d]
+- Updated dependencies [51b65c5]
+  - @mlightcad/cad-simple-viewer@1.8.0
+  - @mlightcad/cad-editor@1.8.0
+  - @mlightcad/cad-agent-plugin@1.8.0
+  - @mlightcad/cad-llm-plugin@1.8.0
+  - @mlightcad/cad-script-core@1.8.0
+  - @mlightcad/cad-agent-core@1.8.0
+  - @mlightcad/cad-script-plugin@1.8.0
+  - @mlightcad/three-renderer@1.8.0
+  - @mlightcad/cad-html-plugin@1.8.0
+  - @mlightcad/cad-pdf-core@1.8.0
+  - @mlightcad/cad-pdf-plugin@1.8.0
+  - @mlightcad/pdf-renderer@1.8.0
+  - @mlightcad/cad-paddleocr-plugin@1.8.0
+  - @mlightcad/cad-google-drive-plugin@1.8.0
+  - @mlightcad/cad-onedrive-plugin@1.8.0
+  - @mlightcad/cad-svg-converter@1.8.0
+
 ## 1.8.0-preview.6
 
 ### Minor Changes

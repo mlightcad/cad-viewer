@@ -1,5 +1,267 @@
 # @mlightcad/cad-agent-plugin
 
+## 1.8.0
+
+### Minor Changes
+
+- 135bf80: feat(agent): collapse tool calls once an agent response completes
+
+  Tool calls in the agent palette are now grouped under a one-line summary per
+  response ("Tool calls: 3", plus a failed count when any failed). The group stays
+  expanded while the response is streaming so progress is visible, collapses
+  when that response finishes, and can be expanded or collapsed by clicking the
+  summary.
+
+- 8279755: feat(agent): evidence-tracked image redraw with `cad.redraw`
+
+  Port the image-to-CAD redraw workflow into the script runtime. Scripts build a
+  semantic spec (profile, units, per-view calibration, evidence levels,
+  constraints, entities, checks); `cad.redraw.validate` checks it,
+  `cad.redraw.draw` draws it in one undo group on standard layers (OBJECT,
+  HIDDEN, CENTER, DIM, TEXT, TABLE, BORDER, CONSTRUCTION, ASSUMPTION) with real
+  dimensions, leaders, text, and line-drawn tables, and `cad.redraw.inspect`
+  compares readable dimension values with the drawn geometry. Results carry a
+  `pass` / `pass_with_warnings` / `needs_review` / `blocked` / `fail` status.
+  Image pixel coordinates can be mapped through dimension-anchor, similarity,
+  affine, or homography calibrations. Drawing sets `INSUNITS` from the spec
+  units, uses a CJK-capable `REDRAW_TEXT` style for text and dimension text, and
+  falls back to lines + text (or a leader) when a dimension cannot be created.
+
+  Also add `tx.drawLeader` (LEADER with an associated MTEXT annotation),
+  `rotationDeg` / `width` on `tx.drawText`, and fix two drawing bugs: `drawText`
+  set an MTEXT height property that does not exist (text drew with height 0), and
+  `drawArc` passed degrees where radians are expected. The agent prompt gains an
+  IMAGE REDRAW section and a "Redraw image as editable CAD" suggested task, and
+  the MCP `execute_cad_script` description includes the spec reference.
+
+- f6f75a4: feat(agent): redesign the agent palette model settings around providers
+
+  The settings card now has two modes, modelled on the DeepSeek harness web UI:
+  "Third-party providers" (DeepSeek, DeepSeek VL, OpenAI, Anthropic — enter an
+  API key, optionally override the base URL under "Custom settings") and
+  "Custom model API" (Provider ID, display name, API URL, protocol — OpenAI Chat
+  Completions, OpenAI Responses or Anthropic Messages — and API key). Each
+  provider keeps its own model catalog with per-model image support, editable by
+  hand or filled via "Fetch available models", which queries the endpoint's
+  `/models` listing with the values in the form and opens a searchable picker.
+  Several providers can be configured at once; the input-bar model selector
+  lists the models of every provider that has a key. Settings saved by earlier
+  versions are migrated automatically (`openai-compatible` becomes a custom
+  provider).
+
+- dd031f0: feat(agent): add suggested-task prompts in the agent palette toolbar
+
+  Add a toolbar icon that opens categorized common CAD tasks (extract,
+  stats, modify, create, review). Choosing a task inserts its prompt into
+  the chat composer for editing before send. Also bridge the landing
+  `AcApI18n` locale onto the full-viewer singleton so agent UI strings
+  follow the host language selector.
+
+- 242c8db: New `pdftext` command converts exploded PDF text (SHX line text, outlined fonts) back into text objects. It clusters strokes into lines, asks for each line's text, and learns glyph shapes so repeated text converts automatically. `ipdf` now merges text runs that continue one line. `AcApTextRecognitionService` lets hosts register OCR. The CAD Agent plugin registers a recognizer backed by the configured vision model, which pre-fills `pdftext` prompts.
+- 0dd562b: feat(ui): let plugins register ribbon, export menus, and palette tabs
+
+  Plugin chrome (ribbon groups, File → Export rows, simple-UI toolbar buttons, and palette tabs) is declared by each plugin's `/register` module through `AcApUiRegistry`. The Vue editor and simple UI draw whatever is registered, so a package that is not installed contributes no buttons. `chtml` and `cpdf` open framework-free dialogs owned by the HTML and PDF plugins. `store.features` and the Vue export dialogs are removed. Headless hosts pass `dialog: false` so those commands stay prompts. See the upgrade guide.
+
+- 0617037: feat(redraw): pixel-level comparison with the reference image
+
+  Add `cad.redraw.compare(spec, options?)`. It renders the drawing over the
+  reference image's CAD footprint, registers it into the image frame through the
+  spec calibration (similarity, affine, or homography), thins both to 1-pixel
+  centerlines, and measures them with distance transforms. The tool result's
+  `redrawCompare` reports a verdict (`aligned` / `offset` / `incomplete` /
+  `cluttered` / `mismatch`), coverage, precision, F1, mean and p95 distances in
+  pixels and CAD units, a suggested move for systematic offsets, and hotspot
+  regions, with an overlay and a difference image attached for the model.
+
+  The pure algorithms (`acexExtractInk`, `acexThinInk`, `acexDistanceTransform`,
+  `acexCompareInk`, overlay / difference rendering) live in
+  `@mlightcad/cad-script-core`; viewer sessions supply decoding, WebGL rendering,
+  and PNG encoding through the new `CadSession.redrawRaster` host
+  (`createViewerRedrawRasterHost`). The CAD agent registers the conversation's
+  attached images as references and iterates draw → inspect → compare.
+
+- 05ce536: feat: completes PDF import with pdftext OCR, pdfhatch and pdfdim recovery plus review palettes, and adds Smart Blocks Search and Detect. New SCALE, LEADER/MLEADER, UCS, named-view and clipboard commands land alongside a shared LLM settings plugin, an SVG Open converter, the AI ribbon tab, and the simple UI folded into cad-simple-viewer.
+- 0d92680: fix: makes published type declarations resolve under moduleResolution nodenext by emitting explicit .js import specifiers, keeps middle-button panning working while the PAN command is active, and upgrades realdwg-web to 1.15.30 to pick up the latest data-model and DWG conversion fixes.
+- 39d0a82: feat: makes the Properties palette editable in Write mode, lets plugins register ribbon menus and palettes, and opens BDETECT with an options panel. Agent redraw adds evidence-tracked cad.redraw with pixel comparison plus a clearer busy and context meter. PDF import recognizes dimensions and exploded text via local PaddleOCR, honours image clips and hatch order, and HTML package zips include a drawing thumbnail. Also fixes elevated geometry clipping, block linework precision, and Model_Space placeholders while reading.
+- 8ce90b5: feat: renames `@mlightcad/cad-viewer` to `@mlightcad/cad-editor`, adds headless PDF export with monochrome mode plus script savePdf/saveHtml APIs, and ships richer entity snapshots for drawing analysis. Agent settings move to a multi-provider model catalog with collapsible tool-call groups. Canvas typing starts commands with Space to confirm or repeat, and coordinate entry matches AutoCAD syntax. Public HTML/PDF core exports use AcExHtml/AcExPdf prefixes; hatch, wipeout, and PDF-export hangs are fixed
+- feat: renames the published package to @mlightcad/cad-editor and delivers AutoCAD-style modify tools (TRIM, EXTEND, FILLET, CHAMFER, JOIN, MIRROR, EXPLODE, SCALE, arrays), HATCH parity, UCS/UCSICON, and an editable Properties palette. PDF import gains recover modes with dimension, hatch, block and exploded-text recognition (local PaddleOCR), Smart Blocks BSEARCH/BDETECT, shared LLM settings, and a plugin UI registry. Also opens SVG drawings, adds LEADER/MLEADER, and hardens PDF/HTML export framing and reading-mode display.
+- 68d4365: feat(llm): share one AI model configuration between the CAD Agent and PDF OCR
+
+  The LLM provider settings move from `@mlightcad/cad-agent-plugin` into the new
+  `@mlightcad/cad-llm-plugin`, which adds the `llmsettings` command and a
+  framework-free settings dialog (model in use, built-in and custom providers,
+  model catalogs). `@mlightcad/cad-simple-viewer` adds `AcApLlmSettingsService`
+  so features can open the dialog or check whether a vision model is configured
+  without depending on the plugin. `pdftext` now hints once per session when no
+  image-capable model is configured, and OCR falls back to the first
+  image-capable configured model when the model in use is text-only.
+  `@mlightcad/cad-editor` registers the plugin when installed and adds an
+  AI → Model Settings ribbon button. The agent panel's gear button opens the
+  shared dialog. Saved settings carry over unchanged. See the upgrade guide for
+  host migration.
+
+### Patch Changes
+
+- 64ca714: Show Working/Thinking feedback while the CAD agent waits on the model, and make the context-usage meter honest when usage exceeds the local window estimate (optional per-model `contextWindow`, estimated-window note, percentages may exceed 100%).
+- 5e6c08e: feat(agent): show a Cursor-style context usage ring with category breakdown
+
+  Report last-step prompt tokens after each model step, render a circular meter
+  beside the model selector, and open a categorized usage popover (system prompt,
+  tool definitions, images when present, conversation).
+
+- 9667011: fix(agent): avoid script_timeout on large drawing queries
+
+  Add per-block `entityCount` / `typeCounts` on `cad.blocks`, plus
+  `cad.entities.count` / `inBlock(id, pred?)`. `where`/`count`/`inBox` scan
+  layout spaces only (not block defs). Cap snapshot queries (`too_many_matches`),
+  raise script budget to 5s and per-turn steps to 50/80, and steer agents off
+  full-DB `extents` scans (use `inBox`; type is `BlockReference`).
+
+- 64ca714: fix(agent): require redraw.compare and gate sheet-frame questions
+
+  Strengthen the image-redraw prompts so the model finishes with
+  `cad.redraw.compare` (and a pixel↔CAD calibration). When an attached image
+  shows a title block / border and the user has not chosen yet, the first reply
+  must be a text-only question with no draw tools — do not silently omit the
+  frame.
+
+- 228004a: Add layer preview mode to `cad.view.capturePreview`.
+  - `cad.view.capturePreview({ layers: ['A', 'B'] })` renders only model-space geometry on those layers (INSERTs contribute just their fragments on those layers) and frames the PNG to the combined extents of the layers, so the image has no large empty margins. Names are case-insensitive; unknown names throw; `layers` cannot be combined with `selection`.
+  - `CaptureDrawingPreviewFailure` adds `'no-layers'`; `normalizeCadCapturePreviewOptions` returns `NormalizedCadCapturePreviewOptions`.
+  - New `AcApEntityPreviewConvertor.captureLayers`, `AcTrLayout.findLayers` / `computeLayerPreviewBoundsBox` / `createLayerPreviewRoot`, `AcTrLayer.getEntityIds` / `computeContentBoundingBox`, and `AcTrBatchedGroup.getEntityIds`.
+
+- c3dcfa2: Complete the UI translations for every supported language. Japanese and Korean were mostly English (ribbon, menus, dialogs, properties, command prompts, plugins, and the exported HTML viewer); Turkish, Czech and Arabic were missing the dimension/multileader style dialogs, view and UCS managers, and many command prompts. All of these now show in the selected language instead of falling back to English.
+- 29d8375: feat: adds a lightweight `@mlightcad/cad-simple-viewer/file-open-panel` landing entry so demos can pick a drawing before loading the full viewer, and fuzzy layer-name search in the simple UI layer panel. PDF and HTML export now respect Off, Frozen, and no-plot layers; HTML keeps OLE/IMAGE layer toggles working after geometry release and skips baking selection overlays into the offline scene
+- ea0c8b5: fix: keeps MTEXT background masks under their glyphs after INSERT compact by preserving original child order in the group compactor, and loads OrbitControls via an explicit .js import so ESM resolution does not break. Also upgrades mtext-renderer to 0.13.8 and mtext-input-box to 0.3.8
+- d3ca80e: feat: adds drawDim\* script APIs for real dimensions, suggested-task prompts and a context-usage ring in the agent palette, and narrower entity queries so large drawings avoid script_timeout. Also frames the first Model visit from converted geometry when opening into a paper layout so ZOOM Original does not land on a blank view
+- b8fbeac: feat(agent): queue follow-ups, edit/resend messages, and relative timestamps
+
+  Add Cursor-style follow-up queueing while the agent is busy, inline edit/resend
+  for prior user turns, message copy, and relative timestamps. Also document
+  common `tx.draw*` argument names and allow object property keys named like
+  banned globals (`{ window: n }`) while still blocking free identifiers.
+
+- Updated dependencies [797e770]
+- Updated dependencies [c987f64]
+- Updated dependencies [64ca714]
+- Updated dependencies [8279755]
+- Updated dependencies [9667011]
+- Updated dependencies [eedfef2]
+- Updated dependencies [f8fac23]
+- Updated dependencies [9c6be36]
+- Updated dependencies [2ee892d]
+- Updated dependencies [2632f9e]
+- Updated dependencies [03ff81b]
+- Updated dependencies [279f460]
+- Updated dependencies [228004a]
+- Updated dependencies [75c44d2]
+- Updated dependencies [aa2a7f7]
+- Updated dependencies [1477693]
+- Updated dependencies [2632f9e]
+- Updated dependencies [c3dcfa2]
+- Updated dependencies [76a6673]
+- Updated dependencies [b340dd6]
+- Updated dependencies [ac569e8]
+- Updated dependencies [663c251]
+- Updated dependencies [e4d1399]
+- Updated dependencies [f8fac23]
+- Updated dependencies [b7a838f]
+- Updated dependencies [10af594]
+- Updated dependencies [f599e38]
+- Updated dependencies [a6b5042]
+- Updated dependencies [8a78a3e]
+- Updated dependencies [2a75363]
+- Updated dependencies [0b7c923]
+- Updated dependencies [5926492]
+- Updated dependencies [8d904c1]
+- Updated dependencies [0acd637]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [301b596]
+- Updated dependencies [704af08]
+- Updated dependencies [85cfbfc]
+- Updated dependencies [8355362]
+- Updated dependencies [8355362]
+- Updated dependencies [eedfef2]
+- Updated dependencies [e27a600]
+- Updated dependencies [5519a1e]
+- Updated dependencies [b03a34d]
+- Updated dependencies [b03a34d]
+- Updated dependencies [9a09628]
+- Updated dependencies [cafbb8f]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [d89b4e3]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [d89b4e3]
+- Updated dependencies [4252a9d]
+- Updated dependencies [29d8375]
+- Updated dependencies [2741958]
+- Updated dependencies [f8fac23]
+- Updated dependencies [a1a707b]
+- Updated dependencies [1784dd4]
+- Updated dependencies [1cf426f]
+- Updated dependencies [c2cc263]
+- Updated dependencies [17e4920]
+- Updated dependencies [b340dd6]
+- Updated dependencies [b340dd6]
+- Updated dependencies [eb0f5e8]
+- Updated dependencies [b9af87c]
+- Updated dependencies [0dd562b]
+- Updated dependencies [aad8aed]
+- Updated dependencies [47c83c2]
+- Updated dependencies [529b935]
+- Updated dependencies [c525fa8]
+- Updated dependencies [529b935]
+- Updated dependencies [510b0dc]
+- Updated dependencies [0ff8b62]
+- Updated dependencies [e4b1046]
+- Updated dependencies [ec6b73d]
+- Updated dependencies [3fefca4]
+- Updated dependencies [7b6bac6]
+- Updated dependencies [242c8db]
+- Updated dependencies [1795cc0]
+- Updated dependencies [7f15f66]
+- Updated dependencies [f80a8c1]
+- Updated dependencies [833c202]
+- Updated dependencies [84f82ff]
+- Updated dependencies [05b2041]
+- Updated dependencies [ed40d25]
+- Updated dependencies [4bbb670]
+- Updated dependencies [0dd562b]
+- Updated dependencies [0617037]
+- Updated dependencies [29d8375]
+- Updated dependencies [ea0c8b5]
+- Updated dependencies [d3ca80e]
+- Updated dependencies [05ce536]
+- Updated dependencies [0d92680]
+- Updated dependencies [39d0a82]
+- Updated dependencies [8ce90b5]
+- Updated dependencies
+- Updated dependencies [ee7d5da]
+- Updated dependencies [17e4920]
+- Updated dependencies [b340dd6]
+- Updated dependencies [b8fbeac]
+- Updated dependencies [ab2447c]
+- Updated dependencies [68d4365]
+- Updated dependencies [f6048ff]
+- Updated dependencies [6d80103]
+- Updated dependencies [ac1f322]
+- Updated dependencies [e63a383]
+- Updated dependencies [37494c6]
+- Updated dependencies [c06985d]
+- Updated dependencies [69825da]
+- Updated dependencies [b03a34d]
+- Updated dependencies [b03a34d]
+- Updated dependencies [b03a34d]
+- Updated dependencies [b03a34d]
+  - @mlightcad/cad-simple-viewer@1.8.0
+  - @mlightcad/cad-llm-plugin@1.8.0
+  - @mlightcad/cad-script-core@1.8.0
+  - @mlightcad/cad-agent-core@1.8.0
+
 ## 1.8.0-preview.6
 
 ### Minor Changes

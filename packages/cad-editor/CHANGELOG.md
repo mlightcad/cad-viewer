@@ -1,5 +1,429 @@
 # @mlightcad/cad-viewer
 
+## 1.8.0
+
+### Minor Changes
+
+- c987f64: Absorb `@mlightcad/cad-simple-ui-plugin` into `@mlightcad/cad-simple-viewer`.
+  - Built-in plain-DOM toolbar + dock palettes enable by default via `AcApDocManagerOptions.simpleUi` (opt out with `simpleUi: false`). Chrome loads lazily through a dynamic import when enabled.
+  - `cad-editor` reuses the shared DOM find / design-review / measurements palettes; the Vue layer manager remains editor-only.
+  - Remove the separate `@mlightcad/cad-simple-ui-plugin` package and the `@mlightcad/cad-simple-viewer/simple-ui` / `/find` subpaths; import types and helpers from `@mlightcad/cad-simple-viewer` and pass toolbar/dock options through `simpleUi`.
+  - Read chrome via `simpleUi` / `simpleUiReady` (replaces `simpleUiPlugin` and `pluginManager.getPlugin('SimpleUiPlugin')`).
+
+- eedfef2: feat(array): add ARRAY / ARRAYRECT / ARRAYPOLAR / ARRAYPATH / ARRAYEDIT / ARRAYCLOSE
+
+  Registers AutoCAD-style array commands (alias `AR`) on associative arrays from
+  `@mlightcad/data-model`, with `ARRAYASSOCIATIVITY`, `ARRAYTYPE`, and
+  `ARRAYEDITSTATE`, EXPLODE cleanup, count grips, and end-of-command
+  `evaluateTopLevelNetwork`. ARRAY defaults from `ARRAYTYPE`; ARRAYCLOSE is
+  registered (no-op until ARRAYEDIT Source mode sets `ARRAYEDITSTATE`). The
+  editor Home → Modify ribbon gains an Array dropdown (rectangular / polar /
+  path). Shows a live creation preview (AutoCAD ARRAY behavior; not gated by
+  `COMMANDPREVIEW`). Polar fill angle correctly converts `getAngle` degrees to
+  radians. Requires a `data-model` release that includes the assoc framework.
+
+- 9c6be36: Add AutoCAD-compatible groups: GROUP / -GROUP / UNGROUP / GROUPEDIT / CLASSICGROUP, PICKSTYLE group selection, GROUPDISPLAYMODE grips, Object Grouping dialog, and a Home → Groups ribbon panel.
+- 2ee892d: `BDETECT` opens on a ready panel with detection options (rotation, mirror, scale, same layer, text variations, min. instances, min. savings, max. objects) and a Detect button; searching starts only when Detect is clicked, and Detect again re-runs with the current options. Each option has an explanation: hover or click the mark beside its label. Stop returns to the ready state instead of ending the command. The detection default for `minInstances` is now `2` (was `3`).
+- 2632f9e: Add AutoCAD clipboard commands: `COPYCLIP` (Ctrl+C), `CUTCLIP` (Ctrl+X), `COPYBASE` (Ctrl+Shift+C), `PASTECLIP` (Ctrl+V), `PASTEORIG` and `PASTEBLOCK` (Ctrl+Shift+V). Copying writes the objects and every layer, linetype, style and block they use into a temporary drawing; pasting creates what the target drawing lacks and keeps its own definitions for names it already has, as AutoCAD does. The clipboard is shared by every open drawing and is also written to the system clipboard, so objects can be pasted into this app in another browser tab. The Home ribbon tab has a new Clipboard panel, and the simple UI toolbar has Copy, Cut and Paste buttons. The clipboard is available to other code as `AcApDocManager.instance.clipboard`.
+- 663c251: The Properties palette now edits entities in Write mode. Each value can be changed in place and the change is applied as one undoable "Properties" edit. Editing works for one entity, for one entity picked from a multi-selection, and for the properties shared by the whole selection. Layer, linetype, lineweight, transparency and color use dropdowns. Array items such as polyline vertices are edited one at a time, and the palette refreshes after undo, redo and commands. Entities on locked layers stay read-only. Adds `AcApEntityService.setEntityProperty`.
+- 10af594: Add the EXPLODE command (alias `X`, Home > Modify > Explode). It breaks compound objects into their component objects like AutoCAD EXPLODE, using the new ObjectARX-style `AcDbEntity.explode()` from `@mlightcad/data-model`. Polylines become lines and arcs, block references explode one level, dimensions, leaders, multileaders, tables and tolerances become their graphics, multiline text becomes single-line text, pattern hatches become lines, and meshes become 3D faces. MINSERT blocks and other objects that cannot be exploded are reported and left unchanged. Each EXPLODE is one undo step.
+- f599e38: Add an `exportEmptyLayouts` option (default `false`) to HTML and PDF export. Empty paper-space layouts that only contain AutoCAD's default `*Paper_Space` viewport are skipped unless the option is enabled; model space is always kept. Dialogs, `-chtml`/`-cpdf`, script `cad.file.saveHtml`/`savePdf`, and the CLI exporters expose the toggle.
+- 8a78a3e: Add FILLET (`F`) and CHAMFER (`CHA`) modify commands with ribbon entries, COMMANDPREVIEW hover jigs, polyline batch mode, and AutoCAD-style system variables (FILLETRAD, CHAMFERA–D, CHAMMODE, TRIMMODE). Entity prompts now drive preview jigs while hovering candidates, including Shift-corner on pick.
+- f6dc17b: HATCH now matches more AutoCAD interactions: session Undo, Cancel on `-HATCH`, HPSEPARATE, HPISLANDDETECTION-backed style (including the ribbon Style control), and corrected keyword shortcuts.
+- f6dc17b: Hatch Boundaries panel now matches AutoCAD with Select / Remove / Recreate (and icons). Remove Boundaries is available on `-HATCH` and the ribbon; Recreate Boundary works when editing a selected hatch.
+- f6dc17b: Hatch contextual ribbon Origin panel keeps Set Origin in the panel with extents presets and Store as Default Origin in the footer dropdown; Options panel keeps Associative in the panel and moves Island Detection (Normal/Outer/Ignore/None) into the Options footer dropdown to match AutoCAD.
+- f6dc17b: HATCH defaults to pick-points (like AutoCAD) and shows an HPQUICKPREVIEW hover hatch while the cursor moves over enclosed areas. Hatch Creation Options keeps Associative; Island Detection moves to its own Islands panel.
+- 2741958: PDF import is renamed to AutoCAD's commands: `ipdf` becomes **PDFIMPORT** and **-PDFIMPORT**. `PDFIMPORT` (the AI ribbon's Import PDF button, now item `cmd-pdfimport`) opens an Import PDF dialog after the file is picked, laid out like AutoCAD's: the file name with Browse, the page to import with a page preview or a thumbnail grid and the page size, the insertion point (X/Y, or "Specify insertion point on-screen" to pick it after OK), the scale and the import mode (Recover drawing / Keep PDF appearance). Location, scale and mode are remembered for the next import. The dialog lives in `@mlightcad/cad-pdf-plugin` (`AcUiPdfImportDialog`) and is framework-free. `-PDFIMPORT` (`AcApImportPdfPromptCmd`) keeps the former command-line prompts for page, insertion point, `Scale` and `Mode`. Strings move from `jig.ipdf` / `command.ACAD.ipdf` to `jig.pdfimport` / `command.ACAD.pdfimport` and `command.ACAD.-pdfimport`, in all locales.
+- f8fac23: Add JOIN (`J`) and MIRROR (`MI`) modify commands with ribbon entries, live mirror preview, MIRRTEXT-aware text copies, and mirrored-INSERT mesh-glyph drawing. Clone-and-transform copies stay in the source entity's owner space (model or paper).
+- 1784dd4: feat: add LEADER, MLEADER, and MLEADEREDIT with Annotation ribbon dropdown
+
+  Interactive AutoCAD-style leader / multileader creation and edit commands
+  with live jig preview. Home → Annotation gains a Multileader dropdown
+  (create / add leader / remove leader); Dim Style moves to row 3.
+
+- f39393b: Add the Multileader Style Manager and Modify Multileader Style dialogs (MLEADERSTYLE / MLS), with AutoCAD-style Format, Structure, and Content tabs and a style preview that uses the current canvas background.
+- eb0f5e8: feat: named views and AutoCAD-style View ribbon tab
+
+  Add `VIEW` / `NEWVIEW` / `viewrestore` with View Manager and New View dialogs,
+  layer-snapshot XDATA on `viewTable` records, and a View ribbon tab (Navigate +
+  Named Views) wired to pan/zoom and named-view restore.
+
+- 529b935: PDF import Form block recovery:
+  - `pdfimport` turns Form XObjects that are painted repeatedly with identical content into blocks with one reference per paint.
+
+  Small circles far from the page origin are now recognized as circles; Float32 rounding used to leave them as two-arc polylines. `pdftext` pre-fills its default answers.
+
+- c525fa8: feat: headless PDF exporter and a monochrome PDF color mode
+
+  PDF export logic moved into the new `@mlightcad/cad-pdf-core` package (option
+  model, glyph provider, database → PDF pipeline), which does not depend on
+  `cad-simple-viewer` or the DOM. `@mlightcad/cad-pdf-plugin` now builds on it,
+  and the new `@mlightcad/cad-pdf-exporter` uses it to export DXF/DWG to PDF in
+  Node without a browser (`exportFileToPdf`, `convertDatabaseToPdf`), mirroring
+  `cad-html-core` / `cad-html-exporter`.
+
+  PDF export gains a `colorMode` option: `color` (default, unchanged output) or
+  `monochrome` — white paper with black linework and text, and solid/gradient
+  fills in grey by luminance so linework on top of them stays readable.
+  Wipeouts still mask in white. The option is available in the `cpdf` dialog,
+  as a new last `-cpdf` prompt (`Color` / `Monochrome`, default `Color`), in
+  `pdf-renderer` (`AcPdfExportOptions.colorMode`) and in the exporter
+  (`--color-mode`). The CLI ships `export-pdf-monochrome.scr` and
+  `batch-export-pdf.mjs`; existing `-cpdf` scripts should add a `Color` or empty
+  line after the text-mode answer.
+
+- 529b935: New `pdfdim` command turns exploded PDF dimensions back into dimension objects: linear (any angle, inside or outside arrows, architectural ticks, chained), radius and diameter. It infers the drawing scale from the dimension texts and creates a `PDF_DIM` style matching the PDF's text height and arrow size, with DIMLFAC set to that scale. A Recover Dims button joins the AI > PDF ribbon panel.
+- 7f15f66: New `pdfhatch` command (AI tab → PDF → Recover Hatch) turns the loose strokes a PDF made of a pattern hatch back into a hatch object. Select the hatched area with the lines around it: regular strokes are matched against `acadiso.pat` (dot patterns such as ANSI36 included, even when the PDF dropped the dots), then user-defined single or crossed lines, and otherwise measured into a custom `PDF_HATCH` pattern (spacing, stagger and dashes). The boundary comes from closed outlines in the selection or from the faces the selected lines, arcs and polylines enclose, even when they cross, meet in T-junctions or run past the hatch; islands stay holes. The hatches are previewed in place of their strokes and converted all at once or one by one, and only objects a hatch redraws completely are erased.
+
+  `acapPdfRecognizeHatches` gains the options behind it: `faceBoundaries`, `customPatterns`, `boundaries` (caller-supplied loops) and a `trace` callback. Library matching now ignores extra line families in a region (the line work around a hatch) and prefers the pattern that explains most of it, so ANSI32-style hatches next to their boundary lines are no longer split into ANSI31 pieces. `PdfRecognizedHatchPattern` has a new `custom` variant, which `acapPdfCreatePatternHatch` writes as a Custom hatch with explicit definition lines.
+
+- ed40d25: `pdftext` (Recover Text) now opens a review panel in the palette instead of asking for unread lines one by one on the command line. Per font kind (SHX line text / TrueType outline text) you choose an existing text style or create one, see which font and big font it uses and replace them, adjust the height scale and the width factor (auto-fit to the original width or manual), and fix or type the text of every line. The result is previewed in the drawing, which stays pannable and zoomable; Apply converts in one undo step, Cancel or closing the palette changes nothing.
+
+  Each line is detected as SHX or TrueType text from its strokes, and SHX text now stays SHX text by default (a `PDF_SHX` style with `txt` + `gbcbig`). Before, every recovered line used the current style, which in the default setup draws in `simsun`, so recovered SHX text changed look and its CJK characters grew noticeably.
+
+  New `AcApPaletteService` in `@mlightcad/cad-simple-viewer` lets commands show non-modal panels in the host palette: the tool palette in `cad-editor`, the dock panel in `cad-simple-ui-plugin`, or a built-in docked panel otherwise. `acapZoomToVisible` (frame a box in the canvas area a palette does not cover) is now exported too.
+
+  Characters recovered as separate lines can be merged into one MTEXT in the panel: select lines with Ctrl/Shift+click and **Merge into MText**, or **Merge adjacent** to merge everything that stands next to each other on one baseline. Lines on different baselines become paragraphs with the measured line spacing; width auto-fit applies per paragraph (`\W`). **Split** undoes a merge.
+
+- 0dd562b: feat(ui): let plugins register ribbon, export menus, and palette tabs
+
+  Plugin chrome (ribbon groups, File → Export rows, simple-UI toolbar buttons, and palette tabs) is declared by each plugin's `/register` module through `AcApUiRegistry`. The Vue editor and simple UI draw whatever is registered, so a package that is not installed contributes no buttons. `chtml` and `cpdf` open framework-free dialogs owned by the HTML and PDF plugins. `store.features` and the Vue export dialogs are removed. Headless hosts pass `dialog: false` so those commands stay prompts. See the upgrade guide.
+
+- 05ce536: feat: completes PDF import with pdftext OCR, pdfhatch and pdfdim recovery plus review palettes, and adds Smart Blocks Search and Detect. New SCALE, LEADER/MLEADER, UCS, named-view and clipboard commands land alongside a shared LLM settings plugin, an SVG Open converter, the AI ribbon tab, and the simple UI folded into cad-simple-viewer.
+- 0d92680: fix: makes published type declarations resolve under moduleResolution nodenext by emitting explicit .js import specifiers, keeps middle-button panning working while the PAN command is active, and upgrades realdwg-web to 1.15.30 to pick up the latest data-model and DWG conversion fixes.
+- 39d0a82: feat: makes the Properties palette editable in Write mode, lets plugins register ribbon menus and palettes, and opens BDETECT with an options panel. Agent redraw adds evidence-tracked cad.redraw with pixel comparison plus a clearer busy and context meter. PDF import recognizes dimensions and exploded text via local PaddleOCR, honours image clips and hatch order, and HTML package zips include a drawing thumbnail. Also fixes elevated geometry clipping, block linework precision, and Model_Space placeholders while reading.
+- 8ce90b5: feat: renames `@mlightcad/cad-viewer` to `@mlightcad/cad-editor`, adds headless PDF export with monochrome mode plus script savePdf/saveHtml APIs, and ships richer entity snapshots for drawing analysis. Agent settings move to a multi-provider model catalog with collapsible tool-call groups. Canvas typing starts commands with Space to confirm or repeat, and coordinate entry matches AutoCAD syntax. Public HTML/PDF core exports use AcExHtml/AcExPdf prefixes; hatch, wipeout, and PDF-export hangs are fixed
+- feat: renames the published package to @mlightcad/cad-editor and delivers AutoCAD-style modify tools (TRIM, EXTEND, FILLET, CHAMFER, JOIN, MIRROR, EXPLODE, SCALE, arrays), HATCH parity, UCS/UCSICON, and an editable Properties palette. PDF import gains recover modes with dimension, hatch, block and exploded-text recognition (local PaddleOCR), Smart Blocks BSEARCH/BDETECT, shared LLM settings, and a plugin UI registry. Also opens SVG drawings, adds LEADER/MLEADER, and hardens PDF/HTML export framing and reading-mode display.
+- 19c1add: feat: renames the `@mlightcad/cad-viewer` package to `@mlightcad/cad-editor`
+
+  The Vue 3 UI package is now published as `@mlightcad/cad-editor`, matching its
+  folder under `packages/`. Consumers must update imports
+  (`import { MlCadViewer } from '@mlightcad/cad-editor'`), the dependency name in
+  `package.json`, and version-pinned CDN paths, which now point at
+  `dist/cad-editor.js` / `dist/cad-editor.css`. The repository itself is still
+  named `cad-viewer`. `@mlightcad/cad-viewer` stays at 1.7.x and receives no
+  further releases.
+
+- e0738a9: New **AI** ribbon tab. Its **Agent** panel now holds the CAD Agent button, which moves out of Home > Utilities. Its **PDF** panel holds Import PDF (`ipdf`), Calibrate Scale (`pdfscale`) and Recover Text (`pdftext`).
+- b340dd6: Add the AutoCAD-style `SCALE` command (alias `SC`). The Home ribbon tab's Modify panel shows a Scale button where the Copy button used to be; Copy remains available from the Clipboard panel.
+  - Select objects, specify a base point, then type or drag the scale factor (dragging uses the cursor distance from the base point).
+  - `Copy` keeps the originals and scales copies; `Reference` derives the factor from a reference length (typed or two points) and a new length (typed, dragged, or `Points`).
+  - The last scale factor, reference length and new length are offered as defaults, like AutoCAD.
+  - `AcApEntityService.scaleEntities()` scales entities uniformly around a base point.
+
+- 68d4365: feat(llm): share one AI model configuration between the CAD Agent and PDF OCR
+
+  The LLM provider settings move from `@mlightcad/cad-agent-plugin` into the new
+  `@mlightcad/cad-llm-plugin`, which adds the `llmsettings` command and a
+  framework-free settings dialog (model in use, built-in and custom providers,
+  model catalogs). `@mlightcad/cad-simple-viewer` adds `AcApLlmSettingsService`
+  so features can open the dialog or check whether a vision model is configured
+  without depending on the plugin. `pdftext` now hints once per session when no
+  image-capable model is configured, and OCR falls back to the first
+  image-capable configured model when the model in use is text-only.
+  `@mlightcad/cad-editor` registers the plugin when installed and adds an
+  AI → Model Settings ribbon button. The agent panel's gear button opens the
+  shared dialog. Saved settings carry over unchanged. See the upgrade guide for
+  host migration.
+
+- f6048ff: Add Smart Blocks: Search and Convert (AutoCAD 2026 `BSEARCH`). Select one instance; every identical copy in model space is found (rotated, mirrored and optionally scaled copies, optionally existing block references and copies whose text differs) and highlighted. Review the instances in a toolbar over the canvas, include or exclude them, then convert the selection and the included instances into a new block (text variations become attributes) or an existing block definition, in one undo step. `-BSEARCH` offers the same workflow at the command line; `BCONVERT` is an alias. The ribbon gets a Search and Convert button on the Insert and AI tabs.
+
+  Shape matching lives in `@mlightcad/cad-simple-viewer` (`acedFindShapeMatches`, `acedEntityToShapeFeature`) and handles single-shape templates under rotation and mirroring, heavy 2D/3D polylines with bulges, 2D solids, traces, points and hatches, with per-kind spatial grids for large drawings. The old `@mlightcad/cad-pdf-plugin` matching exports remain as deprecated aliases. The short-lived `pdfblock` command is removed; use `BSEARCH` / `-BSEARCH` (after PDF import, turn off Same layer).
+
+- 6d80103: Add Smart Blocks: Detect and Convert (`BDETECT`). Without a selection, the editor finds groups of repeated objects anywhere in the drawing and lists them in a Detection tab of the tool palette, with thumbnails, editable block names and progress while it searches. Click a group to highlight its instances, review one with the Search and Convert toolbar, or convert the checked groups into new blocks at once; texts that differ between instances become attributes, and the whole run undoes in one step. The ribbon gets a Detect and Convert button on the Insert and AI tabs.
+
+  `@mlightcad/cad-simple-viewer` adds the underlying API: `acapDetectSmartBlocks`, `acapDetectSmartBlocksAsync` (time-sliced, with progress and cancellation) and `acapConvertSmartBlockCluster`. Unlike AutoCAD's cloud model, detection is local and geometric and finds any repeated group. Searches over an unchanged drawing can share an `AcApSmartBlockCandidatePool` and the new `AcEdShapeMatchOptions.gridCache`; the matcher now picks its first anchor by kind and size rarity, which makes searches in line-heavy drawings faster.
+
+- ac1f322: Add `@mlightcad/cad-svg-converter` so File → Open can load `.svg` as editable CAD entities (basic vector subset). `cad-simple-viewer` routes the `svg` converter key and accepts `.svg` in open UI; `cad-editor` registers the converter in `initializeCadViewer`.
+- e63a383: Add AutoCAD-style TRIM (`TR`) and EXTEND (`EX`) modify commands with ribbon entries in the Modify panel. Both support Quick and Standard modes, shift-pick to switch between trim and extend, Fence, Crossing, Project, Edge, eRase (TRIM), in-command Undo, and a hover preview of the result. Geometry uses the data model's `intersectWith`, `getSplitCurves` and `extendToPoint`.
+
+  Options follow the AutoCAD system variables `TRIMEXTENDMODE` (Quick / Standard), `EDGEMODE` (extended edges in Standard mode), `PROJMODE`, `TRIMEDGES` (hatch pattern lines as Quick-mode edges when 0) and `COMMANDPREVIEW` (hover preview on / off); each can be set by typing its name, and the command options write them back.
+
+- 69825da: Add AutoCAD-compatible UCS and UCSMAN: active UCS transforms, UCS icon overlay, Named UCSs / Settings dialog (no Orthographic tab), and View → Coordinates ribbon controls.
+- b03a34d: Add AutoCAD-compatible UCSICON: keyword options (ON/OFF/All/Noorigin/ORigin/Selectable/Properties), framework-free UCS Icon dialog (size/color), selectable icon hover/grips, and a View → Coordinates ribbon button.
+
+### Patch Changes
+
+- dd031f0: feat(agent): add suggested-task prompts in the agent palette toolbar
+
+  Add a toolbar icon that opens categorized common CAD tasks (extract,
+  stats, modify, create, review). Choosing a task inserts its prompt into
+  the chat composer for editing before send. Also bridge the landing
+  `AcApI18n` locale onto the full-viewer singleton so agent UI strings
+  follow the host language selector.
+
+- f8fac23: Align built-in command aliases with AutoCAD `acad.pgp`: add `J` for JOIN and `MI` for MIRROR; add missing standard aliases (`G`/`-G`, `CP`, `MT`, `CB`, `MLD`, `LE`, `H`, `-I`, `XR`, `PR`/`CH`/`MO`, `UN`); remove non-AutoCAD shortcuts (`OP` for OPEN, `RA` for RAY, `SE` for SELECT). Editor-registered UI commands (`LAYER`, `HATCH`, `XREF`, `PROPERTIES`, `UNITS`) now pick up those defaults.
+- e2aea74: `BSEARCH` (Smart Blocks: Search and Convert) now reviews its results in a Search and Convert tab of the tool palette, like Detect and Convert and Recover Text, instead of a toolbar over the canvas. The tab shows a preview of the selected objects, the search options and a list of every found instance with what sets it apart (rotation, mirroring, scale, its texts): click a row to zoom to it and use its check box to include or exclude it. Closing the palette cancels the command. Reviewing a group from Detect and Convert uses the same tab and returns to the detection list afterwards. The unreleased `MlBSearchReviewBar` component is removed.
+
+  Ribbon: the AI tab's agent button is now labelled "Agent", and the Model Settings, Search and Convert, Detect and Convert, Find and Count icons use the theme's icon color like Quick Select and the agent. Find has a new icon that shows it searches text.
+
+- 279f460: `BSEARCH`: selected texts no longer take part in the geometry match. Like AutoCAD, copies are found by their geometry and each selected text picks up the text sitting at the same place in the copy, so labels whose insertion point moves with the string (axis bubbles "1" / "10" / "B" imported from PDF) are found and become attributes. Text variations (`TEXTTOATTRIBUTE`) are now on by default, as in AutoCAD; turn them off to accept only identical text. `AcEdShapeMatchOptions` gains an `accept` callback that lets symmetric shapes try their other transforms.
+
+  When existing block references are converted into a new block with attributes, each reference now keeps its own attribute values and placement instead of getting the source text's value at the source position.
+
+- 1477693: Show a busy overlay during clipboard copy, cut and paste so large selections do not freeze the UI without feedback. `AcApClipboard.set` now awaits system-clipboard DXF serialization so the overlay stays up for the whole blocking write. Also use the custom undo/redo SVG icons in the ribbon header instead of Element Plus refresh icons.
+- c3dcfa2: Complete the UI translations for every supported language. Japanese and Korean were mostly English (ribbon, menus, dialogs, properties, command prompts, plugins, and the exported HTML viewer); Turkish, Czech and Arabic were missing the dimension/multileader style dialogs, view and UCS managers, and many command prompts. All of these now show in the selected language instead of falling back to English.
+- b03a34d: fix(ribbon): align Coordinates panel icons with AutoCAD
+
+  UCS Icon, UCS, and Named UCS ribbon glyphs now follow AutoCAD shapes: the
+  2D WCS L-axes with origin square, the orthographic XYZ triad, and XY axes
+  with a named-UCS dialog list — all in theme `currentColor` monochrome.
+
+- a6b5042: Add `@mlightcad/cad-simple-viewer/file-open-panel` so landing pages can load the file picker and data-source registry without pulling `AcApDocManager` / three-renderer. Demo apps lazy-load the full viewer after a drawing is chosen; `@mlightcad/cad-editor/locale` exposes i18n without mounting `MlCadViewer`.
+- 8d904c1: Ignore non-string File menu commands so clicking nested submenu parents (Element Plus default `command` is `{}`) no longer throws `startsWith is not a function`.
+- f6dc17b: Hatch Remove Boundaries now drops the selected island/outer path (instead of keeping hole geometry) and starts a fresh pick without hatch co-selection so ring islands can be selected.
+- f6dc17b: HATCH now shows fills as soon as boundaries are picked, and ESC / 放弃 discards the session while Enter / Close keeps it (AutoCAD-aligned).
+- e27a600: Reading mode now forces TrueType TEXT/MTEXT mesh glyphs to black so yellow or white text no longer stays invisible on the white canvas.
+- 5519a1e: Reading mode no longer tints textured IMAGE/OLE meshes to black, so embedded pictures stay visible on the white canvas.
+- 5519a1e: Keep the status-bar notification count badge inside the bell button so the next control no longer clips its right edge.
+- b03a34d: Show cursor and Dynamic Input coordinates in the current UCS (status bar, floating X/Y, mobile metrics, measure point labels), and convert typed Dynamic Input absolute points through UCS→WCS.
+- cafbb8f: fix: keep frozen INSERT geometry exportable and toggleable like AutoCAD
+
+  Freeze still hides the whole reference, but HTML/PDF export now converts and
+  reparents nested fragments so frozen layers can start invisible and be toggled
+  back on. Off INSERT layers keep converting nested on-layer geometry. Layer
+  manager freeze/lock icons use AutoCAD-like blue/yellow colors.
+
+- f6dc17b: Associative hatches now store per-path boundary soft-pointers (DXF 71/97/330), rebuild when linked boundaries change, and expand with those boundaries when `PICKSTYLE` is 2 or 3.
+- d89b4e3: Hatch island detection now behaves like AutoCAD. Pick internal point keeps every nested island loop (not only the first tier) and lets the hatch's island style decide what is filled, so Normal, Outer and Ignore produce different fills. Changing the island style in the Hatch Creation ribbon updates the hatch being created right away, and on a selected hatch it changes only that hatch's island style (pattern, scale and colours stay as they are). Other Hatch Creation ribbon edits (pattern, scale, origin, …) also redraw the session hatch immediately instead of when HATCH ends. Requires `@mlightcad/data-model` with island-style rendering.
+- d89b4e3: Remove the redundant "No Island Detection" option from the hatch ribbon's island detection dropdown. It produced exactly the same hatch as "Ignore Island Detection" (fill through all islands, Ignore style stored on the entity). Drawings with `HPISLANDDETECTIONMODE` = 0 now show as "Ignore Island Detection".
+
+  The island detection menu now shows large AutoCAD-style preview icons (redrawn with 45° hatching) so each style's effect is visible before picking it.
+
+- d89b4e3: HATCH prompts now match AutoCAD: `Pick internal point or [Select objects/Undo]` (also when started from the ribbon) and `Select objects or [picK internal point/Undo]`. Each pick reports `N found, M total`, and a live hatch preview of the selected boundaries is shown while selecting (honours `HPQUICKPREVIEW` / `HPQUICKPREVTIMEOUT`). In select objects, Enter creates the hatch and ends the command, `picK` switches back to internal-point picking, and `Undo` drops the last pick. The live preview now rebuilds immediately when a Hatch Creation ribbon option (island detection style, pattern, scale, angle, colours, …) changes.
+- b9af87c: feat(cad-paddleocr-plugin): add lazy local PaddleOCR provider for exploded text
+
+  Registers `paddleocr` in `AcApTextRecognitionService`. PDF import lists each
+  _available_ OCR option under “Recognize exploded text”: local PaddleOCR and
+  every configured vision-capable LLM **model** (e.g. `kkidc — model-id`), not
+  a single provider row; long labels stay inside the dialog. The AI ribbon PDF
+  “Recover Text” control is a dropdown so you can pick Auto or a specific model
+  for `pdftext`. Unavailable options are omitted. Demos copy ONNX Runtime wasm
+  to `vendor/onnxruntime/` and resolve that path against `document.baseURI` so
+  PaddleOCR works with Vite `base: './'`. Wasm and ONNX models load only on
+  first PaddleOCR use.
+
+- 0dd562b: fix(ui): open the palette tab chosen from the overflow menu
+
+  Choosing a palette tab from the overflow menu now makes that tab active and keeps it visible, including when it was already the active tab. The Find field uses the same 12px type as the other palette inputs.
+
+- cafbb8f: feat(ribbon): give Import PDF a dedicated icon
+
+  Replace the generic upload glyph with a PDF page plus import-arrow icon so the
+  AI tab button reads as both PDF and import.
+
+- 1795cc0: `pdfdim` opens a palette review like `pdftext` / `pdfhatch`: edit recovered values, pick or create a dim style (with the shared dim-style preview), then Apply. Value text may still be exploded strokes (before `pdftext`) — digits and CAD symbols are read with a built-in grid template matcher (no LLM), and linear dimensions fall back to the measured length when strokes cannot be read. Recovered dimensions pin paper sizes via entity overrides so an existing style with a large DIMSCALE cannot hide extension lines or blow up the text. Also preserves inside/outside arrow direction and rejects stroke misreadings such as "111".
+- c571cbc: fix: declare peer dependencies as compatible ranges instead of exact versions
+
+  Peer dependencies were pinned with `workspace:*`, which Changesets treats as the
+  exact current version. Any package taking a minor bump therefore fell outside
+  those peers and was escalated to a major, and the fixed group then dragged every
+  other package up with it — a routine `pnpm changeset version` could only ever
+  produce a patch or the next major.
+
+  Peers now use `workspace:^`, so a minor release of a peer stays inside the
+  declared range and dependents keep the minor bump. Combined with
+  `onlyUpdatePeerDependentsWhenOutOfRange`, a major is still forced when a peer
+  actually leaves the range.
+
+- 29d8375: feat: adds a lightweight `@mlightcad/cad-simple-viewer/file-open-panel` landing entry so demos can pick a drawing before loading the full viewer, and fuzzy layer-name search in the simple UI layer panel. PDF and HTML export now respect Off, Frozen, and no-plot layers; HTML keeps OLE/IMAGE layer toggles working after geometry release and skips baking selection overlays into the offline scene
+- ea0c8b5: fix: keeps MTEXT background masks under their glyphs after INSERT compact by preserving original child order in the group compactor, and loads OrbitControls via an explicit .js import so ESM resolution does not break. Also upgrades mtext-renderer to 0.13.8 and mtext-input-box to 0.3.8
+- d3ca80e: feat: adds drawDim\* script APIs for real dimensions, suggested-task prompts and a context-usage ring in the agent palette, and narrower entity queries so large drawings avoid script_timeout. Also frames the first Model visit from converted geometry when opening into a paper layout so ZOOM Original does not land on a blank view
+- ee7d5da: Remove the redundant bottom-left axes gizmo and keep the UCS icon Y axis upright while a drawing is still opening.
+- 17e4920: feat(ribbon): redesign AI tab icons
+
+  The Recognize Text, Recognize Dimensions and Recognize Hatch buttons now share
+  a scan-viewfinder frame around the recognized object, Create Block shows loose
+  geometry being converted into a block with a base point, and the Agent button
+  uses a robot icon instead of a chat bubble.
+
+- 17e4920: fix(ribbon): unify icon line weights
+
+  Ribbon and toolbar icons now share one line weight: 1/16 of the icon size
+  (1.25 in 20-unit and 1.5 in 24-unit viewBoxes), matching Element Plus icons —
+  about 1.6px on large ribbon buttons and 1px on small ones. Thin filled-outline
+  glyphs (draw, modify, layer, text) were thickened; heavy dimension, leader,
+  markup, and measure strokes were thinned. The attribute definition icon is now
+  an outline to match edit attribute, and the elliptical arc icon no longer draws
+  a doubled outline.
+
+- b03a34d: Honor VPORT **UCSFOLLOW** (`ucsFollowMode`) when applying a UCS so the view plans with the new axes (including UCS icon grip rotates). Read/write **UCSICON** via ObjectARX `iconEnabled` / `iconAtOrigin` on `*Active`.
+
+  Skip registering a system variable as a command when a real command already owns that name (AutoCAD: typing **UCSICON** runs the command; the variable is via SETVAR) so DocManager init no longer throws on the UCSICON clash.
+
+- b03a34d: Sync UCS Manager Settings with UCS sysvars (**UCSSELECTMODE**, **UCSVP** / **UCSFOLLOW**), and remove the Help button from the UCSMAN dialog.
+- 51b65c5: Bump `@mlightcad/ui-components` to 0.1.14 and drop the local overflow-tab patch. Bridge `AcApLocale` into ui-components packs (`en`/`zh`/`tr`/`cs`/`ar`, with `ja`/`ko` falling back to English), and keep Blocks palette source labels reading top-to-bottom with `text-orientation: sideways`.
+- Updated dependencies [797e770]
+- Updated dependencies [c987f64]
+- Updated dependencies [64ca714]
+- Updated dependencies [135bf80]
+- Updated dependencies [5e6c08e]
+- Updated dependencies [8279755]
+- Updated dependencies [9667011]
+- Updated dependencies [f6f75a4]
+- Updated dependencies [64ca714]
+- Updated dependencies [dd031f0]
+- Updated dependencies [eedfef2]
+- Updated dependencies [f8fac23]
+- Updated dependencies [9c6be36]
+- Updated dependencies [6551be6]
+- Updated dependencies [2ee892d]
+- Updated dependencies [2632f9e]
+- Updated dependencies [03ff81b]
+- Updated dependencies [206a3d2]
+- Updated dependencies [2018b40]
+- Updated dependencies [279f460]
+- Updated dependencies [228004a]
+- Updated dependencies [75c44d2]
+- Updated dependencies [aa2a7f7]
+- Updated dependencies [1477693]
+- Updated dependencies [2632f9e]
+- Updated dependencies [c3dcfa2]
+- Updated dependencies [76a6673]
+- Updated dependencies [b340dd6]
+- Updated dependencies [ac569e8]
+- Updated dependencies [663c251]
+- Updated dependencies [e4d1399]
+- Updated dependencies [f8fac23]
+- Updated dependencies [b7a838f]
+- Updated dependencies [10af594]
+- Updated dependencies [f599e38]
+- Updated dependencies [a6b5042]
+- Updated dependencies [8a78a3e]
+- Updated dependencies [2a75363]
+- Updated dependencies [0b7c923]
+- Updated dependencies [5926492]
+- Updated dependencies [8d904c1]
+- Updated dependencies [0acd637]
+- Updated dependencies [8355362]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [8d904c1]
+- Updated dependencies [e27a600]
+- Updated dependencies [301b596]
+- Updated dependencies [704af08]
+- Updated dependencies [85cfbfc]
+- Updated dependencies [8355362]
+- Updated dependencies [96bda0d]
+- Updated dependencies [663829e]
+- Updated dependencies [8bfe54b]
+- Updated dependencies [8355362]
+- Updated dependencies [eedfef2]
+- Updated dependencies [cfb4cc6]
+- Updated dependencies [e27a600]
+- Updated dependencies [5519a1e]
+- Updated dependencies [b03a34d]
+- Updated dependencies [b03a34d]
+- Updated dependencies [9a09628]
+- Updated dependencies [cafbb8f]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [d89b4e3]
+- Updated dependencies [f5b6152]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [f6dc17b]
+- Updated dependencies [d89b4e3]
+- Updated dependencies [4252a9d]
+- Updated dependencies [7399150]
+- Updated dependencies [67b0897]
+- Updated dependencies [29d8375]
+- Updated dependencies [2741958]
+- Updated dependencies [f8fac23]
+- Updated dependencies [a1a707b]
+- Updated dependencies [1784dd4]
+- Updated dependencies [1cf426f]
+- Updated dependencies [c2cc263]
+- Updated dependencies [17e4920]
+- Updated dependencies [b340dd6]
+- Updated dependencies [b340dd6]
+- Updated dependencies [aeaed4c]
+- Updated dependencies [eb0f5e8]
+- Updated dependencies [b9af87c]
+- Updated dependencies [0dd562b]
+- Updated dependencies [aad8aed]
+- Updated dependencies [47c83c2]
+- Updated dependencies [529b935]
+- Updated dependencies [c525fa8]
+- Updated dependencies [529b935]
+- Updated dependencies [66328f6]
+- Updated dependencies [c525fa8]
+- Updated dependencies [47c83c2]
+- Updated dependencies [d7787ad]
+- Updated dependencies [d66d654]
+- Updated dependencies [510b0dc]
+- Updated dependencies [4e7a21a]
+- Updated dependencies [0ff8b62]
+- Updated dependencies [a3cba74]
+- Updated dependencies [e4b1046]
+- Updated dependencies [885bc1a]
+- Updated dependencies [ec6b73d]
+- Updated dependencies [ec6b73d]
+- Updated dependencies [137e36e]
+- Updated dependencies [3fefca4]
+- Updated dependencies [7b6bac6]
+- Updated dependencies [1795cc0]
+- Updated dependencies [242c8db]
+- Updated dependencies [efe8963]
+- Updated dependencies [1795cc0]
+- Updated dependencies [90e5d82]
+- Updated dependencies [7f15f66]
+- Updated dependencies [f80a8c1]
+- Updated dependencies [43c3a93]
+- Updated dependencies [7f15f66]
+- Updated dependencies [833c202]
+- Updated dependencies [84f82ff]
+- Updated dependencies [84f82ff]
+- Updated dependencies [05b2041]
+- Updated dependencies [7b6bac6]
+- Updated dependencies [ed40d25]
+- Updated dependencies [4bbb670]
+- Updated dependencies [0dd562b]
+- Updated dependencies [0617037]
+- Updated dependencies [29d8375]
+- Updated dependencies [ea0c8b5]
+- Updated dependencies [d3ca80e]
+- Updated dependencies [05ce536]
+- Updated dependencies [0d92680]
+- Updated dependencies [39d0a82]
+- Updated dependencies [8ce90b5]
+- Updated dependencies
+- Updated dependencies [ee7d5da]
+- Updated dependencies [17e4920]
+- Updated dependencies [b340dd6]
+- Updated dependencies [b8fbeac]
+- Updated dependencies [ab2447c]
+- Updated dependencies [75c44d2]
+- Updated dependencies [b4306a7]
+- Updated dependencies [68d4365]
+- Updated dependencies [f6048ff]
+- Updated dependencies [6d80103]
+- Updated dependencies [ac1f322]
+- Updated dependencies [e63a383]
+- Updated dependencies [37494c6]
+- Updated dependencies [c06985d]
+- Updated dependencies [69825da]
+- Updated dependencies [b03a34d]
+- Updated dependencies [b03a34d]
+- Updated dependencies [b03a34d]
+- Updated dependencies [b03a34d]
+  - @mlightcad/cad-simple-viewer@1.8.0
+  - @mlightcad/cad-agent-plugin@1.8.0
+  - @mlightcad/cad-llm-plugin@1.8.0
+  - @mlightcad/cad-script-core@1.8.0
+  - @mlightcad/cad-agent-core@1.8.0
+  - @mlightcad/cad-script-plugin@1.8.0
+  - @mlightcad/three-renderer@1.8.0
+  - @mlightcad/cad-html-plugin@1.8.0
+  - @mlightcad/cad-pdf-core@1.8.0
+  - @mlightcad/cad-pdf-plugin@1.8.0
+  - @mlightcad/pdf-renderer@1.8.0
+  - @mlightcad/cad-svg-plugin@1.8.0
+  - @mlightcad/cad-paddleocr-plugin@1.8.0
+  - @mlightcad/cad-google-drive-plugin@1.8.0
+  - @mlightcad/cad-onedrive-plugin@1.8.0
+  - @mlightcad/cad-svg-converter@1.8.0
+
 ## 1.8.0-preview.6
 
 ### Minor Changes

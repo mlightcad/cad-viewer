@@ -1,5 +1,127 @@
 # @mlightcad/three-renderer
 
+## 1.8.0
+
+### Minor Changes
+
+- 228004a: Add layer preview mode to `cad.view.capturePreview`.
+  - `cad.view.capturePreview({ layers: ['A', 'B'] })` renders only model-space geometry on those layers (INSERTs contribute just their fragments on those layers) and frames the PNG to the combined extents of the layers, so the image has no large empty margins. Names are case-insensitive; unknown names throw; `layers` cannot be combined with `selection`.
+  - `CaptureDrawingPreviewFailure` adds `'no-layers'`; `normalizeCadCapturePreviewOptions` returns `NormalizedCadCapturePreviewOptions`.
+  - New `AcApEntityPreviewConvertor.captureLayers`, `AcTrLayout.findLayers` / `computeLayerPreviewBoundsBox` / `createLayerPreviewRoot`, `AcTrLayer.getEntityIds` / `computeContentBoundingBox`, and `AcTrBatchedGroup.getEntityIds`.
+
+- 05ce536: feat: completes PDF import with pdftext OCR, pdfhatch and pdfdim recovery plus review palettes, and adds Smart Blocks Search and Detect. New SCALE, LEADER/MLEADER, UCS, named-view and clipboard commands land alongside a shared LLM settings plugin, an SVG Open converter, the AI ribbon tab, and the simple UI folded into cad-simple-viewer.
+- 0d92680: fix: makes published type declarations resolve under moduleResolution nodenext by emitting explicit .js import specifiers, keeps middle-button panning working while the PAN command is active, and upgrades realdwg-web to 1.15.30 to pick up the latest data-model and DWG conversion fixes.
+- 39d0a82: feat: makes the Properties palette editable in Write mode, lets plugins register ribbon menus and palettes, and opens BDETECT with an options panel. Agent redraw adds evidence-tracked cad.redraw with pixel comparison plus a clearer busy and context meter. PDF import recognizes dimensions and exploded text via local PaddleOCR, honours image clips and hatch order, and HTML package zips include a drawing thumbnail. Also fixes elevated geometry clipping, block linework precision, and Model_Space placeholders while reading.
+- 8ce90b5: feat: renames `@mlightcad/cad-viewer` to `@mlightcad/cad-editor`, adds headless PDF export with monochrome mode plus script savePdf/saveHtml APIs, and ships richer entity snapshots for drawing analysis. Agent settings move to a multi-provider model catalog with collapsible tool-call groups. Canvas typing starts commands with Space to confirm or repeat, and coordinate entry matches AutoCAD syntax. Public HTML/PDF core exports use AcExHtml/AcExPdf prefixes; hatch, wipeout, and PDF-export hangs are fixed
+- feat: renames the published package to @mlightcad/cad-editor and delivers AutoCAD-style modify tools (TRIM, EXTEND, FILLET, CHAMFER, JOIN, MIRROR, EXPLODE, SCALE, arrays), HATCH parity, UCS/UCSICON, and an editable Properties palette. PDF import gains recover modes with dimension, hatch, block and exploded-text recognition (local PaddleOCR), Smart Blocks BSEARCH/BDETECT, shared LLM settings, and a plugin UI registry. Also opens SVG drawings, adds LEADER/MLEADER, and hardens PDF/HTML export framing and reading-mode display.
+
+### Patch Changes
+
+- 6551be6: fix: keep wipeouts and MTEXT canvas masks fused with the paper background when their layer refreshes to ACI 7
+
+  Background fills were still eligible for ByLayer colour sync, so a layer-table
+  update that supplied ACI 7 (black on light paper) overwrote MODELBKCOLOR /
+  PAPERBKCOLOR tracking. Materials marked `isBackgroundFill` now skip layer
+  colour refresh and are not stored as ByLayer-colour. Bumps `@mlightcad/data-model`
+  to 1.15.22 and `@mlightcad/libredwg-converter` to 3.15.22 for the matching
+  MTEXT mask / wipeout trait flags.
+
+- 2632f9e: Fix jig previews and pasted blocks drawing with thicker lines than the drawing. Transient previews (PASTECLIP, MOVE, COPY, grip edits, ...) used to force lineweights on, so they showed fat lines with LWDISPLAY off, and a block template built for the preview was then reused for the committed entity. Previews now follow LWDISPLAY like the entities they preview. `AcTrRenderer` also reports `cacheVariant`, so block templates built with lineweights shown are cached apart from regular ones.
+- 206a3d2: Fix jagged block linework at survey-scale coordinates (e.g. contour polylines at X ~ 3.36e7). Block-template compaction baked each leaf's absolute translation into float32 vertices before subtracting the bucket origin, and simple block lines were staged in a float32 buffer, so vertices snapped to a 4-unit grid. Both paths now rebase in float64 before storing float32.
+- 2018b40: Fix window (left-to-right) selection of INSERTs whose block contains MTEXT/TEXT. The renderer's logical text box is local to the rendered object, but it was treated as world space and mapped through the inverse INSERT matrix, so block text ended up indexed at block-local coordinates and the INSERT's spatial bounds stretched far outside its visible geometry. Attribute text (drawn under the inverse INSERT matrix) keeps its previous, correct bounds.
+- e4d1399: Fix elevated geometry (e.g. survey contour polylines at elevation 1000+) being clipped out of plan views. The orthographic camera used a fixed depth band of WCS Z −500…500; it now grows to the Z extent of the drawing (`AcTrCamera.fitDepthRange`, `AcTrLayout.depthRange`) for the main view, paper-space viewports, the snap loupe and entity previews.
+- f8fac23: Empty TEXT/ATTRIB strings no longer contribute a logical insertion box to INSERT spatial-index children, so a left-to-right window around a stamp (including a second MOVE after relocating title-block companions) still selects the INSERT when a far empty ATTRIB would otherwise reject containment. Entity reconverts after MOVE also share the serial convert queue instead of racing parallel batchConvert runs.
+- 8d904c1: Ignore absurd WCS Z values (~1e83) when fitting the orthographic depth band so corrupt model-space vertices no longer blank paper-space opens.
+- 8355362: Skip the false "Failed to convert hatch boundaries!" warning for zero-area out-and-back hatch loops that cannot produce fill geometry.
+- 85cfbfc: Keep ~1:1 paper-default viewport detection on the tight position window so real model viewports whose viewCenter lands inside the paper box are not skipped (r14-frozen Layout1); only zoomed paper views use the wider title-block pan tolerance.
+- 8355362: Fix PDF paper-space framing that collapsed onto a title-block stamp: size-weight extent clustering, skip zero-size TEXT points, keep INSERT parent boxes, and treat paper defaults panned within the viewport rectangle as non-model viewports.
+- cfb4cc6: Retry PolyBool hatch loop repair with nearby epsilon values when the primary epsilon hits a zero-length segment, so near-coincident self-intersections no longer fall back unrepaired with a console warning.
+- e27a600: Reading mode now forces TrueType TEXT/MTEXT mesh glyphs to black so yellow or white text no longer stays invisible on the white canvas.
+- 5519a1e: Reading mode no longer tints textured IMAGE/OLE meshes to black, so embedded pictures stay visible on the white canvas.
+- 9a09628: Pin the default font CDN to `cad-data@main`, bump `@mlightcad/mtext-renderer` to 0.13.10 (catalog refresh + preferred-type glyph fallback), and give headless PDF/HTML export the same stale-`fonts.json` revalidation and GitHub raw fallback as the browser viewer.
+- cafbb8f: fix: keep frozen INSERT geometry exportable and toggleable like AutoCAD
+
+  Freeze still hides the whole reference, but HTML/PDF export now converts and
+  reparents nested fragments so frozen layers can start invisible and be toggled
+  back on. Off INSERT layers keep converting nested on-layer geometry. Layer
+  manager freeze/lock icons use AutoCAD-like blue/yellow colors.
+
+- f5b6152: fix(three-renderer): repair hatch loops that draw an edge twice
+
+  `resolveSelfIntersectingHatchLoop` now runs the PolyBool segments through a
+  union selection before rebuilding rings, so edges without fill on either side
+  are dropped. A spike drawn out and back no longer makes the repair fail (and
+  leak fill outside the boundary), and a notch reached along a doubled edge is no
+  longer filled in.
+
+- 7399150: fix: HTML export keeps IMAGE/OLE on their real layer, and offline viewers can turn initially-off layers back on after CPU geometry release
+- 29d8375: fix: skip in-batch selection overlays in HTML export
+
+  Mark shared INSERT and mesh-glyph highlight overlays with
+  `transientHighlight` so HTML export does not bake the cyan selection
+  tint into the offline scene.
+
+- f8fac23: Add JOIN (`J`) and MIRROR (`MI`) modify commands with ribbon entries, live mirror preview, MIRRTEXT-aware text copies, and mirrored-INSERT mesh-glyph drawing. Clone-and-transform copies stay in the source entity's owner space (model or paper).
+- 1cf426f: fix: keep the camera when regenerating for LWDISPLAY, and toggle lineweights without a full rebuild after the first fat-line upgrade
+
+  LWDISPLAY used to call `clear()` + regen on every toggle, which snapped the view back to the origin. REGEN now preserves layout cameras via `clearForRegen()`, and after the scene has fat-line geometry later toggles only flip `linewidth` (including batch-owned material clones).
+
+- aeaed4c: fix: keep MTEXT background masks under their glyphs after INSERT compact
+
+  `AcTrGroupCompactor` now rebuilds compacted block children in the original
+  relative order instead of appending non-mergeable wrappers (empty `AcTrMText`
+  shells) before singleton meshes. That restores the mask-then-glyphs packing
+  order so draw-order Z no longer lets a canvas-coloured MTEXT mask hide its
+  own text inside title-block INSERTs.
+
+- c525fa8: fix: PDF export of drawings with wipeouts and many viewports no longer hangs
+
+  Wipeouts are now always painted as a solid mask. `AcDbWipeout` does not set
+  a fill type, so the PDF renderer tessellated the pattern of the last hatch
+  drawn across each wipeout (hundreds of thousands of paper-white strokes per
+  wipeout) and the on-screen renderer drew it with the hatch shader instead of
+  masking.
+
+  Paper-space viewports now skip model-space entities outside the region they
+  show instead of painting all of model space and clipping it. Content streams
+  are compressed at zlib level 6 instead of 9, which cut main-thread
+  compression time about 5× for a 2% larger file.
+
+  On a drawing with 30 layout viewports, export went from never finishing to
+  about 1.5 minutes, with a 19 MB PDF.
+
+- 43c3a93: Fix PDF import of labels drawn over white panels.
+  - PDF import honours the clip around an image: a full picture clipped down to a detail (e.g. a QR code) now imports as that detail only, instead of the whole picture.
+  - Overlapping solid hatches now draw in creation order, so a later fill covers an earlier one (a coloured drop on a white label panel) while every hatch stays under linework.
+  - Black PDF text and linework painted on a white fill keep a fixed black colour instead of ACI 7, so they stay readable on a dark canvas.
+  - Coloured fills that a different-coloured digit sits on (water-efficiency drops) are no longer removed as outlines of that digit.
+
+- 84f82ff: `pdftext` (Recover Texts) now recognizes all lines at once: lines are read from the glyph dictionary, every other line goes to the AI model in a few batch requests (up to 20 line images each), and the whole selection is converted in one step without per-line confirmation. Only lines nothing could read are still prompted. When text recognition fails (invalid API key, network, quota, unexpected answer), the reason is shown instead of being silently ignored.
+
+  `AcApTextRecognitionService` gains `recognizeBatch()` and an `onError` option on `recognize()` / `recognizeBatch()`; recognizers can implement the optional `recognizeBatch` method.
+
+  Erasing many entities at once is much faster: `AcApEntityService.eraseEntities` removes them from each block in one pass instead of scanning the block per entity, and the view removes them in bulk (`AcTrBatchedGroup.removeEntities`, `AcTrScene.removeEntities`), compacting each geometry batch once instead of once per entity. Converting about 6000 PDF text strokes in a 93,000-entity drawing went from over 40 seconds of frozen UI to about half a second.
+
+- 05b2041: Fix three issues found when recovering text with `pdftext`:
+  - **Hide original strokes did nothing the first time.** Hiding an entity collapses its batch slot, but only set `needsUpdate`. While a batch attribute still had update ranges recorded by earlier appends, three.js uploaded just those ranges, so the change stayed on the CPU until a later full upload (the second toggle). The draw-visibility strategies now record the range they change.
+  - **Merged MTEXT moved down.** The viewer anchors MTEXT on its drawn glyphs, so a top-left anchor at the cap height pushed text whose glyphs are shorter than the cap height (e.g. CJK) down. Merged text is now attached bottom-left at the ink bottom of its last line, like a TEXT at its baseline.
+  - **Merged MTEXT lost the gaps between characters.** Letter-spaced text such as "剪 力 墙 身 表" or "标 高" is now merged with the number of spaces that keeps each character at its original place (measured in the chosen fonts), also between CJK characters.
+
+  `AcApFontUtil.measureTextWidth` now matches the renderer (`@mlightcad/mtext-renderer` 0.13.9): each glyph is sized with the scale of the font that supplies it, so a CJK cell of `txt.shx` + `gbcbig.shx` measures one text height (it measured 4/3), and a space advances by the style font's space glyph at the text height. This also fixes width auto-fit of recovered and imported CJK text.
+
+- 29d8375: feat: adds a lightweight `@mlightcad/cad-simple-viewer/file-open-panel` landing entry so demos can pick a drawing before loading the full viewer, and fuzzy layer-name search in the simple UI layer panel. PDF and HTML export now respect Off, Frozen, and no-plot layers; HTML keeps OLE/IMAGE layer toggles working after geometry release and skips baking selection overlays into the offline scene
+- ea0c8b5: fix: keeps MTEXT background masks under their glyphs after INSERT compact by preserving original child order in the group compactor, and loads OrbitControls via an explicit .js import so ESM resolution does not break. Also upgrades mtext-renderer to 0.13.8 and mtext-input-box to 0.3.8
+- d3ca80e: feat: adds drawDim\* script APIs for real dimensions, suggested-task prompts and a context-usage ring in the agent palette, and narrower entity queries so large drawings avoid script_timeout. Also frames the first Model visit from converted geometry when opening into a paper layout so ZOOM Original does not land on a blank view
+- b4306a7: fix: stop shared complex-linetype / repeated glyphs from landing at 2P after flatten
+
+  After `AcTrGroup` flatten, empty glyph shells keep `matrixAutoUpdate = false`
+  with placement already in `matrix`. Shared draw reset `position`/`rotation`
+  alone and left that stale matrix, so `collapseInverseParentTransformIntoPlacement`
+  baked P into children and placement was applied again. Recompose `matrix` from
+  TRS after each reset/restore. Also bump `@mlightcad/data-model` to 1.15.23,
+  `@mlightcad/libredwg-converter` to 3.15.23, `@mlightcad/mtext-renderer` to
+  0.13.9, and `@mlightcad/mtext-input-box` to 0.3.9.
+
 ## 1.8.0-preview.6
 
 ### Minor Changes
