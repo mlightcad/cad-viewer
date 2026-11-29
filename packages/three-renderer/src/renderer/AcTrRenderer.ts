@@ -26,6 +26,7 @@ import {
   buildOffsetRingCenterline,
   buildOffsetRingDirectGeometry
 } from '../object/AcTrLineGeometryBuilder.js'
+import { AcTrTriangleMesh } from '../object/AcTrTriangleMesh.js'
 import {
   AcTrEntity,
   AcTrGroup,
@@ -797,6 +798,22 @@ export class AcTrRenderer implements AcGiRenderer<AcTrEntity> {
     return new AcTrLineSegments(
       array,
       itemSize,
+      indices,
+      this._subEntityTraits,
+      this._context
+    )
+  }
+
+  /**
+   * @inheritdoc
+   */
+  triangleMesh(positions: Float64Array, indices: Uint32Array) {
+    if (this._directCapture !== 'off') {
+      this.missDirectCapture()
+      return this.createDirectCapturePlaceholder()
+    }
+    return new AcTrTriangleMesh(
+      positions,
       indices,
       this._subEntityTraits,
       this._context
