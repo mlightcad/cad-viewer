@@ -176,7 +176,16 @@ function pdfCoord(n: number, places: number): string {
  */
 function pdfCompact(n: number): string {
   const r = Math.round(n * 1e4) / 1e4
-  return Number.isFinite(r) ? String(r) : '0'
+  if (!Number.isFinite(r)) {
+    return '0'
+  }
+  // String(1e75) is exponent form, which PDF content streams reject. Route
+  // through pdfNum so absurd glyph/hatch coords become plain decimals or 0.
+  const s = String(r)
+  if (s.indexOf('e') >= 0 || s.indexOf('E') >= 0) {
+    return pdfNum(r)
+  }
+  return s
 }
 
 /** Bounding box of a flat `[x, y, ...]` coordinate buffer. */
