@@ -1,15 +1,10 @@
 import type { AcApContext } from '../app/AcApContext.js'
-import { AcApDocManager } from '../app/index.js'
 import { AcEdCommand } from '../editor/command/AcEdCommand.js'
 import type { AcEditor } from '../editor/input/AcEditor.js'
 import { AcEdPromptKeywordOptions } from '../editor/input/prompt/AcEdPromptKeywordOptions.js'
 import { AcEdPromptStatus } from '../editor/input/prompt/AcEdPromptStatus.js'
 import { AcEdOpenMode } from '../editor/view/AcEdOpenMode.js'
 import { AcApI18n } from '../i18n/AcApI18n.js'
-import {
-  type AcApMeshVisualStyleKind,
-  AcApVisualStyleService
-} from '../service/AcApVisualStyleService.js'
 
 /**
  * SHADEMODE keyword → narrowed mesh visual-style preset.
@@ -20,13 +15,16 @@ import {
  */
 type ShadeModeKeyword = '2Dwireframe' | '3Dwireframe' | 'Gouraud'
 
-const KEYWORD_TO_KIND: Record<ShadeModeKeyword, AcApMeshVisualStyleKind> = {
+/** Local mirror of {@link AcApMeshVisualStyleKind} — avoid static service import. */
+type MeshVisualStyleKind = '2dWireframe' | 'Wireframe' | 'Realistic'
+
+const KEYWORD_TO_KIND: Record<ShadeModeKeyword, MeshVisualStyleKind> = {
   '2Dwireframe': '2dWireframe',
   '3Dwireframe': 'Wireframe',
   Gouraud: 'Realistic'
 }
 
-const KIND_TO_KEYWORD: Record<AcApMeshVisualStyleKind, ShadeModeKeyword> = {
+const KIND_TO_KEYWORD: Record<MeshVisualStyleKind, ShadeModeKeyword> = {
   '2dWireframe': '2Dwireframe',
   Wireframe: '3Dwireframe',
   Realistic: 'Gouraud'
@@ -51,6 +49,13 @@ export class AcApShadeModeCmd extends AcEdCommand {
   }
 
   async execute(context: AcApContext) {
+    // Dynamic imports: leaf-registered from AcApDocManager, so static imports of
+    // DocManager / VisualStyleService would close a Jest/CJS init cycle.
+    const { AcApVisualStyleService } = await import(
+      '../service/AcApVisualStyleService.js'
+    )
+    const { AcApDocManager } = await import('../app/AcApDocManager.js')
+
     const db = context.doc.database
     const choice = await this.askOption(
       context.view.editor,

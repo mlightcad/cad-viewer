@@ -2222,10 +2222,11 @@ export class AcApDocManager {
     addSystemCommand('zoom', 'zoom', new AcApZoomCmd())
     addSystemCommand('viewrestore', 'viewrestore', new AcApViewRestoreCmd())
     addSystemCommand('ucs', 'ucs', new AcApUcsCmd())
-    // Leaf import (not command/index export*) — avoids a Jest/CJS hole when
-    // View2d ↔ DocManager cycles during barrel evaluation.
+    // Leaf imports (not command/index export*) — avoids a Jest/CJS hole when
+    // View2d ↔ DocManager cycles during barrel evaluation. ShadeMode /
+    // VsCurrent dynamically import DocManager + VisualStyleService in
+    // execute() so the leaf import stays cycle-free at module init.
     addSystemCommand('ucsicon', 'ucsicon', new AcApUcsiconCmd())
-    // Leaf imports (not command barrel) — same CJS-cycle caution as ucsicon.
     addSystemCommand('shademode', 'shademode', new AcApShadeModeCmd())
     addSystemCommand('vscurrent', 'vscurrent', new AcApVsCurrentCmd())
 
