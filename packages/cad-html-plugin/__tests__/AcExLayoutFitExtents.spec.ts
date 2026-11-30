@@ -117,6 +117,69 @@ describe('export-time layout fit extents', () => {
     })
   })
 
+  it('frames only layers that are visible at open time', () => {
+    const visibleRoot = new THREE.Group()
+    visibleRoot.add(lineObject(0, 0, 400, 200))
+    const hiddenRoot = new THREE.Group()
+    hiddenRoot.add(lineObject(90000, 90000, 91000, 91000))
+
+    const snapshot = acexHtmlBuildSnapshotFromExportScene(
+      fakeDatabase(),
+      {
+        layers: [
+          { name: '0', color: 0xffffff, visible: true },
+          { name: 'OFF', color: 0xffffff, visible: false }
+        ],
+        layouts: [
+          {
+            btrId: 'ms',
+            isModelSpace: true,
+            layers: [
+              { name: '0', root: visibleRoot },
+              { name: 'OFF', root: hiddenRoot }
+            ]
+          }
+        ],
+        activeLayoutBtrId: 'ms',
+        modelSpaceBtrId: 'ms'
+      },
+      { viewerMode: 'view' }
+    )
+
+    const expected = { minX: 0, minY: 0, maxX: 400, maxY: 200 }
+    expect(snapshot.layouts[0]?.fitExtents).toEqual(expected)
+    expect(snapshot.meta.viewExtents).toEqual(expected)
+  })
+
+  it('falls back to all layers when only hidden layers hold geometry', () => {
+    const hiddenRoot = new THREE.Group()
+    hiddenRoot.add(lineObject(10, 20, 30, 40))
+
+    const snapshot = acexHtmlBuildSnapshotFromExportScene(
+      fakeDatabase(),
+      {
+        layers: [{ name: 'OFF', color: 0xffffff, visible: false }],
+        layouts: [
+          {
+            btrId: 'ms',
+            isModelSpace: true,
+            layers: [{ name: 'OFF', root: hiddenRoot }]
+          }
+        ],
+        activeLayoutBtrId: 'ms',
+        modelSpaceBtrId: 'ms'
+      },
+      { viewerMode: 'view' }
+    )
+
+    expect(snapshot.layouts[0]?.fitExtents).toEqual({
+      minX: 10,
+      minY: 20,
+      maxX: 30,
+      maxY: 40
+    })
+  })
+
   it('omits fit boxes for layouts without geometry', () => {
     const empty = new THREE.Group()
     const snapshot = acexHtmlBuildSnapshotFromExportScene(

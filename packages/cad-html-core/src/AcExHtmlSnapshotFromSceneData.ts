@@ -304,7 +304,8 @@ function buildSnapshotMeta(
   const activeLayout =
     layouts.find(layout => layout.btrId === activeLayoutBtrId) ?? layouts[0]
   const viewExtents = activeLayout
-    ? acexHtmlComputeLayoutViewExtents(activeLayout)
+    ? (activeLayout.fitExtents ??
+      acexHtmlComputeLayoutViewExtents(activeLayout))
     : null
   const initialView = options.initialView ?? 'fit'
 
@@ -487,12 +488,27 @@ function collectLayoutSnapshot(
   // it at open time for progressive packages (chunks have not painted yet) or
   // for layouts that were never active, so both would frame a different box
   // than export-time “Extents”.
+  //
+  // Frame only layers that are visible at open time, like the live viewer:
+  // Off/Frozen layers are exported for the layer panel but must not pull the
+  // initial view toward geometry the user cannot see.
+  const hiddenLayers = new Set(
+    scene.layers.filter(layer => !layer.visible).map(layer => layer.name)
+  )
   const fitExtents =
+    (hiddenLayers.size > 0
+      ? acexHtmlComputeLayoutViewExtents({
+          lineBatches: lineBatches.filter(b => !hiddenLayers.has(b.layer)),
+          meshBatches: meshBatches.filter(b => !hiddenLayers.has(b.layer)),
+          viewports
+        })
+      : null) ??
     acexHtmlComputeLayoutViewExtents({
       lineBatches,
       meshBatches,
       viewports
-    }) ?? undefined
+    }) ??
+    undefined
 
   let osnap: ReturnType<typeof acexHtmlBuildOsnapCatalog> | undefined
   if (shouldExportOsnap(options)) {
