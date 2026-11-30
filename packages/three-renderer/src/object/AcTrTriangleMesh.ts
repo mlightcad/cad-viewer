@@ -65,8 +65,8 @@ export class AcTrTriangleMesh extends AcTrEntity {
       new THREE.Float32BufferAttribute(localPositions, 3)
     )
     // Copy indices so later mutation of the caller's buffer cannot corrupt GPU
-    // state. `setIndex` picks Uint16/Uint32 from the array type.
-    geometry.setIndex(indices.slice())
+    // state.
+    geometry.setIndex(new THREE.BufferAttribute(indices.slice(), 1))
     geometry.computeBoundingBox()
     geometry.computeBoundingSphere()
 
