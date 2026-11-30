@@ -36,10 +36,10 @@ const windowListenerOptions: AddEventListenerOptions = {
 /**
  * Hover / select / grip-edit for the UCS icon when Selectable is enabled.
  *
- * Idle hover/selection uses the canvas path ({@link trySelect} + canvas
- * pointermove) so the triad never steals OrbitControls wheel zoom or
- * middle-button pan. Pointer hits on the icon DOM are enabled only during
- * click-to-place after a grip click (origin may sit under the cursor).
+ * Selection/hover use pointer events on the icon DOM (full triad box) so thin
+ * SVG strokes are not the only hit target. Canvas {@link trySelect} remains a
+ * fallback. Wheel and middle-button are forwarded to the WebGL canvas so
+ * OrbitControls zoom/pan still work while the cursor is over the icon.
  *
  * Grip edit matches AutoCAD: click-and-drag, or click the grip then pick a
  * point / press Enter. Commits go through {@link AcApUcsService.applyFrame}.
@@ -101,14 +101,13 @@ export class AcApUcsIconController {
     private readonly hostAccess: AcApUcsIconControllerHost = {}
   ) {
     const el = this.overlay.element
-    // Place-mode hits + hover while the icon temporarily captures pointers.
+    // Hover follows the X/Y strokes, not the whole triad bounding box.
     el.addEventListener('pointermove', this.onIconPointerMove)
     el.addEventListener('pointerleave', this.onIconPointerLeave)
     el.addEventListener('pointerdown', this.onIconPointerDown)
-    // Place-mode / any time the overlay captures hits — keep zoom working.
+    // Keep OrbitControls zoom when the overlay captures the pointer stream.
     el.addEventListener('wheel', this.onIconWheel, { passive: false })
-    // Idle hover: canvas receives the pointer stream (overlay stays
-    // pointer-events:none) so wheel / middle-button pan still reach OrbitControls.
+    // Canvas hover backup when the overlay is not capturing (e.g. hold-drag).
     this.view.canvas.addEventListener('pointermove', this.onCanvasPointerMove)
     this.view.canvas.addEventListener('pointerleave', this.onCanvasPointerLeave)
     document.addEventListener('keydown', this.onKeyDown)
@@ -121,8 +120,7 @@ export class AcApUcsIconController {
   }
 
   /**
-   * Select the UCS icon at canvas coordinates (primary idle path when the
-   * overlay leaves pointer-events none so canvas zoom/pan stay available).
+   * Canvas-path fallback: try to select the UCS icon at canvas coordinates.
    */
   trySelect(canvasX: number, canvasY: number): boolean {
     if (!this.canInteract()) {
@@ -331,17 +329,16 @@ export class AcApUcsIconController {
   private syncPointerEvents() {
     // Hold-drag: disable hits so the moving origin triad does not swallow
     // pointerup. Click-to-place: keep hits so a pick on the icon commits.
-    // Idle: never capture — canvas trySelect / pointermove own selection and
-    // hover so OrbitControls wheel zoom and middle-button pan keep working
-    // while the cursor is over the triad (including when Selectable is on).
+    // Idle: when canInteract() so left-click can select; wheel / middle-button
+    // are forwarded to the canvas so OrbitControls is not blocked. Never steal
+    // canvas picks during an active command (TRIM/EXTEND at the UCS origin).
     let enabled = false
-    if (
-      !this.disposed &&
-      this.overlay.geometry != null &&
-      this.dragging &&
-      !this.dragging.pointerDown
-    ) {
-      enabled = true
+    if (!this.disposed && this.overlay.geometry != null) {
+      if (this.dragging) {
+        enabled = !this.dragging.pointerDown
+      } else {
+        enabled = this.canInteract()
+      }
     }
     if (enabled === this.pointerEventsEnabled) return
     this.pointerEventsEnabled = enabled

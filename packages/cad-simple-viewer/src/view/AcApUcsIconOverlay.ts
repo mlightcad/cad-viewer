@@ -129,9 +129,10 @@ export class AcApUcsIconOverlay {
   }
 
   /**
-   * Enables pointer hits on the icon root (click-to-place after a grip click).
-   * Idle selectable hover/selection stays on the canvas path so wheel zoom and
-   * middle-button pan are not blocked. The SVG keeps `pointer-events: none`.
+   * When selectable, the icon root receives pointer events for the whole
+   * triad bounding box (hover / left-click select). Wheel and middle-button
+   * are forwarded to the canvas by {@link AcApUcsIconController}. The SVG
+   * keeps `pointer-events: none`.
    */
   setPointerEventsEnabled(enabled: boolean): void {
     this._el.style.pointerEvents = enabled ? 'auto' : 'none'
