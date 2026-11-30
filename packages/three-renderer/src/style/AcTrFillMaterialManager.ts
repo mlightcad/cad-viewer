@@ -2,8 +2,8 @@ import {
   AcCmColor,
   AcCmColorMethod,
   type AcGiHatchPatternLine,
-  AcGiSubEntityTraits,
   acgiResolveSubEntityTraitsRgbFromBackground,
+  AcGiSubEntityTraits,
   log
 } from '@mlightcad/data-model'
 import * as THREE from 'three'
