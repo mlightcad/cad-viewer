@@ -107,6 +107,7 @@ function createView(
     extras.resolveOverlayGripPoint ??
     jest.fn((cursor: { x: number; y: number }) => cursor)
   const clearOverlayGripOsnap = extras.clearOverlayGripOsnap ?? jest.fn()
+  const canvas = document.createElement('canvas')
   return {
     width: 800,
     height: 600,
@@ -114,6 +115,7 @@ function createView(
     editor: { isActive: false },
     selectionSet: { count: 0, clear: jest.fn() },
     container: document.createElement('div'),
+    canvas,
     worldToScreen: (p: { x: number; y: number }) =>
       new AcGePoint2d(400 + p.x, 300 - p.y),
     canvasToContainer: (p: { x: number; y: number }) =>
@@ -192,6 +194,23 @@ describe('AcApUcsIconController', () => {
     host.remove()
   })
 
+  test('idle selectable keeps pointer-events none so canvas can zoom/pan', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const view = createView()
+    const overlay = new AcApUcsIconOverlay(host)
+    overlay.update(view)
+
+    const controller = createController(view, overlay, host)
+    controller.sync()
+
+    expect(overlay.element.style.pointerEvents).toBe('none')
+
+    controller.dispose()
+    overlay.dispose()
+    host.remove()
+  })
+
   test('pointerdown on the icon shows three grip handles', () => {
     const host = document.createElement('div')
     document.body.appendChild(host)
@@ -202,7 +221,9 @@ describe('AcApUcsIconController', () => {
     const controller = createController(view, overlay, host)
     controller.sync()
 
-    expect(overlay.element.style.pointerEvents).toBe('auto')
+    // Idle stays pointer-events:none; selection uses canvas trySelect (or a
+    // synthetic icon pointerdown while listeners remain attached).
+    expect(overlay.element.style.pointerEvents).toBe('none')
 
     overlay.element.dispatchEvent(
       new PointerEvent('pointerdown', { button: 0, bubbles: true })
@@ -222,6 +243,7 @@ describe('AcApUcsIconController', () => {
     const host = document.createElement('div')
     document.body.appendChild(host)
     const view = createView()
+    document.body.appendChild(view.canvas)
     const overlay = new AcApUcsIconOverlay(host)
     overlay.update(view)
 
@@ -229,8 +251,8 @@ describe('AcApUcsIconController', () => {
     controller.sync()
     const geometry = overlay.geometry!
 
-    // Empty corner of the triad box — enter the container without hovering axes.
-    overlay.element.dispatchEvent(
+    // Empty corner of the triad box — canvas pointermove without hovering axes.
+    view.canvas.dispatchEvent(
       new PointerEvent('pointermove', {
         clientX: geometry.left + geometry.size - 1,
         clientY: geometry.top + 1,
@@ -242,7 +264,7 @@ describe('AcApUcsIconController', () => {
     // Mid-axis — hover should light up.
     const midX = (geometry.origin.x + geometry.xTip.x) / 2
     const midY = (geometry.origin.y + geometry.xTip.y) / 2
-    overlay.element.dispatchEvent(
+    view.canvas.dispatchEvent(
       new PointerEvent('pointermove', {
         clientX: midX,
         clientY: midY,
@@ -251,13 +273,49 @@ describe('AcApUcsIconController', () => {
     )
     expect(overlay.visualState).toBe('hover')
 
-    overlay.element.dispatchEvent(
+    view.canvas.dispatchEvent(
       new PointerEvent('pointerleave', { bubbles: true })
     )
     expect(overlay.visualState).toBe('normal')
 
     controller.dispose()
     overlay.dispose()
+    view.canvas.remove()
+    host.remove()
+  })
+
+  test('wheel over the icon forwards to the canvas', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const view = createView()
+    document.body.appendChild(view.canvas)
+    const overlay = new AcApUcsIconOverlay(host)
+    overlay.update(view)
+    const controller = createController(view, overlay, host)
+    controller.sync()
+
+    const seen: WheelEvent[] = []
+    view.canvas.addEventListener('wheel', ev => {
+      seen.push(ev)
+    })
+
+    overlay.element.dispatchEvent(
+      new WheelEvent('wheel', {
+        bubbles: true,
+        cancelable: true,
+        clientX: 40,
+        clientY: 500,
+        deltaY: -120
+      })
+    )
+
+    expect(seen).toHaveLength(1)
+    expect(seen[0].deltaY).toBe(-120)
+    expect(seen[0].clientX).toBe(40)
+
+    controller.dispose()
+    overlay.dispose()
+    view.canvas.remove()
     host.remove()
   })
 
