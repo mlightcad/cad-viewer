@@ -12,7 +12,9 @@ import { FontManager } from '@mlightcad/mtext-renderer'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 
 import { acapGetDrawStyleSessionAccessory } from '../command/AcApDrawStyleSession.js'
+import { AcApShadeModeCmd } from '../command/AcApShadeModeCmd.js'
 import { AcApUcsiconCmd } from '../command/AcApUcsiconCmd.js'
+import { AcApVsCurrentCmd } from '../command/AcApVsCurrentCmd.js'
 import {
   AcApAboutCmd,
   AcApArcCmd,
@@ -268,7 +270,9 @@ const DEFAULT_COMMAND_ALIASES: Record<string, string[]> = {
   ZOOM: ['Z'],
   UNDO: ['U'],
   REDO: ['REDO'],
-  READINGMODE: ['RM']
+  READINGMODE: ['RM'],
+  SHADEMODE: ['SHADE'],
+  VSCURRENT: ['VS']
 }
 
 /**
@@ -2218,9 +2222,13 @@ export class AcApDocManager {
     addSystemCommand('zoom', 'zoom', new AcApZoomCmd())
     addSystemCommand('viewrestore', 'viewrestore', new AcApViewRestoreCmd())
     addSystemCommand('ucs', 'ucs', new AcApUcsCmd())
-    // Leaf import (not command/index export*) — avoids a Jest/CJS hole when
-    // View2d ↔ DocManager cycles during barrel evaluation.
+    // Leaf imports (not command/index export*) — avoids a Jest/CJS hole when
+    // View2d ↔ DocManager cycles during barrel evaluation. ShadeMode /
+    // VsCurrent dynamically import DocManager + VisualStyleService in
+    // execute() so the leaf import stays cycle-free at module init.
     addSystemCommand('ucsicon', 'ucsicon', new AcApUcsiconCmd())
+    addSystemCommand('shademode', 'shademode', new AcApShadeModeCmd())
+    addSystemCommand('vscurrent', 'vscurrent', new AcApVsCurrentCmd())
 
     // Register system variables as commands so typing a name (e.g. OSMODE)
     // prompts for a new value. AutoCAD allows the same string as both a

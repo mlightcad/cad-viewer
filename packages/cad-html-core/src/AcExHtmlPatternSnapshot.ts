@@ -90,9 +90,18 @@ export function acexHtmlExtractHatchPattern(
   if (!Array.isArray(patternLines) || patternLines.length === 0) {
     return undefined
   }
+  const hasBackground =
+    Number(shaderMaterial.uniforms.u_hasBackground?.value ?? 0) > 0.5
+  const backgroundUniform = shaderMaterial.uniforms.u_backgroundColor
+    ?.value as THREE.Color | undefined
+  const backgroundColor =
+    hasBackground && backgroundUniform?.getHex
+      ? backgroundUniform.getHex()
+      : undefined
   return {
     patternAngle: Number(shaderMaterial.uniforms.u_patternAngle?.value ?? 0),
-    patternLines: patternLines.map(serializeHatchPatternLine)
+    patternLines: patternLines.map(serializeHatchPatternLine),
+    ...(backgroundColor != null ? { backgroundColor } : {})
   }
 }
 
@@ -380,7 +389,10 @@ export function acexHtmlTransformHatchPatternToWorldSpace(
         dashLengths: line.dashLengths.map(d => d * scale),
         patternLength: line.patternLength * scale
       }
-    })
+    }),
+    ...(pattern.backgroundColor != null
+      ? { backgroundColor: pattern.backgroundColor }
+      : {})
   }
 }
 
@@ -424,7 +436,10 @@ export function acexHtmlRebaseHatchPatternToLocalOffset(
         dashLengths: [...line.dashLengths],
         patternLength: line.patternLength
       }
-    })
+    }),
+    ...(pattern.backgroundColor != null
+      ? { backgroundColor: pattern.backgroundColor }
+      : {})
   }
 }
 
@@ -450,13 +465,18 @@ export function acexHtmlCreateViewerMeshMaterial(
       const patternLines = batch.hatchPattern.patternLines.map(
         deserializeHatchPatternLine
       )
+      const hatchBackground =
+        batch.hatchPattern.backgroundColor != null
+          ? new THREE.Color(batch.hatchPattern.backgroundColor)
+          : null
       return createHatchPatternShaderMaterial(
         patternLines,
         batch.hatchPattern.patternAngle,
         AcExHtmlCameraZoomUniform,
         new THREE.Color(batch.color),
         0,
-        (batch.side ?? THREE.FrontSide) as THREE.Side
+        (batch.side ?? THREE.FrontSide) as THREE.Side,
+        hatchBackground
       )
     } catch {
       // Fall back to a solid fill if pattern shader creation fails.

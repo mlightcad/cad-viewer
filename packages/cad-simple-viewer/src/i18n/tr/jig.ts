@@ -2431,6 +2431,46 @@ export default {
       }
     }
   },
+  shademode: {
+    enterOption: 'Seçenek girin',
+    keywords: {
+      wireframe2d: {
+        display: '2B tel kafes(2)',
+        local: '2Btelkafes',
+        global: '2Dwireframe'
+      },
+      wireframe3d: {
+        display: '3B tel kafes(3)',
+        local: '3Btelkafes',
+        global: '3Dwireframe'
+      },
+      gouraud: {
+        display: 'Gouraud(G)',
+        local: 'Gouraud',
+        global: 'Gouraud'
+      }
+    }
+  },
+  vscurrent: {
+    enterOption: 'Bir seçenek girin',
+    keywords: {
+      wireframe2d: {
+        display: '2Btelkafes(2)',
+        local: '2Btelkafes',
+        global: '2dwireframe'
+      },
+      wireframe: {
+        display: 'Telkafes(W)',
+        local: 'Telkafes',
+        global: 'Wireframe'
+      },
+      realistic: {
+        display: 'Gerçekçi(R)',
+        local: 'Gerçekçi',
+        global: 'Realistic'
+      }
+    }
+  },
   group: {
     selectOrOption: 'Nesneleri seçin veya',
     createOrOption: 'Grup oluştur veya',

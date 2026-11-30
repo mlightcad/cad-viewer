@@ -188,3 +188,54 @@ describe('AcTrHatchPatternShaders pattern DataTexture (#743)', () => {
     expect(disposeSpy).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('AcTrHatchPatternShaders hatch background colour', () => {
+  it('mixes pattern colour over the hatch background instead of discarding gaps', () => {
+    const material = createHatchPatternShaderMaterial(
+      [
+        {
+          angle: 0,
+          base: new THREE.Vector2(0, 0),
+          offset: new THREE.Vector2(0, 1),
+          dashLengths: [1, -1],
+          patternLength: 2
+        }
+      ],
+      0,
+      { value: 1 },
+      new THREE.Color(0xffbf00),
+      0,
+      THREE.FrontSide,
+      new THREE.Color(0xffbf00)
+    ) as THREE.ShaderMaterial
+
+    expect(material.uniforms.u_hasBackground.value).toBe(1)
+    expect(material.fragmentShader).toContain('u_hasBackground')
+    expect(material.fragmentShader).toContain(
+      'mix(u_backgroundColor, u_color, total)'
+    )
+    expect(material.fragmentShader).toMatch(
+      /if \(u_hasBackground > 0\.5\) \{[\s\S]*mix\(u_backgroundColor/
+    )
+  })
+
+  it('keeps transparent gaps when no hatch background is provided', () => {
+    const material = createHatchPatternShaderMaterial(
+      [
+        {
+          angle: 0,
+          base: new THREE.Vector2(0, 0),
+          offset: new THREE.Vector2(0, 1),
+          dashLengths: [1, -1],
+          patternLength: 2
+        }
+      ],
+      0,
+      { value: 1 },
+      new THREE.Color(0xffffff)
+    ) as THREE.ShaderMaterial
+
+    expect(material.uniforms.u_hasBackground.value).toBe(0)
+    expect(material.fragmentShader).toContain('discard')
+  })
+})

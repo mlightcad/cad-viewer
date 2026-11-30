@@ -5,8 +5,9 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@mlightcad/data-model': 1.16.8
-  '@mlightcad/libredwg-converter': 3.16.8
+  '@mlightcad/data-model': 1.16.9
+  '@mlightcad/libredwg-converter': 3.16.9
+  '@mlightcad/libredwg-web': 0.9.6
   '@mlightcad/mtext-input-box': 0.3.10
   '@mlightcad/mtext-parser': 1.5.7
   '@mlightcad/mtext-renderer': 0.13.10
@@ -137,8 +138,8 @@ importers:
         specifier: workspace:*
         version: link:../cad-simple-viewer
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
@@ -174,8 +175,8 @@ importers:
         specifier: workspace:*
         version: link:../cad-simple-viewer
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@vitejs/plugin-vue':
         specifier: ^6.0.8
         version: 6.0.8(vite@6.4.3(@types/node@24.12.4)(sass@1.98.0)(yaml@2.8.3))(vue@3.5.31(typescript@5.9.3))
@@ -219,8 +220,8 @@ importers:
         specifier: workspace:*
         version: link:../cad-simple-viewer
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
 
   packages/cad-diff-viewer-example:
     dependencies:
@@ -231,11 +232,11 @@ importers:
         specifier: workspace:*
         version: link:../cad-simple-viewer
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.8
-        version: 3.16.8(@mlightcad/data-model@1.16.8)
+        specifier: 3.16.9
+        version: 3.16.9(@mlightcad/data-model@1.16.9)
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
@@ -300,8 +301,8 @@ importers:
         specifier: workspace:*
         version: link:../cad-svg-plugin
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/pdf-renderer':
         specifier: workspace:*
         version: link:../pdf-renderer
@@ -408,11 +409,11 @@ importers:
         specifier: workspace:*
         version: link:../cad-svg-converter
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.8
-        version: 3.16.8(@mlightcad/data-model@1.16.8)
+        specifier: 3.16.9
+        version: 3.16.9(@mlightcad/data-model@1.16.9)
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
@@ -469,8 +470,8 @@ importers:
         specifier: workspace:*
         version: link:../cad-simple-viewer
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@types/gapi':
         specifier: ^0.0.47
         version: 0.0.47
@@ -488,8 +489,8 @@ importers:
         version: 0.8.2
     devDependencies:
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/three-renderer':
         specifier: workspace:*
         version: link:../three-renderer
@@ -509,14 +510,14 @@ importers:
         specifier: workspace:*
         version: link:../cad-html-core
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.8
-        version: 3.16.8(@mlightcad/data-model@1.16.8)
+        specifier: 3.16.9
+        version: 3.16.9(@mlightcad/data-model@1.16.9)
       '@mlightcad/libredwg-web':
-        specifier: 0.8.2
-        version: 0.8.2
+        specifier: 0.9.6
+        version: 0.9.6
       '@mlightcad/mtext-renderer':
         specifier: 0.13.10
         version: 0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1)
@@ -555,8 +556,8 @@ importers:
         specifier: workspace:*
         version: link:../cad-simple-viewer
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/three-renderer':
         specifier: workspace:*
         version: link:../three-renderer
@@ -616,11 +617,11 @@ importers:
         specifier: workspace:*
         version: link:../cad-simple-viewer
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.8
-        version: 3.16.8(@mlightcad/data-model@1.16.8)
+        specifier: 3.16.9
+        version: 3.16.9(@mlightcad/data-model@1.16.9)
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
@@ -666,8 +667,8 @@ importers:
         specifier: workspace:*
         version: link:../cad-simple-viewer
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
 
   packages/cad-paddleocr-plugin:
     dependencies:
@@ -688,8 +689,8 @@ importers:
   packages/cad-pdf-core:
     devDependencies:
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
@@ -706,14 +707,14 @@ importers:
         specifier: workspace:*
         version: link:../cad-pdf-core
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.8
-        version: 3.16.8(@mlightcad/data-model@1.16.8)
+        specifier: 3.16.9
+        version: 3.16.9(@mlightcad/data-model@1.16.9)
       '@mlightcad/libredwg-web':
-        specifier: 0.8.2
-        version: 0.8.2
+        specifier: 0.9.6
+        version: 0.9.6
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
@@ -749,8 +750,8 @@ importers:
         specifier: workspace:*
         version: link:../cad-simple-viewer
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
@@ -777,8 +778,8 @@ importers:
         version: 3.25.76
     devDependencies:
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
@@ -829,8 +830,8 @@ importers:
         specifier: workspace:*
         version: link:../cad-simple-viewer
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       vite:
         specifier: ^6.4.3
         version: 6.4.3(@types/node@24.12.4)(sass@1.98.0)(yaml@2.8.3)
@@ -838,8 +839,8 @@ importers:
   packages/cad-simple-viewer:
     devDependencies:
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/mtext-input-box':
         specifier: 0.3.10
         version: 0.3.10(@mlightcad/mtext-parser@1.5.7)(@mlightcad/mtext-renderer@0.13.10(@mlightcad/mtext-parser@1.5.7)(three@0.186.1))(three@0.186.1)
@@ -892,11 +893,11 @@ importers:
         specifier: workspace:*
         version: link:../cad-svg-plugin
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.8
-        version: 3.16.8(@mlightcad/data-model@1.16.8)
+        specifier: 3.16.9
+        version: 3.16.9(@mlightcad/data-model@1.16.9)
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
@@ -971,11 +972,11 @@ importers:
         specifier: workspace:*
         version: link:../cad-svg-plugin
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/libredwg-converter':
-        specifier: 3.16.8
-        version: 3.16.8(@mlightcad/data-model@1.16.8)
+        specifier: 3.16.9
+        version: 3.16.9(@mlightcad/data-model@1.16.9)
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
@@ -1015,8 +1016,8 @@ importers:
         version: 2.1.0
     devDependencies:
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@types/svg-parser':
         specifier: 2.0.6
         version: 2.0.6
@@ -1027,8 +1028,8 @@ importers:
         specifier: workspace:*
         version: link:../cad-simple-viewer
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
@@ -1049,8 +1050,8 @@ importers:
         version: 1.17.1
     devDependencies:
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
@@ -1065,8 +1066,8 @@ importers:
         version: 1.1.1
     devDependencies:
       '@mlightcad/data-model':
-        specifier: 1.16.8
-        version: 1.16.8
+        specifier: 1.16.9
+        version: 1.16.9
       '@mlightcad/mtext-parser':
         specifier: 1.5.7
         version: 1.5.7
@@ -2691,34 +2692,30 @@ packages:
   '@microsoft/tsdoc@0.16.0':
     resolution: {integrity: sha512-xgAyonlVVS+q7Vc7qLW0UrJU7rSFcETRWsqdXZtjzRU8dF+6CkozTK4V4y1LwOX7j8r/vHphjDeMeGI4tNGeGA==}
 
-  '@mlightcad/common@1.16.8':
-    resolution: {integrity: sha512-pX4CG+BK4c7MgujGQd0P2yyHZO55K3SNM7z2V04OZGt4zcjf2XHmIakD6lJwZM/GdlBeJ3DV5ldzeHGouyjDPw==}
+  '@mlightcad/common@1.16.9':
+    resolution: {integrity: sha512-qzhtN0AlqMBTn+hkeYEZWLJWAdAPpyr1IgfL0VVC4bYCyOKMJ+XziZqxxwI5RQ18kP7zIIpvjPlgeP9UAcT5LQ==}
 
-  '@mlightcad/data-model@1.16.8':
-    resolution: {integrity: sha512-84xIedfeXsRotkIc3oBZknihXFBsXyfeTPdbdZUXLM+pniwnhwF9nAWObRRuFpb3qY+lKAiqdQHPGTDeuvsN4Q==}
+  '@mlightcad/data-model@1.16.9':
+    resolution: {integrity: sha512-y8YygggvZgk3B6Fc0CPOrcyovnuTbAfAO5e+v0bgx3SFrwkzd21Dfn2m/CxOBQ+1JMpFahH/n80hU51YqwJYww==}
 
-  '@mlightcad/emf-converter@1.16.8':
-    resolution: {integrity: sha512-S05aaEtONCbVeACOBP6EpzKpGBbuX6EEm+SRs9h82o3pXesQizKx3nmU6T1oo1nbkOK1IG6rnDfgB4g+Kvg7Xw==}
+  '@mlightcad/emf-converter@1.16.9':
+    resolution: {integrity: sha512-xyhz53Z4LrigCbV6eI+kYNYkmOlz2lO/J4wz4B4K3ZhiMK3cv+Txf0OA4KmneiAjyepVy1nkVdzksBvopB2DyA==}
 
-  '@mlightcad/geometry-engine@3.16.8':
-    resolution: {integrity: sha512-2n+HMwSTulkVxutjdqLfM1eWOy4RgwZM75l/1cxzMnBkzW24zH/BA9rzDPK6sMS6yvACtglskzsW/f8ajsxfyw==}
+  '@mlightcad/geometry-engine@3.16.9':
+    resolution: {integrity: sha512-FtXcuWiO3c0LX8ClfZebJ1gvzJFJGz6rainny5jLA+GtPaP/OKOEQwox8LmkuN+oAZLyDwdEeXPwidKoUY7a3g==}
     peerDependencies:
-      '@mlightcad/common': ^1.16.8
+      '@mlightcad/common': ^1.16.9
 
-  '@mlightcad/graphic-interface@3.16.8':
-    resolution: {integrity: sha512-1iZ81W8DMw6UUpz4urnEfrDdvs+ZZMFcOpmklkON06mqmK65cJvJAP2DbPypiSc+hpxc8fJ1V1JI83HzOelXag==}
+  '@mlightcad/graphic-interface@3.16.9':
+    resolution: {integrity: sha512-RpSK7uYnS7w5B29s7vpTzie0fnpdZizFLaKVEv4V8eP67y4fhDYZEEEb3+eX6s3weP1Y84sfzS6hVr80CQLeXA==}
     peerDependencies:
-      '@mlightcad/common': ^1.16.8
-      '@mlightcad/geometry-engine': ^3.16.8
+      '@mlightcad/common': ^1.16.9
+      '@mlightcad/geometry-engine': ^3.16.9
 
-  '@mlightcad/libredwg-converter@3.16.8':
-    resolution: {integrity: sha512-s4yd+1HNQtSU/FjWiMKTAQvSa/s8zEowTSAC5E6qk+LP65HOYGdOq+SXbSh49b6dUiU/UFZmpJY32kVyYV+2KQ==}
+  '@mlightcad/libredwg-converter@3.16.9':
+    resolution: {integrity: sha512-jxLjknf/9Lek63wkFw3AlwJ2ZNZSetgufx+435I8ni3QFxl7bCqAquDCxI3HwAVhN9EOIU7UGgoZqTDW6IEw/Q==}
     peerDependencies:
-      '@mlightcad/data-model': 1.16.8
-
-  '@mlightcad/libredwg-web@0.8.2':
-    resolution: {integrity: sha512-0iX1lbASPEWwhljHAmaB6/mNHAPObCMmlDIza1a6B0egpm0DGfaMjXimwWmVSPE+FNEMhQxB3Tw0mupDwkWHIQ==}
-    engines: {node: '>=20'}
+      '@mlightcad/data-model': 1.16.9
 
   '@mlightcad/libredwg-web@0.9.6':
     resolution: {integrity: sha512-mfjdRXH16r/KSgkjQ2JA/7SLHuWa9PyhtirRS1ltGUCfshxPRHVo9j55lNT5exGttbb71hqF7Tal//yOqoIlOw==}
@@ -9404,35 +9401,33 @@ snapshots:
 
   '@microsoft/tsdoc@0.16.0': {}
 
-  '@mlightcad/common@1.16.8':
+  '@mlightcad/common@1.16.9':
     dependencies:
       loglevel: 1.9.2
 
-  '@mlightcad/data-model@1.16.8':
+  '@mlightcad/data-model@1.16.9':
     dependencies:
-      '@mlightcad/common': 1.16.8
-      '@mlightcad/emf-converter': 1.16.8
-      '@mlightcad/geometry-engine': 3.16.8(@mlightcad/common@1.16.8)
-      '@mlightcad/graphic-interface': 3.16.8(@mlightcad/common@1.16.8)(@mlightcad/geometry-engine@3.16.8(@mlightcad/common@1.16.8))
+      '@mlightcad/common': 1.16.9
+      '@mlightcad/emf-converter': 1.16.9
+      '@mlightcad/geometry-engine': 3.16.9(@mlightcad/common@1.16.9)
+      '@mlightcad/graphic-interface': 3.16.9(@mlightcad/common@1.16.9)(@mlightcad/geometry-engine@3.16.9(@mlightcad/common@1.16.9))
       uid: 2.0.2
 
-  '@mlightcad/emf-converter@1.16.8': {}
+  '@mlightcad/emf-converter@1.16.9': {}
 
-  '@mlightcad/geometry-engine@3.16.8(@mlightcad/common@1.16.8)':
+  '@mlightcad/geometry-engine@3.16.9(@mlightcad/common@1.16.9)':
     dependencies:
-      '@mlightcad/common': 1.16.8
+      '@mlightcad/common': 1.16.9
 
-  '@mlightcad/graphic-interface@3.16.8(@mlightcad/common@1.16.8)(@mlightcad/geometry-engine@3.16.8(@mlightcad/common@1.16.8))':
+  '@mlightcad/graphic-interface@3.16.9(@mlightcad/common@1.16.9)(@mlightcad/geometry-engine@3.16.9(@mlightcad/common@1.16.9))':
     dependencies:
-      '@mlightcad/common': 1.16.8
-      '@mlightcad/geometry-engine': 3.16.8(@mlightcad/common@1.16.8)
+      '@mlightcad/common': 1.16.9
+      '@mlightcad/geometry-engine': 3.16.9(@mlightcad/common@1.16.9)
 
-  '@mlightcad/libredwg-converter@3.16.8(@mlightcad/data-model@1.16.8)':
+  '@mlightcad/libredwg-converter@3.16.9(@mlightcad/data-model@1.16.9)':
     dependencies:
-      '@mlightcad/data-model': 1.16.8
+      '@mlightcad/data-model': 1.16.9
       '@mlightcad/libredwg-web': 0.9.6
-
-  '@mlightcad/libredwg-web@0.8.2': {}
 
   '@mlightcad/libredwg-web@0.9.6': {}
 

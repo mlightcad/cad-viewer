@@ -817,6 +817,14 @@ export default {
     },
     ucsicon: {
       description: 'UCS 아이콘의 가시성, 배치, 모양 및 선택 가능 여부를 제어합니다'
+    },
+    shademode: {
+      description:
+        '현재 뷰포트에서 3D 메쉬의 음영 처리를 제어합니다(2D/3D 와이어프레임 또는 고라우드)'
+    },
+    vscurrent: {
+      description:
+        '현재 뷰포트의 비주얼 스타일을 설정합니다(2D 와이어프레임, 와이어프레임 또는 사실적)'
     }
   },
   USER: {}

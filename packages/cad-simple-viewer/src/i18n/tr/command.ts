@@ -887,6 +887,14 @@ export default {
     },
     ucsicon: {
       description: 'UCS simgesinin görünürlüğünü, konumunu, görünümünü ve seçilebilirliğini denetler'
+    },
+    shademode: {
+      description:
+        'Geçerli görünüm penceresindeki 3B ağların gölgelendirmesini denetler (2B/3B tel kafes veya Gouraud)'
+    },
+    vscurrent: {
+      description:
+        'Geçerli görünüm penceresinin görsel stilini ayarlar (2B tel kafes, Tel kafes veya Gerçekçi)'
     }
   },
   USER: {}

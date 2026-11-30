@@ -1,8 +1,3 @@
-import { AcTrStyleManager } from '../../three-renderer/src/style/AcTrStyleManager'
-import { getSceneDrawableUserData } from '../../three-renderer/src/util/AcTrObjectUserData'
-import { AcTrSubEntityTraitsUtil } from '../../three-renderer/src/util/AcTrEntityTraitsUtil'
-import * as THREE from 'three'
-
 import {
   acexHtmlCreateViewerMeshMaterial,
   acexHtmlExtractHatchPattern
@@ -10,10 +5,17 @@ import {
 import { acexHtmlCollectBatchesFromObject3D } from '@mlightcad/cad-html-core'
 import { acexHtmlDecodeSnapshot, acexHtmlEncodeSnapshot } from '@mlightcad/cad-html-core'
 import { ACEX_SNAPSHOT_VERSION } from '@mlightcad/cad-html-core'
+import { AcCmColor } from '@mlightcad/data-model'
+import * as THREE from 'three'
+
+import { AcTrStyleManager } from '../../three-renderer/src/style/AcTrStyleManager'
+import { AcTrSubEntityTraitsUtil } from '../../three-renderer/src/util/AcTrEntityTraitsUtil'
+import { getSceneDrawableUserData } from '../../three-renderer/src/util/AcTrObjectUserData'
 
 function createPatternedHatchMaterial(
   styleManager: AcTrStyleManager,
-  rebaseOffset?: THREE.Vector2
+  rebaseOffset?: THREE.Vector2,
+  backgroundColor?: AcCmColor
 ): THREE.ShaderMaterial {
   const traits = AcTrSubEntityTraitsUtil.createDefaultTraits()
   traits.layer = 'A-HATCH'
@@ -22,6 +24,7 @@ function createPatternedHatchMaterial(
   traits.fillType = {
     solidFill: false,
     patternAngle: 0,
+    backgroundColor,
     definitionLines: [
       {
         angle: Math.PI / 4,
@@ -101,6 +104,43 @@ describe('patterned hatch HTML export', () => {
     const viewerMaterial = acexHtmlCreateViewerMeshMaterial(meshBatches[0]!)
     expect(viewerMaterial).toBeInstanceOf(THREE.ShaderMaterial)
     expect(viewerMaterial.type).toBe('ShaderMaterial')
+  })
+
+  it('collects hatch HPBACKGROUNDCOLOR into the HTML snapshot batch', () => {
+    const styleManager = new AcTrStyleManager()
+    styleManager.currentBackgroundColor = 0x000000
+    const bg = new AcCmColor()
+    bg.colorIndex = 40
+    const material = createPatternedHatchMaterial(
+      styleManager,
+      undefined,
+      bg
+    )
+    expect(material.uniforms.u_hasBackground.value).toBe(1)
+
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(
+        new Float32Array([0, 0, 0, 10, 0, 0, 0, 10, 0]),
+        3
+      )
+    )
+    const source = new THREE.Mesh(geometry, material)
+    source.updateMatrixWorld(true)
+    const root = new THREE.Group()
+    root.add(cloneUnbatchedHatchMesh(source))
+
+    const { meshBatches } = acexHtmlCollectBatchesFromObject3D(root)
+    expect(meshBatches[0]?.hatchPattern?.backgroundColor).toBe(0xffbf00)
+
+    const viewerMaterial = acexHtmlCreateViewerMeshMaterial(
+      meshBatches[0]!
+    ) as THREE.ShaderMaterial
+    expect(viewerMaterial.uniforms.u_hasBackground.value).toBe(1)
+    expect(viewerMaterial.uniforms.u_backgroundColor.value.getHex()).toBe(
+      0xffbf00
+    )
   })
 
   it('round-trips hatch patterns through the snapshot codec', () => {

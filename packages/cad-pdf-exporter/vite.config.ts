@@ -49,6 +49,12 @@ const nodeBuiltins = [
   // Keep as runtime deps so WASM / Worker resolve via package import.meta.url.
   'web-worker',
   '@mlightcad/libredwg-web',
+  // Must stay external so the Node `/node` entry and its matching
+  // `@mlightcad/libredwg-web` resolve together. Bundling the converter while
+  // leaving libredwg-web external can pair a newer converter with an older
+  // WASM and truncate hatch XData (e.g. HATCHBACKGROUNDCOLOR 1071).
+  '@mlightcad/libredwg-converter',
+  '@mlightcad/libredwg-converter/node',
   // Must stay external so @mlightcad/dwg-converter shares one AcDb* / host
   // services singleton (bundling data-model here caused a dual-package hazard).
   // Requires @mlightcad/data-model lib/ to be Node-native ESM (.js specifiers).

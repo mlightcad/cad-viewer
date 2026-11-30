@@ -148,8 +148,12 @@ export function packHatchPatternDataTexture(
  * @param patternLines Line patterns. Angles are in radians.
  * @param patternAngle In radians
  * @param cameraZoomUniform Camera zoom uniform
- * @param color Color
+ * @param color Pattern stroke colour
  * @param fixedThicknessInWorldCoord Fixed thickness in world coordinates
+ * @param side Rasteriser face culling
+ * @param backgroundColor Optional hatch background (HPBACKGROUNDCOLOR). When
+ *   set, pattern gaps paint this colour instead of discarding the fragment —
+ *   matching AutoCAD's solid-under-pattern fill.
  * @returns Shader material
  */
 export function createHatchPatternShaderMaterial(
@@ -158,7 +162,8 @@ export function createHatchPatternShaderMaterial(
   cameraZoomUniform: { value: number },
   color: THREE.Color,
   fixedThicknessInWorldCoord = 0,
-  side: THREE.Side = THREE.FrontSide
+  side: THREE.Side = THREE.FrontSide,
+  backgroundColor?: THREE.Color | null
 ): THREE.Material {
   const maxPatternSegmentCount = Math.max(
     2,
@@ -170,6 +175,7 @@ export function createHatchPatternShaderMaterial(
   )
   const patternLineCount = Math.max(1, patternLines.length)
 
+  const hasBackground = backgroundColor != null
   const uniforms = {
     u_cameraZoom: cameraZoomUniform,
     // Kept for export / tests (AcExPatternSnapshot.extractHatchPattern).
@@ -179,7 +185,13 @@ export function createHatchPatternShaderMaterial(
     u_patternLineCount: { value: patternLineCount },
     u_texelsPerLine: { value: texelsPerLine },
     u_patternAngle: { value: patternAngle },
-    u_color: { value: color }
+    u_color: { value: color },
+    u_backgroundColor: {
+      value: hasBackground
+        ? backgroundColor.clone()
+        : new THREE.Color(0, 0, 0)
+    },
+    u_hasBackground: { value: hasBackground ? 1 : 0 }
   }
 
   // TODO: it doesn't support "GRAVEL" pattern well, the reason may because of the angle
@@ -203,6 +215,8 @@ export function createHatchPatternShaderMaterial(
     uniform mat4 modelMatrix;
     uniform float u_cameraZoom;
     uniform vec3 u_color;
+    uniform vec3 u_backgroundColor;
+    uniform float u_hasBackground;
     varying vec3 v_pos;
 
     struct PatternLine {
@@ -440,11 +454,15 @@ export function createHatchPatternShaderMaterial(
 #endif
 
         total = saturate(total);
-        if (total < 0.001) {
+        if (u_hasBackground > 0.5) {
+            // Solid hatch background under the pattern (AutoCAD
+            // HPBACKGROUNDCOLOR / HATCHBACKGROUNDCOLOR XData).
+            gl_FragColor = vec4(mix(u_backgroundColor, u_color, total), 1.0);
+        } else if (total < 0.001) {
             discard;
+        } else {
+            gl_FragColor = vec4(u_color * total, 1.0);
         }
-
-        gl_FragColor = vec4(u_color * total, 1.0);
         #include <colorspace_fragment>
     }
     `

@@ -869,6 +869,14 @@ export default {
     ucsicon: {
       description:
         'Controls the visibility, placement, appearance, and selectability of the UCS icon'
+    },
+    shademode: {
+      description:
+        'Controls shading of 3D meshes in the current viewport (2D/3D wireframe or Gouraud)'
+    },
+    vscurrent: {
+      description:
+        'Sets the visual style in the current viewport (2dwireframe, Wireframe, or Realistic)'
     }
   },
   USER: {}

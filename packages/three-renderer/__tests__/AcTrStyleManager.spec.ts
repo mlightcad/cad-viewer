@@ -470,6 +470,90 @@ describe('AcTrStyleManager', () => {
     expect(metadata.isForeground).toBe(true)
   })
 
+  it('paints hatch HPBACKGROUNDCOLOR under pattern gaps', () => {
+    // Hatch 2C43C (ANGLE @ scale 410) has no pattern lines inside its
+    // boundary; without the hatch background the area stayed transparent
+    // and looked like the sheet behind it.
+    const styleManager = new AcTrStyleManager()
+    styleManager.currentBackgroundColor = 0x000000
+
+    const bg = new AcCmColor()
+    bg.colorIndex = 40
+    const traits = AcTrSubEntityTraitsUtil.createDefaultTraits()
+    traits.layer = '0'
+    traits.color = new AcCmColor()
+    traits.color.colorIndex = 40
+    traits.drawOrder = -1
+    traits.fillType = {
+      solidFill: false,
+      patternAngle: 0,
+      backgroundColor: bg,
+      definitionLines: [
+        {
+          angle: 0,
+          base: { x: 0, y: 0 },
+          offset: { x: 0, y: 2863.85 },
+          dashLengths: [2082.8, -781.05]
+        }
+      ]
+    }
+
+    const material = styleManager.getFillMaterial(
+      traits,
+      new THREE.Vector2(0, 0)
+    ) as THREE.ShaderMaterial
+
+    expect(material).toBeInstanceOf(THREE.ShaderMaterial)
+    expect(material.uniforms.u_hasBackground.value).toBe(1)
+    // ACI 40 = RGB(255, 191, 0)
+    expect(material.uniforms.u_backgroundColor.value.getHex()).toBe(0xffbf00)
+    expect(material.uniforms.u_color.value.getHex()).toBe(0xffbf00)
+  })
+
+  it('keeps hatch HPBACKGROUNDCOLOR after updateLayerMaterial rematerialize', () => {
+    // Layer-0 hatches are ByLayer for linetype/transparency, so opening a
+    // drawing triggers updateLayerMaterial. deepClone used to strip
+    // fillType.backgroundColor into a plain object that resolved as white.
+    const styleManager = new AcTrStyleManager()
+    styleManager.currentBackgroundColor = 0x000000
+
+    const bg = new AcCmColor()
+    bg.colorIndex = 40
+    const traits = AcTrSubEntityTraitsUtil.createDefaultTraits()
+    traits.layer = '0'
+    traits.color = new AcCmColor()
+    traits.color.colorIndex = 40
+    traits.drawOrder = -1
+    traits.fillType = {
+      solidFill: false,
+      patternAngle: 0,
+      backgroundColor: bg,
+      definitionLines: [
+        {
+          angle: 0,
+          base: { x: 0, y: 0 },
+          offset: { x: 0, y: 2863.85 },
+          dashLengths: [2082.8, -781.05]
+        }
+      ]
+    }
+
+    styleManager.getFillMaterial(traits, new THREE.Vector2(0, 0))
+
+    const layerColor = new AcCmColor()
+    layerColor.colorIndex = 7
+    styleManager.updateLayerMaterial('0', { color: layerColor })
+
+    const after = styleManager.getFillMaterial(
+      traits,
+      new THREE.Vector2(0, 0)
+    ) as THREE.ShaderMaterial
+
+    expect(after.uniforms.u_hasBackground.value).toBe(1)
+    expect(after.uniforms.u_backgroundColor.value.getHex()).toBe(0xffbf00)
+    expect(after.uniforms.u_color.value.getHex()).toBe(0xffbf00)
+  })
+
   it('passes a dash length of 0 (dot) straight through instead of substituting a dash (#728)', () => {
     const styleManager = new AcTrStyleManager()
     const traits = AcTrSubEntityTraitsUtil.createDefaultTraits()

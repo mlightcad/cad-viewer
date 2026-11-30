@@ -40,12 +40,13 @@ export class AcTrMTextColorUtil {
           color: this.normalizeEntityColor(layerColor)
         })
       : resolvedRgb
-    // Inline `\C0` is ByBlock. When the entity itself is ByBlock it takes the
-    // block reference's colour; otherwise ByBlock outside a block displays as
-    // ACI 7 — the foreground of the background, not literal white.
-    const byBlockColor = color.isByBlock
-      ? resolvedRgb
-      : acgiForegroundColorForBackground(backgroundColor)
+    // Inline `\C0` is ByBlock. Outside a block that is ACI 7 — canvas
+    // foreground — never the white `fallbackRgb` from
+    // {@link AcGiContext.resolveSubEntityTraitsRgb} (that froze paper-space
+    // glyphs white). Inside a block, worldDraw has already replaced ByBlock
+    // traits with the INSERT colour; tests that need a non-foreground block
+    // colour pass `byBlockColor` explicitly to createTraitsForMText.
+    const byBlockColor = acgiForegroundColorForBackground(backgroundColor)
     return {
       layer: traits.layer,
       color: this.toMTextColor(color),
@@ -105,6 +106,16 @@ export class AcTrMTextColorUtil {
     const fillMaterial = styleManager.getMTextFillMaterial(entityTraits)
     const lineMaterial = styleManager.getLineMaterial(entityTraits, true)
 
+    // Top-level `\C0` (ByBlock) is canvas ACI 7, not the entity textColor
+    // (e.g. MLeader `\C0;III` with green textColor). Rematerialize those
+    // glyphs onto a foreground-tracking material.
+    const foregroundTraits: AcGiSubEntityTraits = {
+      ...entityTraits,
+      color: new AcCmColor().setForeground()
+    }
+    const foregroundFill = styleManager.getMTextFillMaterial(foregroundTraits)
+    const foregroundLine = styleManager.getLineMaterial(foregroundTraits, true)
+
     root.traverse(object => {
       if (!('material' in object)) {
         return
@@ -132,10 +143,11 @@ export class AcTrMTextColorUtil {
         return
       }
 
+      const useForeground = glyphColor?.aci === 0
       if (materialKind === 'fill') {
-        drawable.material = fillMaterial
+        drawable.material = useForeground ? foregroundFill : fillMaterial
       } else {
-        drawable.material = lineMaterial
+        drawable.material = useForeground ? foregroundLine : lineMaterial
       }
     })
   }
@@ -204,6 +216,14 @@ export class AcTrMTextColorUtil {
     glyphColor?: MTextColor | null
   ): boolean {
     const metadata = getMaterialMetadata(material)
+    const glyphAci = glyphColor?.aci
+
+    // Inline `\C0` must track canvas foreground even when the parent entity
+    // carries a concrete colour (MLeader textColor ACI 3 + `\C0;III`). Worker
+    // reconstruct can leave absolute white RGB without `isForeground`.
+    if (glyphAci === 0 && metadata.isForeground !== true) {
+      return true
+    }
 
     if (entityTraits.color.isForeground) {
       // Keep materials that already track ACI-7 foreground.
@@ -213,7 +233,6 @@ export class AcTrMTextColorUtil {
 
       // Reconstruct stashes per-glyph ACI. Preserve true inline `\C` overrides
       // (e.g. 90/255) while recovering baked entity ACI 7.
-      const glyphAci = glyphColor?.aci
       // Inline `\C256` is ByLayer (layer colour), not the entity ACI 7 colour.
       // Rematerializing it with the entity foreground material turns green
       // layer text white (e.g. FJP-898E-G on a green layer).

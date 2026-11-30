@@ -400,7 +400,10 @@ export abstract class AcTrMaterialManager<T> {
    *
    * {@link deepClone} only copies enumerable fields, so `AcCmColor` /
    * `AcCmTransparency` instances would degrade into plain objects and later
-   * resolve to white during material rebuilds.
+   * resolve to white during material rebuilds. Hatch pattern backgrounds
+   * live on `fillType.backgroundColor` and need the same treatment — otherwise
+   * a later `updateLayerMaterial` (ByLayer linetype/transparency on layer 0)
+   * rematerializes ANGLE hatches with a white HPBACKGROUNDCOLOR fill.
    */
   protected cloneTraits<U extends AcGiSubEntityTraits & Partial<T>>(
     traits: U
@@ -411,6 +414,13 @@ export abstract class AcTrMaterialManager<T> {
     }
     if (traits.transparency?.clone) {
       cloned.transparency = traits.transparency.clone()
+    }
+    const hatchBackground = traits.fillType?.backgroundColor
+    if (hatchBackground?.clone) {
+      cloned.fillType = {
+        ...cloned.fillType,
+        backgroundColor: hatchBackground.clone()
+      }
     }
     return cloned
   }
