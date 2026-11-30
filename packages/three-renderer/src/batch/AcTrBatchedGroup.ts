@@ -763,13 +763,18 @@ export class AcTrBatchedGroup extends THREE.Group {
       const drawableUserData = getSceneDrawableUserData(object)
       if (drawableUserData.styleMaterialId === oldId) {
         const drawable = object as THREE.Mesh | THREE.Line | THREE.LineSegments
-        drawable.material = material
+        // Keep tracking the style-cache id so later layer pushes still match,
+        // even when the drawable holds a DoubleSide-adapted private clone.
+        drawable.material = this.adaptUnbatchedMaterialSide(
+          drawable.material as THREE.Material | THREE.Material[],
+          material
+        )
         drawableUserData.styleMaterialId = material.id
         // Same arming as the batched path above: a cache-push rebind may swap
         // a dash-capable material onto solid-authored unbatched geometry
         // before syncAppearanceFromRecord's layer rebind runs (and that rebind
         // early-returns when the material is already the new instance).
-        this.ensureUnbatchedLineDistance(drawable, material)
+        this.ensureUnbatchedLineDistance(drawable, drawable.material)
       }
     })
   }
@@ -968,7 +973,9 @@ export class AcTrBatchedGroup extends THREE.Group {
 
     const currentMaterial = drawable.material
     if (Array.isArray(currentMaterial)) {
-      drawable.material = currentMaterial.map(rebindSingle)
+      drawable.material = currentMaterial.map(entry =>
+        this.adaptUnbatchedMaterialSide(entry, rebindSingle(entry))
+      )
       syncStyleMaterialIdFromMaterials(drawableUserData, drawable.material)
       this.ensureUnbatchedLineDistance(drawable, drawable.material)
       return
@@ -976,13 +983,45 @@ export class AcTrBatchedGroup extends THREE.Group {
 
     const rebound = rebindSingle(currentMaterial)
     if (rebound !== currentMaterial) {
-      drawable.material = rebound
+      drawable.material = this.adaptUnbatchedMaterialSide(
+        currentMaterial,
+        rebound
+      )
       syncStyleMaterialIdFromMaterials(drawableUserData, rebound)
     }
     // Always arm: updateMaterial may already have swapped the material to the
     // dash-capable instance, in which case rebound === currentMaterial and the
     // geometry still lacks lineDistance until we ensure it here.
     this.ensureUnbatchedLineDistance(drawable, drawable.material)
+  }
+
+  /**
+   * Preserves DoubleSide on unbatched drawables when a layer rebind swaps in a
+   * FrontSide style-cache material.
+   *
+   * Triangle meshes (and IMAGE/OLE frames) author DoubleSide clones so closed
+   * or mirrored geometry stays visible. Style-cache fills stay FrontSide for
+   * 2D batching; assigning them directly would cull back faces. Clone rather
+   * than mutating the cache entry.
+   */
+  private adaptUnbatchedMaterialSide(
+    current: THREE.Material | THREE.Material[],
+    next: THREE.Material
+  ): THREE.Material {
+    const currentSingle = Array.isArray(current) ? current[0] : current
+    if (
+      !currentSingle ||
+      currentSingle.side !== THREE.DoubleSide ||
+      next.side === THREE.DoubleSide
+    ) {
+      return next
+    }
+    const adapted = next.clone()
+    adapted.side = THREE.DoubleSide
+    adapted.polygonOffset = false
+    adapted.polygonOffsetFactor = 0
+    adapted.polygonOffsetUnits = 0
+    return adapted
   }
 
   /**
