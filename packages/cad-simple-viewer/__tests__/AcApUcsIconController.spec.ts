@@ -194,7 +194,7 @@ describe('AcApUcsIconController', () => {
     host.remove()
   })
 
-  test('idle selectable keeps pointer-events none so canvas can zoom/pan', () => {
+  test('idle selectable enables pointer-events for left-click select', () => {
     const host = document.createElement('div')
     document.body.appendChild(host)
     const view = createView()
@@ -204,7 +204,7 @@ describe('AcApUcsIconController', () => {
     const controller = createController(view, overlay, host)
     controller.sync()
 
-    expect(overlay.element.style.pointerEvents).toBe('none')
+    expect(overlay.element.style.pointerEvents).toBe('auto')
 
     controller.dispose()
     overlay.dispose()
@@ -221,9 +221,7 @@ describe('AcApUcsIconController', () => {
     const controller = createController(view, overlay, host)
     controller.sync()
 
-    // Idle stays pointer-events:none; selection uses canvas trySelect (or a
-    // synthetic icon pointerdown while listeners remain attached).
-    expect(overlay.element.style.pointerEvents).toBe('none')
+    expect(overlay.element.style.pointerEvents).toBe('auto')
 
     overlay.element.dispatchEvent(
       new PointerEvent('pointerdown', { button: 0, bubbles: true })
@@ -243,7 +241,6 @@ describe('AcApUcsIconController', () => {
     const host = document.createElement('div')
     document.body.appendChild(host)
     const view = createView()
-    document.body.appendChild(view.canvas)
     const overlay = new AcApUcsIconOverlay(host)
     overlay.update(view)
 
@@ -251,8 +248,8 @@ describe('AcApUcsIconController', () => {
     controller.sync()
     const geometry = overlay.geometry!
 
-    // Empty corner of the triad box — canvas pointermove without hovering axes.
-    view.canvas.dispatchEvent(
+    // Empty corner of the triad box — enter the container without hovering axes.
+    overlay.element.dispatchEvent(
       new PointerEvent('pointermove', {
         clientX: geometry.left + geometry.size - 1,
         clientY: geometry.top + 1,
@@ -264,7 +261,7 @@ describe('AcApUcsIconController', () => {
     // Mid-axis — hover should light up.
     const midX = (geometry.origin.x + geometry.xTip.x) / 2
     const midY = (geometry.origin.y + geometry.xTip.y) / 2
-    view.canvas.dispatchEvent(
+    overlay.element.dispatchEvent(
       new PointerEvent('pointermove', {
         clientX: midX,
         clientY: midY,
@@ -273,14 +270,13 @@ describe('AcApUcsIconController', () => {
     )
     expect(overlay.visualState).toBe('hover')
 
-    view.canvas.dispatchEvent(
+    overlay.element.dispatchEvent(
       new PointerEvent('pointerleave', { bubbles: true })
     )
     expect(overlay.visualState).toBe('normal')
 
     controller.dispose()
     overlay.dispose()
-    view.canvas.remove()
     host.remove()
   })
 
@@ -312,6 +308,44 @@ describe('AcApUcsIconController', () => {
     expect(seen).toHaveLength(1)
     expect(seen[0].deltaY).toBe(-120)
     expect(seen[0].clientX).toBe(40)
+
+    controller.dispose()
+    overlay.dispose()
+    view.canvas.remove()
+    host.remove()
+  })
+
+  test('middle-button on the icon redispatches pointerdown to the canvas', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const view = createView()
+    document.body.appendChild(view.canvas)
+    const overlay = new AcApUcsIconOverlay(host)
+    overlay.update(view)
+    const controller = createController(view, overlay, host)
+    controller.sync()
+
+    const seen: PointerEvent[] = []
+    view.canvas.addEventListener('pointerdown', ev => {
+      seen.push(ev)
+    })
+
+    overlay.element.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        cancelable: true,
+        button: 1,
+        buttons: 4,
+        clientX: 40,
+        clientY: 500,
+        pointerId: 1,
+        pointerType: 'mouse'
+      })
+    )
+
+    expect(seen).toHaveLength(1)
+    expect(seen[0].button).toBe(1)
+    expect(controller.isSelected).toBe(false)
 
     controller.dispose()
     overlay.dispose()
