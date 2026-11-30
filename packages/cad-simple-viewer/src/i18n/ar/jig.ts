@@ -2416,6 +2416,46 @@ export default {
       }
     }
   },
+  shademode: {
+    enterOption: 'أدخل خيارًا',
+    keywords: {
+      wireframe2d: {
+        display: 'إطار سلكي ثنائي الأبعاد(2)',
+        local: 'إطارسلكيثنائيالأبعاد',
+        global: '2Dwireframe'
+      },
+      wireframe3d: {
+        display: 'إطار سلكي ثلاثي الأبعاد(3)',
+        local: 'إطارسلكيثلاثيالأبعاد',
+        global: '3Dwireframe'
+      },
+      gouraud: {
+        display: 'جورو(G)',
+        local: 'جورو',
+        global: 'Gouraud'
+      }
+    }
+  },
+  vscurrent: {
+    enterOption: 'أدخل خيارًا',
+    keywords: {
+      wireframe2d: {
+        display: 'إطار سلكي ثنائي الأبعاد(2)',
+        local: 'إطارسلكيثنائيالأبعاد',
+        global: '2dwireframe'
+      },
+      wireframe: {
+        display: 'إطار سلكي(W)',
+        local: 'إطارسلكي',
+        global: 'Wireframe'
+      },
+      realistic: {
+        display: 'واقعي(R)',
+        local: 'واقعي',
+        global: 'Realistic'
+      }
+    }
+  },
   group: {
     selectOrOption: 'حدد الكائنات أو',
     createOrOption: 'إنشاء مجموعة أو',

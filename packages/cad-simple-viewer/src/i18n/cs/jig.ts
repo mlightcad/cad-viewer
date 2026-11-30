@@ -2323,6 +2323,46 @@ export default {
       }
     }
   },
+  shademode: {
+    enterOption: 'Zadejte volbu',
+    keywords: {
+      wireframe2d: {
+        display: '2D drátový model(2)',
+        local: '2Ddrátovýmodel',
+        global: '2Dwireframe'
+      },
+      wireframe3d: {
+        display: '3D drátový model(3)',
+        local: '3Ddrátovýmodel',
+        global: '3Dwireframe'
+      },
+      gouraud: {
+        display: 'Gouraudovo(G)',
+        local: 'Gouraudovo',
+        global: 'Gouraud'
+      }
+    }
+  },
+  vscurrent: {
+    enterOption: 'Zadejte možnost',
+    keywords: {
+      wireframe2d: {
+        display: '2Ddrátovýmodel(2)',
+        local: '2Ddrátovýmodel',
+        global: '2dwireframe'
+      },
+      wireframe: {
+        display: 'Drátovýmodel(W)',
+        local: 'Drátovýmodel',
+        global: 'Wireframe'
+      },
+      realistic: {
+        display: 'Realistické(R)',
+        local: 'Realistické',
+        global: 'Realistic'
+      }
+    }
+  },
   group: {
     selectOrOption: 'Vyberte objekty nebo',
     createOrOption: 'Vytvořit skupinu nebo',

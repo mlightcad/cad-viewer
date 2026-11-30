@@ -572,6 +572,21 @@ describe('AcTrMTextColorUtil', () => {
       ).toBe(ACGI_DARK_THEME_FOREGROUND)
     })
 
+    it('unresolved ByBlock traits use foreground, not white fallback, on paper', () => {
+      // Regression: resolveSubEntityTraitsRgb(ByBlock) returns fallbackRgb
+      // white; using that as byBlockColor froze \\C0 glyphs white on paper.
+      const traits = AcTrSubEntityTraitsUtil.createDefaultTraits()
+      traits.color.setByBlock()
+      expect(
+        AcTrMTextColorUtil.buildColorSettingsFromTraits(traits, 0xffffff)
+          .byBlockColor
+      ).toBe(ACGI_LIGHT_THEME_FOREGROUND)
+      expect(
+        AcTrMTextColorUtil.buildColorSettingsFromTraits(traits, 0x000000)
+          .byBlockColor
+      ).toBe(ACGI_DARK_THEME_FOREGROUND)
+    })
+
     it('outside a block gives glyphs a foreground-tracking material', () => {
       const styleManager = new AcTrStyleManager()
       styleManager.currentBackgroundColor = 0xffffff
@@ -612,6 +627,59 @@ describe('AcTrMTextColorUtil', () => {
       expect((material as THREE.MeshBasicMaterial).color.getHex()).toBe(
         0xff0000
       )
+    })
+
+    it('stale dark-canvas ByBlock white retargets to paper foreground', () => {
+      // Regression: colorSettings snapshotted under a black canvas store
+      // byBlockColor=white; creating materials on paper used to bake absolute
+      // white (invisible) instead of tracking ACI 7.
+      const traits = AcTrSubEntityTraitsUtil.createTraitsForMText(
+        byBlockSettings(ACGI_DARK_THEME_FOREGROUND),
+        0xffffff
+      )
+      expect(traits.color.isForeground).toBe(true)
+
+      const styleManager = new AcTrStyleManager()
+      styleManager.currentBackgroundColor = 0xffffff
+      const material = styleManager.getMTextFillMaterial(traits)
+      expect(getMaterialMetadata(material).isForeground).toBe(true)
+      expect((material as THREE.MeshBasicMaterial).color.getHex()).toBe(
+        ACGI_LIGHT_THEME_FOREGROUND
+      )
+    })
+
+    it('rematerializes \\C0 glyphs on a concrete-coloured entity to foreground', () => {
+      // MLeader 2E3EF: textColor ACI 3, contents `\C0;III`. Worker reconstruct
+      // leaves absolute white without isForeground; rematerialize must recover.
+      const styleManager = new AcTrStyleManager()
+      styleManager.currentBackgroundColor = 0xffffff
+
+      const entityColor = new AcCmColor()
+      entityColor.colorIndex = 3
+      const entityTraits = AcTrMTextColorUtil.snapshotEntityTraits({
+        ...AcTrSubEntityTraitsUtil.createDefaultTraits(),
+        color: entityColor,
+        layer: '标注及文字'
+      })
+
+      const stale = new THREE.MeshBasicMaterial({ color: 0xffffff })
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), stale)
+      const glyphColor = new MTextColor()
+      glyphColor.aci = 0
+      mesh.userData.mtextColor = glyphColor
+
+      const root = new THREE.Group()
+      root.add(mesh)
+
+      AcTrMTextColorUtil.rematerializeTextHierarchy(
+        root,
+        entityTraits,
+        styleManager
+      )
+
+      const material = mesh.material as THREE.MeshBasicMaterial
+      expect(getMaterialMetadata(material).isForeground).toBe(true)
+      expect(material.color.getHex()).toBe(ACGI_LIGHT_THEME_FOREGROUND)
     })
   })
 })

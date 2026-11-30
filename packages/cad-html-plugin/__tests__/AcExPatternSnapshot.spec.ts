@@ -1,7 +1,3 @@
-import { AcTrLinePatternShaders } from '@mlightcad/three-renderer'
-import * as THREE from 'three'
-import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
-
 import {
   acexHtmlComputeLineDistancesForSegments,
   acexHtmlCreateViewerLineMaterial,
@@ -12,10 +8,13 @@ import {
   acexHtmlRebaseHatchPatternToLocalOffset,
   acexHtmlTransformHatchPatternToWorldSpace
 } from '@mlightcad/cad-html-core'
+import { AcTrLinePatternShaders } from '@mlightcad/three-renderer'
 import {
   createGradientHatchShaderMaterial,
   createHatchPatternShaderMaterial
 } from '@mlightcad/three-renderer'
+import * as THREE from 'three'
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 
 describe('AcExPatternSnapshot', () => {
   it('extracts scaled linetype data from shader materials', () => {
@@ -64,6 +63,89 @@ describe('AcExPatternSnapshot', () => {
         }
       ]
     })
+  })
+
+  it('extracts and recreates hatch HPBACKGROUNDCOLOR for offline playback', () => {
+    // ANGLE @ large scale (e.g. handle 2C43C) has no pattern hits inside the
+    // boundary; without the background the HTML viewer looked empty/white.
+    const patternLines = [
+      {
+        angle: 0,
+        base: new THREE.Vector2(0, 0),
+        offset: new THREE.Vector2(0, 2863.85),
+        dashLengths: [2082.8, -781.05],
+        patternLength: 2863.85
+      }
+    ]
+    const material = createHatchPatternShaderMaterial(
+      patternLines,
+      0,
+      { value: 1 },
+      new THREE.Color(0xffbf00),
+      0,
+      THREE.FrontSide,
+      new THREE.Color(0xffbf00)
+    )
+
+    expect(acexHtmlExtractHatchPattern(material)).toEqual({
+      patternAngle: 0,
+      patternLines: [
+        {
+          angle: 0,
+          base: [0, 0],
+          offset: [0, 2863.85],
+          dashLengths: [2082.8, -781.05],
+          patternLength: 2863.85
+        }
+      ],
+      backgroundColor: 0xffbf00
+    })
+
+    const viewerMaterial = acexHtmlCreateViewerMeshMaterial({
+      layer: '0',
+      color: 0xffbf00,
+      offset: [0, 0, 0],
+      positions: Float32Array.from([0, 0, 0, 1, 0, 0, 0, 1, 0]),
+      hatchPattern: {
+        patternAngle: 0,
+        backgroundColor: 0xffbf00,
+        patternLines: [
+          {
+            angle: 0,
+            base: [0, 0],
+            offset: [0, 2863.85],
+            dashLengths: [2082.8, -781.05],
+            patternLength: 2863.85
+          }
+        ]
+      }
+    }) as THREE.ShaderMaterial
+
+    expect(viewerMaterial.uniforms.u_hasBackground.value).toBe(1)
+    expect(viewerMaterial.uniforms.u_backgroundColor.value.getHex()).toBe(
+      0xffbf00
+    )
+  })
+
+  it('preserves hatch backgroundColor across world-space transform and rebase', () => {
+    const pattern = {
+      patternAngle: 0,
+      backgroundColor: 0xffbf00,
+      patternLines: [
+        {
+          angle: 0,
+          base: [1, 0] as [number, number],
+          offset: [0, 1] as [number, number],
+          dashLengths: [1, -1],
+          patternLength: 2
+        }
+      ]
+    }
+    const matrix = new THREE.Matrix4().makeTranslation(10, 20, 0).toArray()
+    const world = acexHtmlTransformHatchPatternToWorldSpace(pattern, matrix)
+    expect(world.backgroundColor).toBe(0xffbf00)
+    const local = acexHtmlRebaseHatchPatternToLocalOffset(world, [10, 20, 0])
+    expect(local.backgroundColor).toBe(0xffbf00)
   })
 
   it('computes cumulative line distances for segment pairs', () => {

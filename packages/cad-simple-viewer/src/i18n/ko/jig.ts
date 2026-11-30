@@ -2307,6 +2307,46 @@ export default {
       }
     }
   },
+  shademode: {
+    enterOption: '옵션을 입력하십시오',
+    keywords: {
+      wireframe2d: {
+        display: '2D 와이어프레임(2)',
+        local: '2D와이어프레임',
+        global: '2Dwireframe'
+      },
+      wireframe3d: {
+        display: '3D 와이어프레임(3)',
+        local: '3D와이어프레임',
+        global: '3Dwireframe'
+      },
+      gouraud: {
+        display: '고라우드(G)',
+        local: '고라우드',
+        global: 'Gouraud'
+      }
+    }
+  },
+  vscurrent: {
+    enterOption: '옵션을 입력하십시오',
+    keywords: {
+      wireframe2d: {
+        display: '2D 와이어프레임(2)',
+        local: '2D와이어프레임',
+        global: '2dwireframe'
+      },
+      wireframe: {
+        display: '와이어프레임(W)',
+        local: '와이어프레임',
+        global: 'Wireframe'
+      },
+      realistic: {
+        display: '사실적(R)',
+        local: '사실적',
+        global: 'Realistic'
+      }
+    }
+  },
   group: {
     selectOrOption: '객체를 선택하거나',
     createOrOption: '그룹을 만들거나',

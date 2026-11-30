@@ -2231,6 +2231,46 @@ export default {
       }
     }
   },
+  shademode: {
+    enterOption: '输入选项',
+    keywords: {
+      wireframe2d: {
+        display: '二维线框(2)',
+        local: '二维线框',
+        global: '2Dwireframe'
+      },
+      wireframe3d: {
+        display: '三维线框(3)',
+        local: '三维线框',
+        global: '3Dwireframe'
+      },
+      gouraud: {
+        display: '体着色(G)',
+        local: '体着色',
+        global: 'Gouraud'
+      }
+    }
+  },
+  vscurrent: {
+    enterOption: '输入选项',
+    keywords: {
+      wireframe2d: {
+        display: '二维线框(2)',
+        local: '二维线框',
+        global: '2dwireframe'
+      },
+      wireframe: {
+        display: '线框(W)',
+        local: '线框',
+        global: 'Wireframe'
+      },
+      realistic: {
+        display: '真实(R)',
+        local: '真实',
+        global: 'Realistic'
+      }
+    }
+  },
   group: {
     selectOrOption: '选择对象或',
     createOrOption: '创建编组或',

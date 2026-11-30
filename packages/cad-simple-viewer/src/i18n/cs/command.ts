@@ -868,6 +868,14 @@ export default {
     },
     ucsicon: {
       description: 'Ovládá viditelnost, umístění, vzhled a vybíratelnost ikony USS'
+    },
+    shademode: {
+      description:
+        'Ovládá stínování 3D sítí v aktuálním výřezu (2D/3D drátový model nebo Gouraudovo)'
+    },
+    vscurrent: {
+      description:
+        'Nastaví vizuální styl v aktuálním výřezu (2D drátový model, Drátový model nebo Realistické)'
     }
   },
   USER: {}

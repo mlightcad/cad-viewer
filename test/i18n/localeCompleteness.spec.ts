@@ -135,7 +135,9 @@ const SAME_AS_ENGLISH: Partial<Record<Locale, Set<string>>> = {
     'Moccasin',
     'Peru',
     'Rebeccapurple',
-    'Sienna'
+    'Sienna',
+    // SHADEMODE loanword (AutoCAD TR keeps Gouraud).
+    'Gouraud'
   ]),
   // Czech words spelled the same as English.
   cs: new Set([

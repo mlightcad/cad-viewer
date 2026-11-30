@@ -33,11 +33,18 @@ class AcTrMTextStyleManager implements StyleManager {
   }
 
   getMeshBasicMaterial(traits: ColorSettings): THREE.Material {
+    const background = this._styleManager.currentBackgroundColor
+    const colorSettings =
+      AcTrSubEntityTraitsUtil.retargetByBlockColorForBackground(
+        traits,
+        background
+      )
     const entityTraits = AcTrSubEntityTraitsUtil.createTraitsForMText(
-      traits,
-      this._styleManager.currentBackgroundColor
+      colorSettings,
+      background
     )
-    const { layerColor, layerColorRgb } = this.resolveLayerSwatch(traits)
+    const { layerColor, layerColorRgb } =
+      this.resolveLayerSwatch(colorSettings)
     // Route MText glyph fills through the dedicated helper so their
     // linework-tier `drawOrder` semantics stay explicit even though
     // they are rasterized as meshes.
@@ -50,11 +57,18 @@ class AcTrMTextStyleManager implements StyleManager {
   }
 
   getLineBasicMaterial(traits: ColorSettings): THREE.Material {
+    const background = this._styleManager.currentBackgroundColor
+    const colorSettings =
+      AcTrSubEntityTraitsUtil.retargetByBlockColorForBackground(
+        traits,
+        background
+      )
     const entityTraits = AcTrSubEntityTraitsUtil.createTraitsForMText(
-      traits,
-      this._styleManager.currentBackgroundColor
+      colorSettings,
+      background
     )
-    const { layerColor, layerColorRgb } = this.resolveLayerSwatch(traits)
+    const { layerColor, layerColorRgb } =
+      this.resolveLayerSwatch(colorSettings)
     return this._styleManager.getLineMaterial(
       entityTraits,
       true,

@@ -2318,6 +2318,46 @@ export default {
       }
     }
   },
+  shademode: {
+    enterOption: 'オプションを入力',
+    keywords: {
+      wireframe2d: {
+        display: '2D ワイヤフレーム(2)',
+        local: '2Dワイヤフレーム',
+        global: '2Dwireframe'
+      },
+      wireframe3d: {
+        display: '3D ワイヤフレーム(3)',
+        local: '3Dワイヤフレーム',
+        global: '3Dwireframe'
+      },
+      gouraud: {
+        display: 'グーロー(G)',
+        local: 'グーロー',
+        global: 'Gouraud'
+      }
+    }
+  },
+  vscurrent: {
+    enterOption: 'オプションを入力',
+    keywords: {
+      wireframe2d: {
+        display: '2D ワイヤフレーム(2)',
+        local: '2Dワイヤフレーム',
+        global: '2dwireframe'
+      },
+      wireframe: {
+        display: 'ワイヤフレーム(W)',
+        local: 'ワイヤフレーム',
+        global: 'Wireframe'
+      },
+      realistic: {
+        display: 'リアリスティック(R)',
+        local: 'リアリスティック',
+        global: 'Realistic'
+      }
+    }
+  },
   group: {
     selectOrOption: 'オブジェクトを選択または',
     createOrOption: 'グループを作成または',

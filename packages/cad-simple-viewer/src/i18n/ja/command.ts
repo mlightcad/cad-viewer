@@ -864,6 +864,14 @@ export default {
     },
     ucsicon: {
       description: 'UCS アイコンの表示、配置、外観、選択可否をコントロールします'
+    },
+    shademode: {
+      description:
+        '現在のビューポートの 3D メッシュのシェーディングをコントロールします（2D/3D ワイヤフレームまたはグーロー）'
+    },
+    vscurrent: {
+      description:
+        '現在のビューポートのビジュアル スタイルを設定します（2D ワイヤフレーム、ワイヤフレーム、またはリアリスティック）'
     }
   },
   USER: {}

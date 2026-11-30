@@ -145,6 +145,12 @@ export interface AcExHtmlHatchPattern {
   patternAngle: number
   /** One or more pattern definition lines. */
   patternLines: AcExHtmlHatchPatternLine[]
+  /**
+   * Optional pattern-gap fill (AutoCAD HPBACKGROUNDCOLOR /
+   * HATCHBACKGROUNDCOLOR) as 24-bit RGB hex. When omitted, gaps discard
+   * (transparent) — matching hatches with no background colour.
+   */
+  backgroundColor?: number
 }
 
 /**

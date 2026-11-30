@@ -1,5 +1,6 @@
 import {
   AcCmColor,
+  AcCmColorMethod,
   AcCmTransparency,
   AcDbDatabase,
   acdbDrawTessellateOptions,
@@ -518,6 +519,27 @@ export class AcPdfRenderer implements AcGiRenderer<AcPdfEntity> {
       !fillType.solidFill &&
       fillType.definitionLines?.length
     ) {
+      // Hatch pattern background (HPBACKGROUNDCOLOR) paints under the strokes.
+      const hatchBackground = fillType.backgroundColor
+      if (
+        hatchBackground &&
+        hatchBackground.colorMethod !== AcCmColorMethod.None
+      ) {
+        const bgPacked = AcGiContext.fromBackgroundColor(
+          this.styleContext.backgroundColor
+        ).resolveSubEntityTraitsRgb({
+          ...this._subEntityTraits,
+          color: hatchBackground
+        })
+        entity.addOp({
+          kind: 'fill',
+          loops: pdfLoops,
+          style: {
+            ...style,
+            rgb: rgbFromPacked(bgPacked)
+          }
+        })
+      }
       const segments = tessellateHatchPattern(
         pdfLoops,
         fillType.definitionLines,

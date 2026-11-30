@@ -2333,6 +2333,46 @@ export default {
       }
     }
   },
+  shademode: {
+    enterOption: 'Enter option',
+    keywords: {
+      wireframe2d: {
+        display: '2D wireframe',
+        local: '2Dwireframe',
+        global: '2Dwireframe'
+      },
+      wireframe3d: {
+        display: '3D wireframe',
+        local: '3Dwireframe',
+        global: '3Dwireframe'
+      },
+      gouraud: {
+        display: 'Gouraud',
+        local: 'Gouraud',
+        global: 'Gouraud'
+      }
+    }
+  },
+  vscurrent: {
+    enterOption: 'Enter an option',
+    keywords: {
+      wireframe2d: {
+        display: '2dwireframe',
+        local: '2dwireframe',
+        global: '2dwireframe'
+      },
+      wireframe: {
+        display: 'Wireframe',
+        local: 'Wireframe',
+        global: 'Wireframe'
+      },
+      realistic: {
+        display: 'Realistic',
+        local: 'Realistic',
+        global: 'Realistic'
+      }
+    }
+  },
   group: {
     selectOrOption: 'Select objects or',
     createOrOption: 'Create group or',

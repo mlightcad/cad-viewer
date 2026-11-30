@@ -12,7 +12,9 @@ import { FontManager } from '@mlightcad/mtext-renderer'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 
 import { acapGetDrawStyleSessionAccessory } from '../command/AcApDrawStyleSession.js'
+import { AcApShadeModeCmd } from '../command/AcApShadeModeCmd.js'
 import { AcApUcsiconCmd } from '../command/AcApUcsiconCmd.js'
+import { AcApVsCurrentCmd } from '../command/AcApVsCurrentCmd.js'
 import {
   AcApAboutCmd,
   AcApArcCmd,
@@ -268,7 +270,9 @@ const DEFAULT_COMMAND_ALIASES: Record<string, string[]> = {
   ZOOM: ['Z'],
   UNDO: ['U'],
   REDO: ['REDO'],
-  READINGMODE: ['RM']
+  READINGMODE: ['RM'],
+  SHADEMODE: ['SHADE'],
+  VSCURRENT: ['VS']
 }
 
 /**
@@ -2221,6 +2225,9 @@ export class AcApDocManager {
     // Leaf import (not command/index export*) — avoids a Jest/CJS hole when
     // View2d ↔ DocManager cycles during barrel evaluation.
     addSystemCommand('ucsicon', 'ucsicon', new AcApUcsiconCmd())
+    // Leaf imports (not command barrel) — same CJS-cycle caution as ucsicon.
+    addSystemCommand('shademode', 'shademode', new AcApShadeModeCmd())
+    addSystemCommand('vscurrent', 'vscurrent', new AcApVsCurrentCmd())
 
     // Register system variables as commands so typing a name (e.g. OSMODE)
     // prompts for a new value. AutoCAD allows the same string as both a

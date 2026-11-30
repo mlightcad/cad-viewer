@@ -774,6 +774,12 @@ export default {
     },
     ucsicon: {
       description: '控制 UCS 图标的可见性、位置、外观和可选择性'
+    },
+    shademode: {
+      description: '控制当前视口中三维网格的着色方式（二维/三维线框或体着色）'
+    },
+    vscurrent: {
+      description: '设置当前视口的视觉样式（二维线框、线框或真实）'
     }
   },
   USER: {}

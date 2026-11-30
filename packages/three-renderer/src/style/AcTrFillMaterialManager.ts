@@ -1,6 +1,9 @@
 import {
+  AcCmColor,
+  AcCmColorMethod,
   type AcGiHatchPatternLine,
   AcGiSubEntityTraits,
+  acgiResolveSubEntityTraitsRgbFromBackground,
   log
 } from '@mlightcad/data-model'
 import * as THREE from 'three'
@@ -340,18 +343,63 @@ export class AcTrFillMaterialManager extends AcTrMaterialManager<AcTrFillMateria
       })
     }
 
+    const backgroundRgb = this.resolveHatchBackgroundRgb(traits, style)
     const material = createHatchPatternShaderMaterial(
       patternLines,
       style.patternAngle,
       AcTrMaterialManager.CameraZoomUniform,
       new THREE.Color(rgb),
       0,
-      threeSide
+      threeSide,
+      backgroundRgb != null ? new THREE.Color(backgroundRgb) : null
     )
     material.defines = {
       MAX_PATTERN_SEGMENT_COUNT: maxPatternSegmentCount
     }
     return material
+  }
+
+  /**
+   * Resolves {@link AcGiHatchStyle.backgroundColor} to a packed RGB, or
+   * `undefined` when the hatch has no pattern background (transparent gaps).
+   */
+  private resolveHatchBackgroundRgb(
+    traits: AcGiSubEntityTraits,
+    style: AcGiSubEntityTraits['fillType']
+  ): number | undefined {
+    const background = this.reviveHatchBackgroundColor(style.backgroundColor)
+    if (!background || background.colorMethod === AcCmColorMethod.None) {
+      return undefined
+    }
+    return acgiResolveSubEntityTraitsRgbFromBackground(
+      { ...traits, color: background },
+      this.options.currentBackgroundColor
+    )
+  }
+
+  /**
+   * Restores an {@link AcCmColor} after {@link deepClone} stripped its
+   * prototype (enumerable `_colorMethod` / `_value` only). Without this,
+   * rematerialized hatch backgrounds resolve as ByLayer white.
+   */
+  private reviveHatchBackgroundColor(
+    background: AcGiSubEntityTraits['fillType']['backgroundColor']
+  ) {
+    if (!background) {
+      return undefined
+    }
+    if (typeof background.clone === 'function') {
+      return background
+    }
+    // deepClone leftovers are plain objects with enumerable private fields.
+    const raw = background as unknown as {
+      _colorMethod?: number
+      _value?: number
+    }
+    if (typeof raw._colorMethod === 'number') {
+      return new AcCmColor(raw._colorMethod, raw._value)
+    }
+    return undefined
   }
 
   private createMeshBasicMaterial(
@@ -414,6 +462,7 @@ export class AcTrFillMaterialManager extends AcTrMaterialManager<AcTrFillMateria
 
     const isSolid = !style.definitionLines || style.definitionLines.length === 0
     const alphaKey = this.transparencyKey(traits)
+    const hatchBgKey = this.hatchBackgroundKey(style)
     if (isSolid) {
       return `solid_${traits.layer}_${colorKey}_a${alphaKey}${sideSuffix}${drawOrderSuffix}${bgFillSuffix}`
     }
@@ -443,10 +492,19 @@ export class AcTrFillMaterialManager extends AcTrMaterialManager<AcTrFillMateria
       options.rebaseOffset.y,
       patternHash,
       `a${alphaKey}`,
+      hatchBgKey,
       sideSuffix,
       drawOrderSuffix,
       bgFillSuffix
     ].join('_')
+  }
+
+  private hatchBackgroundKey(style: AcGiSubEntityTraits['fillType']): string {
+    const background = this.reviveHatchBackgroundColor(style.backgroundColor)
+    if (!background || background.colorMethod === AcCmColorMethod.None) {
+      return 'hbg0'
+    }
+    return `hbg_${background.toString()}`
   }
 
   private transparencyKey(traits: AcGiSubEntityTraits): number {
