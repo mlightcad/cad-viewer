@@ -3,8 +3,16 @@ import * as THREE from 'three'
 
 import type { AcTrDrawMode } from '../draw/AcTrDrawMode.js'
 import { AcTrRenderContext } from '../renderer/AcTrRenderContext.js'
+import { getSceneDrawableUserData } from '../util/AcTrObjectUserData.js'
 import { AcTrEntity } from './AcTrEntity.js'
 
+/**
+ * Indexed triangle mesh for SubD MESH (and similar) entities.
+ *
+ * Positions stay in double precision until they are rebased around the mesh
+ * AABB centre so GPU float32 buffers keep local precision. The drawable is
+ * always unbatched: flat draw-order Z stacking would distort true 3D depth.
+ */
 export class AcTrTriangleMesh extends AcTrEntity {
   constructor(
     positions: Float64Array,
@@ -56,7 +64,9 @@ export class AcTrTriangleMesh extends AcTrEntity {
       'position',
       new THREE.Float32BufferAttribute(localPositions, 3)
     )
-    geometry.setIndex(new THREE.BufferAttribute(indices, 1))
+    // Copy indices so later mutation of the caller's buffer cannot corrupt GPU
+    // state. `setIndex` picks Uint16/Uint32 from the array type.
+    geometry.setIndex(indices.slice())
     geometry.computeBoundingBox()
     geometry.computeBoundingSphere()
 
@@ -68,22 +78,22 @@ export class AcTrTriangleMesh extends AcTrEntity {
         definitionLines: []
       }
     }
-    // Reuse only the resolved color and opacity. The CAD fill material applies
-    // slope-scaled polygon offsets for flat draw-order stacking, which would
-    // push sloped 3D triangles behind neighbouring surfaces and cut them into
-    // jagged pieces.
-    const fillMaterial = this.styleManager.getFillMaterial(
-      fillTraits
-    ) as THREE.MeshBasicMaterial
-    const material = new THREE.MeshBasicMaterial({
-      color: fillMaterial.color,
-      opacity: fillMaterial.opacity,
-      transparent: fillMaterial.transparent,
-      side: THREE.DoubleSide
-    })
+    // Resolve colour / ByLayer metadata through the fill cache, then keep a
+    // private DoubleSide clone. Cache entries stay FrontSide for 2D fills;
+    // mutating them would cull the back faces of closed or mirrored meshes.
+    // {@link AcTrBatchedGroup} re-adapts DoubleSide clones when a layer rebind
+    // swaps in a cache material so ByLayer colour updates keep working.
+    const fillMaterial = this.styleManager.getFillMaterial(fillTraits)
+    const material = fillMaterial.clone()
+    material.side = THREE.DoubleSide
+    material.polygonOffset = false
+    material.polygonOffsetFactor = 0
+    material.polygonOffsetUnits = 0
+    material.depthTest = true
+
     const mesh = new THREE.Mesh(geometry, material)
     mesh.position.copy(localOrigin)
-    mesh.frustumCulled = false
+    getSceneDrawableUserData(mesh).styleMaterialId = fillMaterial.id
     this.add(mesh)
     this.wcsBbox = box
     this.finalizeLeafDrawables()

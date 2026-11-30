@@ -2,6 +2,7 @@ import * as THREE from 'three'
 
 import { AcTrTriangleMesh } from '../src/object/AcTrTriangleMesh'
 import { AcTrRenderContext } from '../src/renderer/AcTrRenderContext'
+import { getSceneDrawableUserData } from '../src/util/AcTrObjectUserData'
 import { AcTrSubEntityTraitsUtil } from '../src/util'
 
 describe('AcTrTriangleMesh', () => {
@@ -37,6 +38,14 @@ describe('AcTrTriangleMesh', () => {
     expect(entity.wcsBbox.min.x).toBeCloseTo(origin)
     expect(entity.wcsBbox.max.y).toBeCloseTo(2_000_000_010)
     expect(positions.count).toBe(3)
+    expect(mesh.material).toBeInstanceOf(THREE.MeshBasicMaterial)
+    expect((mesh.material as THREE.MeshBasicMaterial).side).toBe(
+      THREE.DoubleSide
+    )
+    expect(getSceneDrawableUserData(mesh).styleMaterialId).toEqual(
+      expect.any(Number)
+    )
+    expect(entity.resolveDrawMode()).toBe('unbatch')
   })
 
   it('rejects triangle indices outside the position buffer', () => {
@@ -45,6 +54,18 @@ describe('AcTrTriangleMesh', () => {
         new AcTrTriangleMesh(
           new Float64Array([0, 0, 0, 1, 0, 0, 0, 1, 0]),
           new Uint32Array([0, 1, 3]),
+          AcTrSubEntityTraitsUtil.createDefaultTraits(),
+          new AcTrRenderContext()
+        )
+    ).toThrow(RangeError)
+  })
+
+  it('rejects non-finite positions', () => {
+    expect(
+      () =>
+        new AcTrTriangleMesh(
+          new Float64Array([0, 0, 0, 1, 0, Number.NaN, 0, 1, 0]),
+          new Uint32Array([0, 1, 2]),
           AcTrSubEntityTraitsUtil.createDefaultTraits(),
           new AcTrRenderContext()
         )
