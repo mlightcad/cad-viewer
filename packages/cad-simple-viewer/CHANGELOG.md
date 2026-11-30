@@ -1,5 +1,16 @@
 # @mlightcad/cad-simple-viewer
 
+## 1.8.1
+
+### Patch Changes
+
+- 14f74e8: Add SHADEMODE/VSCURRENT for mesh wireframe vs shaded drawing, paint hatch HPBACKGROUNDCOLOR in the viewer/PDF/HTML export, and retarget stale ByBlock MText glyphs to the canvas foreground.
+- feat: adds SHADEMODE and VSCURRENT commands and paints hatch HPBACKGROUNDCOLOR in the viewer and in PDF/HTML exports, renders indexed triangle meshes, and splits exported INSERTs by layer so geometry on hidden layers stays hidden. Hatches no longer fill boundary paths AutoCAD treats as open, stale ByBlock MText glyphs follow the canvas foreground color, and UCS icon hit-testing plus zoom/pan are fixed.
+- Updated dependencies [14f74e8]
+- Updated dependencies [5d59256]
+- Updated dependencies
+  - @mlightcad/three-renderer@1.8.1
+
 ## 1.8.0
 
 ### Minor Changes
