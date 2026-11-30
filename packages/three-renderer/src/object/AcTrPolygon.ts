@@ -18,6 +18,8 @@ import { AcTrRenderContext } from '../renderer/AcTrRenderContext.js'
 import { AcTrBufferGeometryUtil } from '../util/AcTrBufferGeometryUtil.js'
 import { AcTrEntity } from './AcTrEntity.js'
 import {
+  type AcTrHatchLoopEdgeLike,
+  isClosedHatchEdgeLoop,
   isFillableHatchLoop,
   resolveSelfIntersectingHatchLoop
 } from './AcTrHatchLoopRepair.js'
@@ -44,6 +46,47 @@ function isHoleInsideOuter(
     return AcGeGeometryUtil.isPointInPolygon(point, outer, true)
   }
   return false
+}
+
+/**
+ * Returns `area` without its open edge-path loops.
+ *
+ * AutoCAD does not fill a hatch boundary path whose edges do not close (see
+ * {@link isClosedHatchEdgeLoop}); keeping them made stray hatches visible that
+ * AutoCAD hides. Polyline paths are closed by definition and always kept.
+ * Area-like inputs without `loops` (pre-tessellated) are returned unchanged.
+ */
+function withoutOpenEdgeLoops(area: AcGeArea2d): AcGeArea2d {
+  const loops = (area as Partial<AcGeArea2d>).loops
+  if (!loops) {
+    return area
+  }
+  const isOpen = (loop: unknown) => {
+    const { curves, box } = loop as {
+      curves?: ReadonlyArray<AcTrHatchLoopEdgeLike>
+      box?: { min: AcGePoint2dLike; max: AcGePoint2dLike }
+    }
+    if (!Array.isArray(curves) || isClosedHatchEdgeLoop(curves)) {
+      return false
+    }
+    // Endpoints alone underestimate curved loops (one nearly full arc), so
+    // re-check against the real curve extent before dropping the loop. The
+    // bounding box samples every curve, hence only on this rare path.
+    const extent = box
+      ? Math.hypot(box.max.x - box.min.x, box.max.y - box.min.y)
+      : 0
+    return !isClosedHatchEdgeLoop(curves, extent)
+  }
+  if (!loops.some(isOpen)) {
+    return area
+  }
+  const filtered = new AcGeArea2d()
+  for (const loop of loops) {
+    if (!isOpen(loop)) {
+      filtered.add(loop)
+    }
+  }
+  return filtered
 }
 
 function hasFillVertices(geometry: THREE.BufferGeometry | undefined): boolean {
@@ -85,9 +128,7 @@ function offsetLoops(
   origin: THREE.Vector3
 ): AcGePoint2d[][] {
   return loops.map(loop =>
-    loop.map(
-      point => new AcGePoint2d(point.x - origin.x, point.y - origin.y)
-    )
+    loop.map(point => new AcGePoint2d(point.x - origin.x, point.y - origin.y))
   )
 }
 
@@ -103,6 +144,7 @@ export class AcTrPolygon extends AcTrEntity {
   ) {
     super(context)
     this._traits = traits
+    area = withoutOpenEdgeLoops(area)
 
     const tessellateOptions = acdbDrawTessellateOptions({ context })
     const pointBoundaries = area.tessellate(tessellateOptions)
@@ -351,9 +393,7 @@ export class AcTrPolygon extends AcTrEntity {
           // One epsilon / PolyBool for the whole component — mixing
           // GeometryEpsilon across segment build and combine is unreliable.
           epsilon = Math.min(
-            ...validHoles.map(index =>
-              pointBoundaries[index][0].relativeEps()
-            ),
+            ...validHoles.map(index => pointBoundaries[index][0].relativeEps()),
             1e-6
           )
           const polybool = new PolyBool(new GeometryEpsilon(epsilon))

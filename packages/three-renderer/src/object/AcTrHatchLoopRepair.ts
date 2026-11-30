@@ -82,6 +82,94 @@ export function isFillableHatchLoop(points: AcGePoint2dLike[]): boolean {
   return twiceArea !== 0
 }
 
+/** One boundary edge of a hatch edge-path loop, reduced to its endpoints. */
+export interface AcTrHatchLoopEdgeLike {
+  readonly startPoint: AcGePoint2dLike
+  readonly endPoint: AcGePoint2dLike
+}
+
+/**
+ * Largest endpoint gap still treated as connected, as a fraction of the
+ * loop's endpoint bounding-box diagonal. Real DWG logo hatches drift by
+ * 0.01–0.1 units at the spline joints, while a genuinely open path misses
+ * a whole edge (tens of percent of the loop size).
+ */
+const OPEN_LOOP_GAP_RATIO = 0.05
+
+/**
+ * Returns whether the edges of one hatch edge-path loop form a closed cycle.
+ *
+ * AutoCAD draws nothing for a boundary path whose edges leave a dangling end
+ * (for example a U of three lines without the fourth side). Tessellation
+ * closes every loop implicitly, so without this check such paths were filled
+ * as if the missing edge existed. Edges may be stored in any order or
+ * direction: the loop counts as closed when every endpoint meets an endpoint
+ * of another edge within {@link OPEN_LOOP_GAP_RATIO} of the loop size.
+ * Single edges that already close on themselves (full circles) are skipped.
+ *
+ * @param edges Boundary edges of one loop
+ * @param minExtent Lower bound for the loop size (e.g. the diagonal of the
+ * loop's curve bounding box). The endpoints alone underestimate the size of
+ * loops made of few curved edges, such as a single nearly full arc.
+ */
+export function isClosedHatchEdgeLoop(
+  edges: ReadonlyArray<AcTrHatchLoopEdgeLike>,
+  minExtent = 0
+): boolean {
+  const ends: { x: number; y: number; edge: number }[] = []
+  let minX = Infinity
+  let minY = Infinity
+  let maxX = -Infinity
+  let maxY = -Infinity
+  edges.forEach((edge, index) => {
+    for (const point of [edge.startPoint, edge.endPoint]) {
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) {
+        continue
+      }
+      ends.push({ x: point.x, y: point.y, edge: index })
+      minX = Math.min(minX, point.x)
+      minY = Math.min(minY, point.y)
+      maxX = Math.max(maxX, point.x)
+      maxY = Math.max(maxY, point.y)
+    }
+  })
+  if (ends.length === 0) {
+    // Nothing to judge (e.g. all-invalid edges); leave the decision to the
+    // existing fillability checks.
+    return true
+  }
+
+  const extent = Math.max(
+    Math.hypot(maxX - minX, maxY - minY),
+    Number.isFinite(minExtent) ? minExtent : 0
+  )
+  const tolerance = extent * OPEN_LOOP_GAP_RATIO
+  const toleranceSq = tolerance * tolerance
+  const distanceSq = (a: AcGePoint2dLike, b: AcGePoint2dLike) =>
+    (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)
+
+  for (let i = 0; i < ends.length; i++) {
+    const end = ends[i]
+    const edge = edges[end.edge]
+    if (distanceSq(edge.startPoint, edge.endPoint) <= toleranceSq) {
+      // Self-closing edge (full circle / closed spline).
+      continue
+    }
+    let connected = false
+    for (let j = 0; j < ends.length; j++) {
+      const other = ends[j]
+      if (other.edge !== end.edge && distanceSq(end, other) <= toleranceSq) {
+        connected = true
+        break
+      }
+    }
+    if (!connected) {
+      return false
+    }
+  }
+  return true
+}
+
 /**
  * Returns whether the closed loop crosses itself.
  *
