@@ -1,17 +1,19 @@
 import {
   AcGeArea2d,
+  AcGeLine2d,
+  AcGeLoop2d,
   AcGePoint2d,
   AcGePolyline2d,
   log
 } from '@mlightcad/data-model'
 import * as THREE from 'three'
 
-import { expectWcsBboxCloseTo } from './helpers/expectWcsBbox'
 import { AcTrPolygon } from '../src/object/AcTrPolygon'
 import { AcTrRenderContext } from '../src/renderer/AcTrRenderContext'
 import { wrapPatternBaseToLocalFrame } from '../src/style/AcTrFillMaterialManager'
 import { AcTrSubEntityTraitsUtil } from '../src/util'
 import { getSceneDrawableUserData } from '../src/util/AcTrObjectUserData'
+import { expectWcsBboxCloseTo } from './helpers/expectWcsBbox'
 
 const defaultTraits = AcTrSubEntityTraitsUtil.createDefaultTraits()
 
@@ -283,7 +285,11 @@ describe('AcTrPolygon self-intersecting outer with holes', () => {
       })
     } as unknown as AcGeArea2d
 
-    const polygon = new AcTrPolygon(area, defaultTraits, new AcTrRenderContext())
+    const polygon = new AcTrPolygon(
+      area,
+      defaultTraits,
+      new AcTrRenderContext()
+    )
     polygon.updateMatrixWorld(true)
 
     expect(isFilledAt(polygon, 8, 4)).toBe(false) // inside hole (right lobe)
@@ -310,7 +316,11 @@ describe('AcTrPolygon degenerate out-and-back hatch loops', () => {
     } as unknown as AcGeArea2d
 
     const warn = jest.spyOn(log, 'warn').mockImplementation(() => {})
-    const polygon = new AcTrPolygon(area, defaultTraits, new AcTrRenderContext())
+    const polygon = new AcTrPolygon(
+      area,
+      defaultTraits,
+      new AcTrRenderContext()
+    )
     expect(polygon.children).toHaveLength(0)
     expect(warn).not.toHaveBeenCalledWith('Failed to convert hatch boundaries!')
     warn.mockRestore()
@@ -326,7 +336,11 @@ describe('AcTrPolygon overlapping hole merge (#744)', () => {
     area.add(rectPolyline(50, 10, 20, 20)) // C
     area.add(rectPolyline(20, 10, 40, 20)) // B
 
-    const polygon = new AcTrPolygon(area, defaultTraits, new AcTrRenderContext())
+    const polygon = new AcTrPolygon(
+      area,
+      defaultTraits,
+      new AcTrRenderContext()
+    )
     polygon.updateMatrixWorld(true)
 
     // Centers of A, the A∪B∪C merge, and C must all stay unfilled.
@@ -343,11 +357,132 @@ describe('AcTrPolygon overlapping hole merge (#744)', () => {
     area.add(rectPolyline(10, 10, 30, 20))
     area.add(rectPolyline(30, 10, 30, 20))
 
-    const polygon = new AcTrPolygon(area, defaultTraits, new AcTrRenderContext())
+    const polygon = new AcTrPolygon(
+      area,
+      defaultTraits,
+      new AcTrRenderContext()
+    )
     polygon.updateMatrixWorld(true)
 
     expect(isFilledAt(polygon, 20, 20)).toBe(false)
     expect(isFilledAt(polygon, 45, 20)).toBe(false)
     expect(isFilledAt(polygon, 5, 5)).toBe(true)
+  })
+})
+
+/** Builds an edge loop from consecutive line edges through `points`. */
+function lineEdgeLoop(points: Array<[number, number]>): AcGeLoop2d {
+  const edges: AcGeLine2d[] = []
+  for (let i = 0; i + 1 < points.length; i++) {
+    edges.push(
+      new AcGeLine2d(
+        new AcGePoint2d(points[i][0], points[i][1]),
+        new AcGePoint2d(points[i + 1][0], points[i + 1][1])
+      )
+    )
+  }
+  return new AcGeLoop2d(edges)
+}
+
+describe('AcTrPolygon open edge loops', () => {
+  it('does not fill a hatch whose only edge loop is open (U shape)', () => {
+    // DWG hatch C059: three line edges, the top edge is missing. AutoCAD draws
+    // nothing for it; closing the loop implicitly filled a whole rectangle.
+    const area = new AcGeArea2d()
+    area.add(
+      lineEdgeLoop([
+        [48305.92, 25394.99],
+        [48305.92, 24544.99],
+        [48735.92, 24544.99],
+        [48735.92, 25394.99]
+      ])
+    )
+
+    const warn = jest.spyOn(log, 'warn').mockImplementation(() => {})
+    const polygon = new AcTrPolygon(
+      area,
+      defaultTraits,
+      new AcTrRenderContext()
+    )
+    expect(polygon.children).toHaveLength(0)
+    expect(warn).not.toHaveBeenCalledWith('Failed to convert hatch boundaries!')
+    warn.mockRestore()
+  })
+
+  it('does not fill two open L-shaped loops that leave a gap', () => {
+    // DWG hatch 13C0: each boundary path is a two-edge L, and together they
+    // still miss 25 units of the top edge.
+    const area = new AcGeArea2d()
+    area.add(
+      lineEdgeLoop([
+        [4070.24, 94.9],
+        [4550.24, 94.9],
+        [4550.24, 689.9]
+      ])
+    )
+    area.add(
+      lineEdgeLoop([
+        [4070.24, 94.9],
+        [4070.24, 689.9],
+        [4525.24, 689.9]
+      ])
+    )
+
+    const polygon = new AcTrPolygon(
+      area,
+      defaultTraits,
+      new AcTrRenderContext()
+    )
+    expect(polygon.children).toHaveLength(0)
+  })
+
+  it('still fills a closed edge loop, including small endpoint drift', () => {
+    const area = new AcGeArea2d()
+    area.add(
+      lineEdgeLoop([
+        [0, 0],
+        [20, 0],
+        [20, 20],
+        [0, 20],
+        [0.05, 0.05]
+      ])
+    )
+
+    const polygon = new AcTrPolygon(
+      area,
+      defaultTraits,
+      new AcTrRenderContext()
+    )
+    polygon.updateMatrixWorld(true)
+    expect(isFilledAt(polygon, 10, 10)).toBe(true)
+  })
+
+  it('keeps the closed loops of a hatch that also has an open one', () => {
+    // DWG hatch AF3 stores a stray single-line path next to its closed glyphs.
+    const area = new AcGeArea2d()
+    area.add(rectPolyline(0, 0, 10, 10))
+    area.add(
+      lineEdgeLoop([
+        [20, 5],
+        [40, 5]
+      ])
+    )
+    area.add(
+      lineEdgeLoop([
+        [20, 0],
+        [30, 0],
+        [30, 10],
+        [20, 0]
+      ])
+    )
+
+    const polygon = new AcTrPolygon(
+      area,
+      defaultTraits,
+      new AcTrRenderContext()
+    )
+    polygon.updateMatrixWorld(true)
+    expect(isFilledAt(polygon, 5, 5)).toBe(true)
+    expect(isFilledAt(polygon, 28, 3)).toBe(true)
   })
 })

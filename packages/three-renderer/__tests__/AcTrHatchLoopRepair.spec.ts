@@ -2,6 +2,7 @@ import { AcGePoint2d } from '@mlightcad/data-model'
 
 import {
   hatchLoopHasSelfIntersection,
+  isClosedHatchEdgeLoop,
   isFillableHatchLoop,
   resolveSelfIntersectingHatchLoop
 } from '../src/object/AcTrHatchLoopRepair'
@@ -170,3 +171,43 @@ function totalArea(regions: Array<Array<{ x: number; y: number }>>): number {
     return sum + Math.abs(area) / 2
   }, 0)
 }
+
+describe('isClosedHatchEdgeLoop', () => {
+  const edge = (x1: number, y1: number, x2: number, y2: number) => ({
+    startPoint: { x: x1, y: y1 },
+    endPoint: { x: x2, y: y2 }
+  })
+
+  it('accepts a closed loop whose edges are stored out of order and reversed', () => {
+    expect(
+      isClosedHatchEdgeLoop([
+        edge(0, 0, 10, 0),
+        edge(0, 10, 0, 0),
+        edge(10, 10, 10, 0),
+        edge(10, 10, 0, 10)
+      ])
+    ).toBe(true)
+  })
+
+  it('accepts a single self-closing edge such as a full circle', () => {
+    expect(isClosedHatchEdgeLoop([edge(5, 0, 5, 0)])).toBe(true)
+  })
+
+  it('uses minExtent so a nearly full arc with endpoint drift stays closed', () => {
+    // Endpoints alone span 0.01 units; the arc itself spans ~200.
+    const arc = [edge(100, 0, 100, 0.01)]
+    expect(isClosedHatchEdgeLoop(arc)).toBe(false)
+    expect(isClosedHatchEdgeLoop(arc, 283)).toBe(true)
+  })
+
+  it('rejects a single straight edge and a U with a missing side', () => {
+    expect(isClosedHatchEdgeLoop([edge(0, 0, 10, 0)])).toBe(false)
+    expect(
+      isClosedHatchEdgeLoop([
+        edge(0, 10, 0, 0),
+        edge(0, 0, 10, 0),
+        edge(10, 0, 10, 10)
+      ])
+    ).toBe(false)
+  })
+})
