@@ -1,4 +1,5 @@
 import { AcApDocManager } from '../app/index.js'
+import { acapToggleCommandLineVisible } from '../command/AcApCommandLineCmd.js'
 import { runMarkupEdit } from '../command/markup/AcApMarkupHistory.js'
 import { runMeasurementEdit } from '../command/measure/AcApMeasurementHistory.js'
 import { MEASUREMENT_LAYER } from '../command/measure/AcApMeasurementStore.js'
@@ -54,6 +55,18 @@ export class AcEdViewKeyHandler {
    * @returns `true` when the event was consumed and default action prevented.
    */
   handleKeyDown(e: KeyboardEvent): boolean {
+    // Ctrl/Cmd+9 toggles the command line without cancelling an active
+    // command (AutoCAD COMMANDLINE / COMMANDLINEHIDE shortcut).
+    if (this.resolveCommandLineToggleShortcut(e)) {
+      if (AcEdMTextEditor.getActiveInputBox() || this.isModalDialogOpen()) {
+        return false
+      }
+      acapToggleCommandLineVisible()
+      e.preventDefault()
+      e.stopPropagation()
+      return true
+    }
+
     const undoRedoShortcut = this.resolveUndoRedoShortcut(e)
     const clipboardShortcut = undoRedoShortcut
       ? null
@@ -195,6 +208,36 @@ export class AcEdViewKeyHandler {
       '.ml-ui-dialog-backdrop, [aria-modal="true"]'
     )
     return Array.from(candidates).some(el => el.getClientRects().length > 0)
+  }
+
+  /**
+   * AutoCAD Ctrl/Cmd+9 — show or hide the Command Line window.
+   *
+   * Prefer {@link isCommandLineToggleShortcut} when callers need the same
+   * match before routing the event into this handler.
+   */
+  private resolveCommandLineToggleShortcut(
+    e: Pick<
+      KeyboardEvent,
+      'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'
+    >
+  ): boolean {
+    return AcEdViewKeyHandler.isCommandLineToggleShortcut(e)
+  }
+
+  /**
+   * True for AutoCAD's command-line visibility shortcut (Ctrl/Cmd+9).
+   */
+  static isCommandLineToggleShortcut(
+    e: Pick<
+      KeyboardEvent,
+      'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'
+    >
+  ): boolean {
+    if ((!e.ctrlKey && !e.metaKey) || e.altKey || e.shiftKey) {
+      return false
+    }
+    return e.code === 'Digit9' || e.code === 'Numpad9' || e.key === '9'
   }
 
   private resolveUndoRedoShortcut(

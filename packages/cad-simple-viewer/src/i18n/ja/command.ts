@@ -133,6 +133,12 @@ export default {
       description:
         '特定のコマンドの実行結果プレビューを表示するかどうかをコントロールします'
     },
+    commandline: {
+      description: 'コマンド ライン ウィンドウを表示します'
+    },
+    commandlinehide: {
+      description: 'コマンド ライン ウィンドウを非表示にします'
+    },
     comparehatch: {
       description:
         '図面比較にハッチング オブジェクトを含めるかどうかをコントロールします'
@@ -696,6 +702,16 @@ export default {
     revcloud: {
       description: '雲マークを作成または修正します'
     },
+    ribbon: {
+      description: 'リボン ウィンドウを開きます'
+    },
+    ribbonclose: {
+      description: 'リボン ウィンドウを閉じます'
+    },
+    ribbonstate: {
+      description:
+        'リボン パレットが開いているか閉じているかを示します（読み取り専用）'
+    },
     markuptext: {
       description: '文字マークアップ ラベルを配置します'
     },
@@ -754,6 +770,15 @@ export default {
     shortcutmenu: {
       description:
         '作図領域でショートカット メニューを使用できるかどうかをコントロールします'
+    },
+    shortcuttoolbar: {
+      description: 'フローティング ショートカット ツールバーを表示します'
+    },
+    shortcuttoolbarhide: {
+      description: 'フローティング ショートカット ツールバーを非表示にします'
+    },
+    statusbar: {
+      description: 'アプリケーション ステータス バーの表示をコントロールします'
     },
     sketch: {
       description: '一連のフリーハンドの線分を作成します'

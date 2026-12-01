@@ -129,6 +129,12 @@ export default {
     commandpreview: {
       description: 'التحكم في عرض معاينة للنتيجة المحتملة لأوامر معينة'
     },
+    commandline: {
+      description: 'عرض نافذة سطر الأوامر'
+    },
+    commandlinehide: {
+      description: 'إخفاء نافذة سطر الأوامر'
+    },
     comparehatch: {
       description: 'التحكم في تضمين كائنات التظليل عند مقارنة الرسومات'
     },
@@ -661,6 +667,15 @@ export default {
     revcloud: {
       description: 'إنشاء أو تعديل سحابة مراجعة'
     },
+    ribbon: {
+      description: 'فتح نافذة الشريط'
+    },
+    ribbonclose: {
+      description: 'إغلاق نافذة الشريط'
+    },
+    ribbonstate: {
+      description: 'يشير إلى ما إذا كانت لوحة الشريط مفتوحة أو مغلقة (للقراءة فقط)'
+    },
     markuptext: {
       description: 'وضع علامة مراجعة نصية'
     },
@@ -718,6 +733,15 @@ export default {
     },
     shortcutmenu: {
       description: 'التحكم في إتاحة القوائم المختصرة داخل منطقة الرسم'
+    },
+    shortcuttoolbar: {
+      description: 'عرض شريط أدوات الاختصار العائم'
+    },
+    shortcuttoolbarhide: {
+      description: 'إخفاء شريط أدوات الاختصار العائم'
+    },
+    statusbar: {
+      description: 'التحكم في عرض شريط الحالة للتطبيق'
     },
     sketch: {
       description: 'إنشاء سلسلة من مقاطع الخطوط بالرسم الحر'

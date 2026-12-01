@@ -55,7 +55,12 @@
 
 <script lang="ts" setup>
 import { Check, Setting } from '@element-plus/icons-vue'
-import { AcApSettingManager, AcApSettings } from '@mlightcad/cad-simple-viewer'
+import {
+  acapSetCommandLineVisible,
+  acapSetRibbonVisible,
+  AcApSettingManager,
+  AcApSettings
+} from '@mlightcad/cad-simple-viewer'
 import {
   ElButton,
   ElDropdown,
@@ -76,14 +81,16 @@ const handleCommand = (command: keyof AcApSettings) => {
     features.isShowCoordinate = !features.isShowCoordinate
     AcApSettingManager.instance.isShowCoordinate = features.isShowCoordinate
   } else if (command == 'isShowCommandLine') {
-    features.isShowCommandLine = !features.isShowCommandLine
-    AcApSettingManager.instance.isShowCommandLine = features.isShowCommandLine
+    const next = !features.isShowCommandLine
+    features.isShowCommandLine = next
+    acapSetCommandLineVisible(next)
   } else if (command == 'isShowEntityInfo') {
     features.isShowEntityInfo = !features.isShowEntityInfo
     AcApSettingManager.instance.isShowEntityInfo = features.isShowEntityInfo
   } else if (command == 'isShowRibbon') {
-    features.isShowRibbon = !features.isShowRibbon
-    AcApSettingManager.instance.isShowRibbon = features.isShowRibbon
+    const next = !features.isShowRibbon
+    features.isShowRibbon = next
+    acapSetRibbonVisible(next)
   } else if (command == 'isShowLanguageSelector') {
     features.isShowLanguageSelector = !features.isShowLanguageSelector
     AcApSettingManager.instance.isShowLanguageSelector =

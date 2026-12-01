@@ -1,5 +1,6 @@
 <template>
   <ml-status-bar
+    v-if="isStatusBarVisible"
     :class="{ 'is-disabled': isStatusBarDisabled }"
     :aria-disabled="isStatusBarDisabled"
     class="ml-status-bar"
@@ -114,6 +115,8 @@ const { isDocumentOpening } = useDocument()
 const { isMobile, isMobileOrPad } = useIsMobile()
 const { t } = useI18n()
 const isStatusBarDisabled = computed(() => isDocumentOpening.value)
+/** STATUSBAR sysvar: 0 hides the bar, any non-zero value shows it. */
+const isStatusBarVisible = computed(() => systemVars.statusbar !== 0)
 const isLayoutTabVisible = computed(() => systemVars.layouttab !== 0)
 
 const layoutTabsReservedWidth = computed(() =>

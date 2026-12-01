@@ -139,6 +139,12 @@ export default {
       description:
         'Belirli komutların olası sonucunun önizlemesinin görüntülenip görüntülenmeyeceğini denetler'
     },
+    commandline: {
+      description: 'Komut satırı penceresini görüntüler'
+    },
+    commandlinehide: {
+      description: 'Komut satırı penceresini gizler'
+    },
     comparehatch: {
       description:
         'Çizim karşılaştırmasına tarama nesnelerinin dahil edilip edilmeyeceğini denetler'
@@ -716,6 +722,16 @@ export default {
     revcloud: {
       description: 'Revizyon bulutu oluşturur veya değiştirir'
     },
+    ribbon: {
+      description: 'Şerit penceresini açar'
+    },
+    ribbonclose: {
+      description: 'Şerit penceresini kapatır'
+    },
+    ribbonstate: {
+      description:
+        'Şerit paletinin açık mı kapalı mı olduğunu gösterir (salt okunur)'
+    },
     markuptext: {
       description: 'Metin işareti yerleştirir'
     },
@@ -774,6 +790,15 @@ export default {
     shortcutmenu: {
       description:
         'Çizim alanındaki kısayol menülerinin kullanılabilirliğini denetler'
+    },
+    shortcuttoolbar: {
+      description: 'Kayan kısayol araç çubuğunu görüntüler'
+    },
+    shortcuttoolbarhide: {
+      description: 'Kayan kısayol araç çubuğunu gizler'
+    },
+    statusbar: {
+      description: 'Uygulama durum çubuğunun görüntülenmesini denetler'
     },
     sketch: {
       description: 'Bir dizi serbest el çizgi parçası oluşturur'

@@ -29,6 +29,8 @@ import {
   AcApChamferCmd,
   AcApCircleCmd,
   AcApCloseCmd,
+  AcApCommandLineCmd,
+  AcApCommandLineHideCmd,
   AcApConvertToBmpCmd,
   AcApConvertToDxfCmd,
   AcApConvertToJpgCmd,
@@ -62,6 +64,7 @@ import {
   AcApImageAttachCmd,
   AcApInsertCmd,
   acapInstallMarkupSessionBootstrap,
+  acapInstallRibbonStateSync,
   AcApJoinCmd,
   AcApLayerCloseCmd,
   AcApLayerCmd,
@@ -102,9 +105,13 @@ import {
   AcApRedoCmd,
   AcApRegenCmd,
   AcApRevCloudCmd,
+  AcApRibbonCloseCmd,
+  AcApRibbonCmd,
   AcApRotateCmd,
   AcApScaleCmd,
   AcApSelectCmd,
+  AcApShortCutToolbarCmd,
+  AcApShortCutToolbarHideCmd,
   AcApSketchCmd,
   AcApSplineCmd,
   AcApSwitchBgCmd,
@@ -715,6 +722,9 @@ export class AcApDocManager {
 
     this._commandManager = new AcEdCommandStack()
     this.registerCommands()
+    // Keep read-only RIBBONSTATE aligned with isShowRibbon (RIBBON /
+    // RIBBONCLOSE, status-bar toggle, simple-UI session override).
+    acapInstallRibbonStateSync()
     // Annotative display depends on CANNOSCALE / ANNOALLVISIBLE; redraw when
     // either changes (status bar, command line, or script).
     AcDbSysVarManager.instance().events.sysVarChanged.addEventListener(args => {
@@ -2099,6 +2109,12 @@ export class AcApDocManager {
     addSystemCommand('cachefont', 'cachefont', new AcApCacheFontCmd())
     addSystemCommand('circle', 'circle', new AcApCircleCmd())
     addSystemCommand('close', 'close', new AcApCloseCmd())
+    addSystemCommand('commandline', 'commandline', new AcApCommandLineCmd())
+    addSystemCommand(
+      'commandlinehide',
+      'commandlinehide',
+      new AcApCommandLineHideCmd()
+    )
     if (!this._disableExport) {
       addSystemCommand('bmpout', 'bmpout', new AcApConvertToBmpCmd())
       addSystemCommand('cdxf', 'cdxf', new AcApConvertToDxfCmd())
@@ -2202,6 +2218,18 @@ export class AcApDocManager {
     addSystemCommand('rectang', 'rectang', new AcApRectCmd())
     addSystemCommand('regen', 'regen', new AcApRegenCmd())
     addSystemCommand('revcloud', 'revcloud', new AcApRevCloudCmd())
+    addSystemCommand('ribbon', 'ribbon', new AcApRibbonCmd())
+    addSystemCommand('ribbonclose', 'ribbonclose', new AcApRibbonCloseCmd())
+    addSystemCommand(
+      'shortcuttoolbar',
+      'shortcuttoolbar',
+      new AcApShortCutToolbarCmd()
+    )
+    addSystemCommand(
+      'shortcuttoolbarhide',
+      'shortcuttoolbarhide',
+      new AcApShortCutToolbarHideCmd()
+    )
     registerMarkupCommands(addSystemCommand, {
       view: this._mainView,
       commandManager: this._commandManager

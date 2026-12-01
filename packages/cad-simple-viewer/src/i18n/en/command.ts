@@ -135,6 +135,12 @@ export default {
       description:
         'Controls whether a preview of the possible outcome of certain commands is displayed'
     },
+    commandline: {
+      description: 'Displays the Command Line window'
+    },
+    commandlinehide: {
+      description: 'Hides the Command Line window'
+    },
     comparehatch: {
       description:
         'Controls whether hatch objects are included in drawing comparison'
@@ -699,6 +705,16 @@ export default {
     revcloud: {
       description: 'Creates or modifies a revision cloud'
     },
+    ribbon: {
+      description: 'Opens the ribbon window'
+    },
+    ribbonclose: {
+      description: 'Closes the ribbon window'
+    },
+    ribbonstate: {
+      description:
+        'Indicates whether the ribbon palette is open or closed (read-only)'
+    },
     markuptext: {
       description: 'Places a text markup label'
     },
@@ -757,6 +773,15 @@ export default {
     shortcutmenu: {
       description:
         'Controls the availability of shortcut menus in the drawing area'
+    },
+    shortcuttoolbar: {
+      description: 'Displays the floating shortcut toolbar'
+    },
+    shortcuttoolbarhide: {
+      description: 'Hides the floating shortcut toolbar'
+    },
+    statusbar: {
+      description: 'Controls the display of the application status bar'
     },
     sketch: {
       description: 'Creates a series of freehand line segments'

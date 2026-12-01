@@ -388,6 +388,8 @@ export default {
       restoreView: '恢复图形中保存的命名视图。',
       toolbar: '显示或隐藏工具栏。',
       commandLine: '显示或隐藏命令行。',
+      shortCutToolbar: '显示或隐藏浮动快捷工具栏。',
+      statusBar: '显示或隐藏状态栏（STATUSBAR）。',
       layoutTabs: '显示或隐藏模型和布局选项卡（LAYOUTTAB）。',
       propertyColor: '设置新建对象或当前选中对象使用的颜色。',
       propertyLineType: '设置新建对象或当前选中对象使用的线型。',
@@ -525,7 +527,9 @@ export default {
       restoreView: '恢复\n视图',
       toolbar: '工具栏',
       commandLine: '命令行',
-      layoutTabs: '布局\n选项卡'
+      shortCutToolbar: '快捷工具栏',
+      statusBar: '状态栏',
+      layoutTabs: '布局选项卡'
     }
   },
   bsearch: {

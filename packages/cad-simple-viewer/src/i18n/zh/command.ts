@@ -120,6 +120,12 @@ export default {
     commandpreview: {
       description: '控制是否显示某些命令的可能结果预览'
     },
+    commandline: {
+      description: '显示命令行窗口'
+    },
+    commandlinehide: {
+      description: '隐藏命令行窗口'
+    },
     comparehatch: {
       description: '控制图形比较时是否包含图案填充对象'
     },
@@ -625,6 +631,15 @@ export default {
     revcloud: {
       description: '创建或修改修订云线'
     },
+    ribbon: {
+      description: '打开功能区'
+    },
+    ribbonclose: {
+      description: '关闭功能区'
+    },
+    ribbonstate: {
+      description: '指示功能区选项板是打开还是关闭（只读）'
+    },
     markuptext: {
       description: '放置文字批注'
     },
@@ -680,6 +695,15 @@ export default {
     },
     shortcutmenu: {
       description: '控制图形区域中快捷菜单的可用性'
+    },
+    shortcuttoolbar: {
+      description: '显示浮动快捷工具栏'
+    },
+    shortcuttoolbarhide: {
+      description: '隐藏浮动快捷工具栏'
+    },
+    statusbar: {
+      description: '控制应用程序状态栏的显示'
     },
     sketch: {
       description: '创建一系列徒手线段'

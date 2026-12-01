@@ -7,6 +7,10 @@ jest.mock('../src/app', () => ({
   }
 }))
 
+jest.mock('../src/command/AcApCommandLineCmd', () => ({
+  acapToggleCommandLineVisible: jest.fn(() => true)
+}))
+
 jest.mock('../src/editor/input/ui/AcEdMTextEditor', () => ({
   AcEdMTextEditor: {
     getActiveInputBox: jest.fn(() => null)
@@ -14,6 +18,7 @@ jest.mock('../src/editor/input/ui/AcEdMTextEditor', () => ({
 }))
 
 import { AcApDocManager } from '../src/app'
+import { acapToggleCommandLineVisible } from '../src/command/AcApCommandLineCmd'
 import {
   AcApMarkupHistory,
   AcApSessionUndo
@@ -35,11 +40,13 @@ function keyboardEvent(partial: Partial<KeyboardEvent>): KeyboardEvent {
     code: 'KeyZ',
     ctrlKey: false,
     metaKey: false,
+    altKey: false,
     shiftKey: false,
     target: null,
     isComposing: false,
     keyCode: 0,
     preventDefault: jest.fn(),
+    stopPropagation: jest.fn(),
     ...partial
   } as KeyboardEvent
 }
@@ -388,6 +395,78 @@ describe('AcEdViewKeyHandler', () => {
         expect(handler.handleKeyDown(event)).toBe(true)
         expect(sendCommand).toHaveBeenCalledWith('copyclip')
       })
+    })
+  })
+
+  describe('command line toggle shortcut', () => {
+    beforeEach(() => {
+      Object.defineProperty(globalThis, 'document', {
+        value: {
+          querySelectorAll: () => []
+        },
+        configurable: true
+      })
+    })
+
+    test.each([
+      [{ code: 'Digit9', ctrlKey: true }],
+      [{ code: 'Digit9', metaKey: true }],
+      [{ code: 'Numpad9', ctrlKey: true }],
+      [{ key: '9', code: 'Digit9', ctrlKey: true }]
+    ])('%p toggles the command line', partial => {
+      const handler = new AcEdViewKeyHandler(createMockView(true))
+      const sendCommand = AcApDocManager.instance
+        .sendStringToExecute as jest.Mock
+      const event = keyboardEvent(partial)
+
+      expect(handler.handleKeyDown(event)).toBe(true)
+      expect(acapToggleCommandLineVisible).toHaveBeenCalledTimes(1)
+      expect(sendCommand).not.toHaveBeenCalled()
+      expect(event.preventDefault).toHaveBeenCalled()
+    })
+
+    test('toggles even when the command line input is focused', () => {
+      const handler = new AcEdViewKeyHandler(createMockView())
+      const target = {
+        tagName: 'INPUT',
+        isContentEditable: false,
+        classList: { contains: () => true },
+        value: 'line',
+        readOnly: false
+      } as unknown as EventTarget
+      const event = keyboardEvent({
+        code: 'Digit9',
+        ctrlKey: true,
+        target
+      })
+
+      expect(handler.handleKeyDown(event)).toBe(true)
+      expect(acapToggleCommandLineVisible).toHaveBeenCalled()
+    })
+
+    test('ignores Digit9 without Ctrl/Cmd', () => {
+      const handler = new AcEdViewKeyHandler(createMockView())
+      handler.handleKeyDown(keyboardEvent({ code: 'Digit9' }))
+      expect(acapToggleCommandLineVisible).not.toHaveBeenCalled()
+    })
+
+    test('does not toggle while a modal dialog is open', () => {
+      Object.defineProperty(globalThis, 'document', {
+        value: {
+          querySelectorAll: () => [
+            {
+              getClientRects: () => [{ width: 10, height: 10 }]
+            }
+          ]
+        },
+        configurable: true
+      })
+      const handler = new AcEdViewKeyHandler(createMockView())
+      const event = keyboardEvent({ code: 'Digit9', ctrlKey: true })
+
+      expect(handler.handleKeyDown(event)).toBe(false)
+      expect(acapToggleCommandLineVisible).not.toHaveBeenCalled()
+      expect(event.preventDefault).not.toHaveBeenCalled()
     })
   })
 })
