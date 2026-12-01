@@ -165,8 +165,16 @@ const MARKUP_TOOLS: Array<{
 }> = [
   { command: 'markupcloud', labelKey: 'markupCloud', icon: ICON_MARKUP_CLOUD },
   { command: 'markuprect', labelKey: 'markupRect', icon: ICON_MARKUP_RECT },
-  { command: 'markupcircle', labelKey: 'markupCircle', icon: ICON_MARKUP_CIRCLE },
-  { command: 'markupcallout', labelKey: 'markupCallout', icon: ICON_MARKUP_CALLOUT },
+  {
+    command: 'markupcircle',
+    labelKey: 'markupCircle',
+    icon: ICON_MARKUP_CIRCLE
+  },
+  {
+    command: 'markupcallout',
+    labelKey: 'markupCallout',
+    icon: ICON_MARKUP_CALLOUT
+  },
   { command: 'markuparrow', labelKey: 'markupArrow', icon: ICON_MARKUP_ARROW },
   { command: 'markupline', labelKey: 'markupLine', icon: ICON_MARKUP_LINE },
   { command: 'markuptext', labelKey: 'markupText', icon: ICON_MARKUP_TEXT },
@@ -177,6 +185,8 @@ const MARKUP_TOOLS: Array<{
 const LOCALE_OPTIONS: Array<{ locale: AcApLocale; label: string }> = [
   { locale: 'en', label: 'English' },
   { locale: 'zh', label: '简体中文' },
+  { locale: 'ja', label: '日本語' },
+  { locale: 'ko', label: '한국어' },
   { locale: 'tr', label: 'Türkçe' },
   { locale: 'cs', label: 'Čeština' },
   { locale: 'ar', label: 'العربية' }
@@ -194,10 +204,7 @@ function localeOptionLabel(locale: AcApLocale): string {
 }
 
 /** i18n keys for field ids stored on {@link AcApDiffEntityHit.changes}. */
-const DIFF_FIELD_I18N: Record<
-  string,
-  Parameters<typeof acapDiffViewerT>[0]
-> = {
+const DIFF_FIELD_I18N: Record<string, Parameters<typeof acapDiffViewerT>[0]> = {
   objectId: 'fieldObjectId',
   layer: 'fieldLayer',
   color: 'fieldColor',
@@ -490,7 +497,10 @@ export class AcApDiffViewer {
     this.diffPopover.hidden = true
     this.diffPopover.setAttribute('role', 'tooltip')
     this.diffPopover.addEventListener('mouseenter', this.cancelDiffPopoverHide)
-    this.diffPopover.addEventListener('mouseleave', this.scheduleDiffPopoverHide)
+    this.diffPopover.addEventListener(
+      'mouseleave',
+      this.scheduleDiffPopoverHide
+    )
 
     this.toolbar.append(...chrome.toolbarChildren)
     this.body.append(this.panesHost, this.sidePanel)
@@ -720,7 +730,10 @@ export class AcApDiffViewer {
     AcApDiffSettingsDialog.dismiss()
     AcApI18n.events.localeChanged.removeEventListener(this.handleLocaleChanged)
     document.removeEventListener('pointerdown', this.handleDocumentPointerDown)
-    this.resultsBody.removeEventListener('scroll', this.handleDiffPopoverDismiss)
+    this.resultsBody.removeEventListener(
+      'scroll',
+      this.handleDiffPopoverDismiss
+    )
     window.removeEventListener('resize', this.handleDiffPopoverDismiss)
     this.hideDiffPopover(true)
     this.unbindViewSyncListeners()
@@ -1016,7 +1029,9 @@ export class AcApDiffViewer {
   /** Highlights the active locale and refreshes the trigger label. */
   private syncLocaleSelect() {
     const current = AcApI18n.currentLocale
-    const label = this.localeTrigger.querySelector('.ml-diff-lang-select__label')
+    const label = this.localeTrigger.querySelector(
+      '.ml-diff-lang-select__label'
+    )
     if (label) label.textContent = localeOptionLabel(current)
     this.localeTrigger.title = acapDiffViewerT('toolbarLanguage')
     this.localeTrigger.setAttribute(
@@ -1319,7 +1334,10 @@ export class AcApDiffViewer {
       const store = getMarkupStore()
       const presenter = getMarkupPresenter()
       for (const record of store.list()) {
-        if (record.type !== 'cloud' || record.comment !== COMPARE_CLOUD_COMMENT) {
+        if (
+          record.type !== 'cloud' ||
+          record.comment !== COMPARE_CLOUD_COMMENT
+        ) {
           continue
         }
         presenter.unpublish(view, record.id, { keepInStore: true })
@@ -1390,7 +1408,10 @@ export class AcApDiffViewer {
    * @param doc - Newly opened document.
    * @param otherIsOpen - True when the opposite pane already has a drawing.
    */
-  private adoptCompareSysVarsAfterOpen(doc: AcApDocument, otherIsOpen: boolean) {
+  private adoptCompareSysVarsAfterOpen(
+    doc: AcApDocument,
+    otherIsOpen: boolean
+  ) {
     if (!otherIsOpen) {
       this.sessionSysVars = acapReadCompareSysVars(doc.database)
     }
@@ -1439,9 +1460,10 @@ export class AcApDiffViewer {
     const unchanged =
       JSON.stringify(sysVars) === JSON.stringify(this.sessionSysVars)
     this.sessionSysVars = { ...sysVars }
-    const dbs = [this.leftDocument?.database, this.rightDocument?.database].filter(
-      (db): db is NonNullable<typeof db> => db != null
-    )
+    const dbs = [
+      this.leftDocument?.database,
+      this.rightDocument?.database
+    ].filter((db): db is NonNullable<typeof db> => db != null)
     acapWriteCompareSysVars(this.sessionSysVars, dbs)
     if (!unchanged) void this.runCompareAndApply()
   }
@@ -1927,7 +1949,8 @@ export class AcApDiffViewer {
     pop.replaceChildren()
     const changes = hit.changes ?? []
     const tableChanges = changes.filter(
-      change => change.field !== 'geometry' || change.oldValue || change.newValue
+      change =>
+        change.field !== 'geometry' || change.oldValue || change.newValue
     )
     const geometryOnly =
       tableChanges.length === 0 &&
@@ -1945,7 +1968,11 @@ export class AcApDiffViewer {
     table.className = 'ml-diff-change-table'
     const thead = document.createElement('thead')
     const headRow = document.createElement('tr')
-    for (const key of ['diffColProperty', 'diffColOld', 'diffColNew'] as const) {
+    for (const key of [
+      'diffColProperty',
+      'diffColOld',
+      'diffColNew'
+    ] as const) {
       const th = document.createElement('th')
       th.textContent = acapDiffViewerT(key)
       headRow.appendChild(th)
@@ -2141,9 +2168,7 @@ export class AcApDiffViewer {
   private viewFor(side: AcApDiffViewerSide): AcTrView2d {
     const mgr = requireInstance()
     const view =
-      side === 'left'
-        ? mgr.mainView
-        : mgr.ensureSplitView(this.rightUi.canvas)
+      side === 'left' ? mgr.mainView : mgr.ensureSplitView(this.rightUi.canvas)
     this.disableEntitySelection(view)
     return view
   }

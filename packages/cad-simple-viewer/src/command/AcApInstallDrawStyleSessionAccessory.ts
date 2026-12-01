@@ -7,7 +7,10 @@ import {
   ACED_DRAW_STYLE_SESSION_PROVIDER_ID,
   type AcEdSessionAccessory
 } from '../editor/command/AcEdSessionAccessory.js'
-import { acedIsMobileOrPadUi, acedSubscribeUiLayout } from '../editor/global/AcEdUiLayout.js'
+import {
+  acedIsMobileOrPadUi,
+  acedSubscribeUiLayout
+} from '../editor/global/AcEdUiLayout.js'
 import {
   type AcUiDrawStyleKind,
   acuiResolveDrawStyleKind,
