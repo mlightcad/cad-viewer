@@ -128,6 +128,12 @@ export default {
     commandpreview: {
       description: '특정 명령의 결과 미리보기를 표시할지 여부를 제어합니다'
     },
+    commandline: {
+      description: '명령행 창을 표시합니다'
+    },
+    commandlinehide: {
+      description: '명령행 창을 숨깁니다'
+    },
     comparehatch: {
       description: '도면 비교에 해치 객체를 포함할지 여부를 제어합니다'
     },
@@ -661,6 +667,15 @@ export default {
     revcloud: {
       description: '구름형 수정 기호를 작성하거나 수정합니다'
     },
+    ribbon: {
+      description: '리본 창을 엽니다'
+    },
+    ribbonclose: {
+      description: '리본 창을 닫습니다'
+    },
+    ribbonstate: {
+      description: '리본 팔레트가 열려 있는지 닫혀 있는지 나타냅니다(읽기 전용)'
+    },
     markuptext: {
       description: '문자 마크업 레이블을 배치합니다'
     },
@@ -718,6 +733,15 @@ export default {
     },
     shortcutmenu: {
       description: '도면 영역에서 바로 가기 메뉴의 사용 가능 여부를 조정합니다'
+    },
+    shortcuttoolbar: {
+      description: '플로팅 바로 가기 도구 모음을 표시합니다'
+    },
+    shortcuttoolbarhide: {
+      description: '플로팅 바로 가기 도구 모음을 숨깁니다'
+    },
+    statusbar: {
+      description: '응용프로그램 상태 표시줄의 표시를 제어합니다'
     },
     sketch: {
       description: '일련의 자유곡선 세그먼트를 작성합니다'

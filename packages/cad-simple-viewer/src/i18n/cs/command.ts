@@ -134,6 +134,12 @@ export default {
       description:
         'Řídí, zda se zobrazuje náhled možného výsledku určitých příkazů'
     },
+    commandline: {
+      description: 'Zobrazí okno příkazového řádku'
+    },
+    commandlinehide: {
+      description: 'Skryje okno příkazového řádku'
+    },
     comparehatch: {
       description:
         'Řídí, zda jsou objekty šrafování zahrnuty do porovnání výkresů'
@@ -701,6 +707,16 @@ export default {
     revcloud: {
       description: 'Vytvoří nebo upraví revizní obláček'
     },
+    ribbon: {
+      description: 'Otevře okno pásu karet'
+    },
+    ribbonclose: {
+      description: 'Zavře okno pásu karet'
+    },
+    ribbonstate: {
+      description:
+        'Udává, zda je paleta pásu karet otevřená nebo zavřená (jen pro čtení)'
+    },
     markuptext: {
       description: 'Umístí textovou poznámku'
     },
@@ -758,6 +774,15 @@ export default {
     },
     shortcutmenu: {
       description: 'Řídí dostupnost místních nabídek v oblasti výkresu'
+    },
+    shortcuttoolbar: {
+      description: 'Zobrazí plovoucí panel nástrojů zkratek'
+    },
+    shortcuttoolbarhide: {
+      description: 'Skryje plovoucí panel nástrojů zkratek'
+    },
+    statusbar: {
+      description: 'Řídí zobrazení stavového řádku aplikace'
     },
     sketch: {
       description: 'Vytvoří řadu úseček kreslených od ruky'

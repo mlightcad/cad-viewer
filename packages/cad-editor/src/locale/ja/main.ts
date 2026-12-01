@@ -414,6 +414,10 @@ export default {
       restoreView: '図面に保存された名前の付いたビューを復元します。',
       toolbar: 'ツールバーの表示/非表示を切り替えます。',
       commandLine: 'コマンドラインの表示/非表示を切り替えます。',
+      shortCutToolbar:
+        'フローティング ショートカット ツールバーの表示/非表示を切り替えます。',
+      statusBar:
+        'ステータス バーの表示/非表示を切り替えます（STATUSBAR）。',
       layoutTabs:
         'モデルとレイアウトのタブの表示/非表示を切り替えます（LAYOUTTAB）。',
       propertyColor:
@@ -560,8 +564,10 @@ export default {
       namedUcs: '名前の付いた\nUCS',
       restoreView: 'ビュー\n復元',
       toolbar: 'ツールバー',
-      commandLine: 'コマンド\nライン',
-      layoutTabs: 'レイアウト\nタブ'
+      commandLine: 'コマンド ライン',
+      shortCutToolbar: 'ショートカット ツールバー',
+      statusBar: 'ステータス バー',
+      layoutTabs: 'レイアウト タブ'
     }
   },
   bsearch: {

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <!-- AutoCAD-style Status Bars ribbon icon: app window with bottom status strip -->
+  <rect
+    x="2.5"
+    y="3.5"
+    width="19"
+    height="17"
+    rx="1.5"
+    stroke="currentColor"
+    stroke-width="1.5"
+  />
+  <path d="M2.5 7.5 H21.5" stroke="currentColor" stroke-width="1.5" />
+  <rect x="2.5" y="16.5" width="19" height="4" fill="currentColor" />
+</svg>

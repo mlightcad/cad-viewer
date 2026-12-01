@@ -28,8 +28,10 @@ import {
   acapRunDatabaseEdit,
   acapRunDataSourceMenuAction,
   acapScreenPxToWcs,
+  acapSetCommandLineVisible,
   acapSetMeasurementDrawColor,
   acapSetMeasurementTextHeight,
+  acapSetShortCutToolbarVisible,
   AcApSettingManager,
   AcApUcsService,
   type AcEdCommandEventArgs,
@@ -176,6 +178,7 @@ import {
   layerUnlock,
   layoutTabs,
   line,
+  statusBar,
   mirror,
   mleader,
   mleaderAdd,
@@ -200,6 +203,7 @@ import {
   revFreeDraw,
   scale,
   setting,
+  shortCutToolbar,
   splineFitPoints,
   stretch,
   textStyle,
@@ -287,6 +291,7 @@ const isMeasurementOverlayVisible = ref(true)
 /** View → Coordinates UCS Icon toggle (mirrors {@link AcApUcsService} icon.on). */
 const isUcsIconVisible = ref(AcApUcsService.getIconSettings().on)
 const isLayoutTabVisible = computed(() => systemVars.layouttab !== 0)
+const isStatusBarVisible = computed(() => systemVars.statusbar !== 0)
 const markupDrawColor = shallowRef(defaultMarkupColor())
 const markupDrawColorDisplay = ref(markupColorToCss(markupDrawColor.value))
 const markupTextHeightMode = ref<OverlayTextHeightMode>(
@@ -1353,6 +1358,8 @@ const buildBaseTabs = (
   ucsIconVisible: boolean,
   toolbarVisible: boolean,
   commandLineVisible: boolean,
+  shortCutToolbarVisible: boolean,
+  statusBarVisible: boolean,
   layoutTabVisible: boolean,
   namedViewNames: string[] = []
 ): RibbonTabModel[] => {
@@ -1445,6 +1452,8 @@ const buildBaseTabs = (
     restoreView: t('main.ribbon.tooltip.restoreView'),
     toolbar: t('main.ribbon.tooltip.toolbar'),
     commandLine: t('main.ribbon.tooltip.commandLine'),
+    shortCutToolbar: t('main.ribbon.tooltip.shortCutToolbar'),
+    statusBar: t('main.ribbon.tooltip.statusBar'),
     layoutTabs: t('main.ribbon.tooltip.layoutTabs'),
     propertyColor: t('main.ribbon.tooltip.propertyColor'),
     propertyLineType: t('main.ribbon.tooltip.propertyLineType'),
@@ -3351,14 +3360,15 @@ const buildBaseTabs = (
         collections: [
           {
             id: 'view-interface-main',
-            layout: 'row',
+            layout: 'column',
+            rows: 3,
             items: [
               {
                 id: 'cmd-toggle-toolbar',
                 type: 'toggle',
                 label: t('main.ribbon.command.toolbar'),
                 tooltip: ribbonTooltips.toolbar,
-                size: 'large',
+                size: 'small',
                 props: {
                   modelValue: toolbarVisible,
                   activeIcon: toolbar,
@@ -3366,9 +3376,7 @@ const buildBaseTabs = (
                   activeLabel: t('main.ribbon.command.toolbar'),
                   inactiveLabel: t('main.ribbon.command.toolbar'),
                   activeValue: 'cmd-toggle-toolbar',
-                  inactiveValue: 'cmd-toggle-toolbar',
-                  labelWrapLines: 2,
-                  labelWrapWidth: 'max-content'
+                  inactiveValue: 'cmd-toggle-toolbar'
                 }
               },
               {
@@ -3376,7 +3384,7 @@ const buildBaseTabs = (
                 type: 'toggle',
                 label: t('main.ribbon.command.commandLine'),
                 tooltip: ribbonTooltips.commandLine,
-                size: 'large',
+                size: 'small',
                 disabled: isSmallViewport.value,
                 props: {
                   modelValue: commandLineVisible,
@@ -3385,17 +3393,38 @@ const buildBaseTabs = (
                   activeLabel: t('main.ribbon.command.commandLine'),
                   inactiveLabel: t('main.ribbon.command.commandLine'),
                   activeValue: 'cmd-toggle-command-line',
-                  inactiveValue: 'cmd-toggle-command-line',
-                  labelWrapLines: 2,
-                  labelWrapWidth: 'max-content'
+                  inactiveValue: 'cmd-toggle-command-line'
                 }
               },
+              {
+                id: 'cmd-toggle-status-bar',
+                type: 'toggle',
+                label: t('main.ribbon.command.statusBar'),
+                tooltip: ribbonTooltips.statusBar,
+                size: 'small',
+                props: {
+                  modelValue: statusBarVisible,
+                  activeIcon: statusBar,
+                  inactiveIcon: statusBar,
+                  activeLabel: t('main.ribbon.command.statusBar'),
+                  inactiveLabel: t('main.ribbon.command.statusBar'),
+                  activeValue: 'cmd-toggle-status-bar',
+                  inactiveValue: 'cmd-toggle-status-bar'
+                }
+              }
+            ]
+          },
+          {
+            id: 'view-interface-secondary',
+            layout: 'column',
+            rows: 3,
+            items: [
               {
                 id: 'cmd-toggle-layout-tabs',
                 type: 'toggle',
                 label: t('main.ribbon.command.layoutTabs'),
                 tooltip: ribbonTooltips.layoutTabs,
-                size: 'large',
+                size: 'small',
                 props: {
                   modelValue: layoutTabVisible,
                   activeIcon: layoutTabs,
@@ -3403,9 +3432,23 @@ const buildBaseTabs = (
                   activeLabel: t('main.ribbon.command.layoutTabs'),
                   inactiveLabel: t('main.ribbon.command.layoutTabs'),
                   activeValue: 'cmd-toggle-layout-tabs',
-                  inactiveValue: 'cmd-toggle-layout-tabs',
-                  labelWrapLines: 2,
-                  labelWrapWidth: 'max-content'
+                  inactiveValue: 'cmd-toggle-layout-tabs'
+                }
+              },
+              {
+                id: 'cmd-toggle-shortcut-toolbar',
+                type: 'toggle',
+                label: t('main.ribbon.command.shortCutToolbar'),
+                tooltip: ribbonTooltips.shortCutToolbar,
+                size: 'small',
+                props: {
+                  modelValue: shortCutToolbarVisible,
+                  activeIcon: shortCutToolbar,
+                  inactiveIcon: shortCutToolbar,
+                  activeLabel: t('main.ribbon.command.shortCutToolbar'),
+                  inactiveLabel: t('main.ribbon.command.shortCutToolbar'),
+                  activeValue: 'cmd-toggle-shortcut-toolbar',
+                  inactiveValue: 'cmd-toggle-shortcut-toolbar'
                 }
               }
             ]
@@ -3441,6 +3484,8 @@ const ribbonData = computed(() => {
   const ucsIconVisible = isUcsIconVisible.value
   const toolbarVisible = features.isShowToolbar
   const commandLineVisible = features.isShowCommandLine
+  const shortCutToolbarVisible = features.isShowShortCutToolbar
+  const statusBarVisible = isStatusBarVisible.value
   const layoutTabVisible = isLayoutTabVisible.value
   // Rebuild when compact viewport disables the command-line toggle.
   isSmallViewport.value
@@ -3633,6 +3678,8 @@ const ribbonData = computed(() => {
     ucsIconVisible,
     toolbarVisible,
     commandLineVisible,
+    shortCutToolbarVisible,
+    statusBarVisible,
     layoutTabVisible,
     namedViewNames
   )
@@ -3768,7 +3815,20 @@ const handleRibbonItemClick = (payload: {
     if (isSmallViewport.value) return
     const next = !features.isShowCommandLine
     features.isShowCommandLine = next
-    AcApSettingManager.instance.isShowCommandLine = next
+    acapSetCommandLineVisible(next)
+    return
+  }
+  if (payload.itemId === 'cmd-toggle-shortcut-toolbar') {
+    const next = !features.isShowShortCutToolbar
+    features.isShowShortCutToolbar = next
+    acapSetShortCutToolbarVisible(next)
+    return
+  }
+  if (payload.itemId === 'cmd-toggle-status-bar') {
+    const db = AcApDocManager.instance.curDocument?.database
+    if (!db) return
+    const next = isStatusBarVisible.value ? 0 : 1
+    AcDbSysVarManager.instance().setVar(AcDbSystemVariables.STATUSBAR, next, db)
     return
   }
   if (payload.itemId === 'cmd-toggle-layout-tabs') {

@@ -747,8 +747,13 @@ const closeNotificationCenter = () => {
   top: var(--ml-header-height);
   left: 0;
   right: 0;
-  bottom: var(--ml-status-bar-height);
+  /* Collapse to the viewport bottom when STATUSBAR hides the footer. */
+  bottom: 0;
   min-height: 0;
+}
+
+.ml-cad-layout:has(.ml-status-bar) .ml-cad-main {
+  bottom: var(--ml-status-bar-height);
 }
 
 .ml-cad-footer {

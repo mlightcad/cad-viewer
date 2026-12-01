@@ -1029,14 +1029,21 @@ export class AcTrView2d extends AcEdBaseView {
     // such as the canvas or the entire document. This can interfere with other event listeners you
     // add, including the keydown event. Scope to this view's container so host-page shortcuts
     // (and post-destroy key presses) are not captured.
+    // Capture phase so Ctrl+9 still reaches us when focus is in viewer chrome
+    // (ribbon / status bar) outside the canvas container.
     document.addEventListener(
       'keydown',
       (e: KeyboardEvent) => {
         if (!this.isActiveManagedView()) return
+        if (AcEdViewKeyHandler.isCommandLineToggleShortcut(e)) {
+          if (!this.isCommandLineToggleEventAllowed(e)) return
+          this._keyHandler.handleKeyDown(e)
+          return
+        }
         if (!this.isShortcutEventInsideViewer(e)) return
         this._keyHandler.handleKeyDown(e)
       },
-      { signal: viewDomSignal }
+      { capture: true, signal: viewDomSignal }
     )
     this._onLayoutSwitched = args => {
       if (!this.isActiveManagedView()) return
@@ -3707,6 +3714,30 @@ export class AcTrView2d extends AcEdBaseView {
     }
     const active = document.activeElement
     return active instanceof Node && this.container.contains(active)
+  }
+
+  /**
+   * AutoCAD Ctrl+9 is app-wide: allow it when focus is on the page body, the
+   * canvas/command line, or viewer chrome that wraps the canvas (ribbon /
+   * status bar). Skip only when focus is in an unrelated host-page field.
+   */
+  private isCommandLineToggleEventAllowed(e: KeyboardEvent): boolean {
+    if (this.isShortcutEventInsideViewer(e)) return true
+
+    const active = document.activeElement
+    if (
+      !active ||
+      active === document.body ||
+      active === document.documentElement
+    ) {
+      return true
+    }
+
+    const shell =
+      this.container.closest('.ml-cad-layout') ??
+      this.container.closest('.ml-cad-viewer-container') ??
+      this.container.parentElement
+    return !!(shell && active instanceof Node && shell.contains(active))
   }
 
   /**

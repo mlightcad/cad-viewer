@@ -402,6 +402,8 @@ export default {
       restoreView: 'استعادة عرض مسمى محفوظ في الرسم.',
       toolbar: 'إظهار أشرطة الأدوات أو إخفاؤها.',
       commandLine: 'إظهار سطر الأوامر أو إخفاؤه.',
+      shortCutToolbar: 'إظهار شريط أدوات الاختصار العائم أو إخفاؤه.',
+      statusBar: 'إظهار شريط الحالة أو إخفاؤه (STATUSBAR).',
       layoutTabs:
         'إظهار علامات تبويب النموذج والتخطيط أو إخفاؤها (LAYOUTTAB).',
       propertyColor: 'حدد لون العناصر الجديدة أو العناصر المحددة.',
@@ -544,9 +546,11 @@ export default {
       ucs: 'UCS',
       namedUcs: 'UCS\nمسمى',
       restoreView: 'استعادة\nالعرض',
-      toolbar: 'شريط\nالأدوات',
-      commandLine: 'سطر\nالأوامر',
-      layoutTabs: 'علامات تبويب\nالتخطيط'
+      toolbar: 'شريط الأدوات',
+      commandLine: 'سطر الأوامر',
+      shortCutToolbar: 'شريط أدوات الاختصار',
+      statusBar: 'شريط الحالة',
+      layoutTabs: 'علامات تبويب التخطيط'
     }
   },
   bsearch: {
