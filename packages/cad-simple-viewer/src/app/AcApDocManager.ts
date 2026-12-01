@@ -11,7 +11,10 @@ import {
 import { FontManager } from '@mlightcad/mtext-renderer'
 import { AcTrMTextRenderer } from '@mlightcad/three-renderer'
 
-import { acapGetDrawStyleSessionAccessory } from '../command/AcApDrawStyleSession.js'
+import {
+  acapGetDrawStyleSessionAccessory,
+  acapInstallDrawStyleSessionAccessory
+} from '../command/AcApDrawStyleSession.js'
 import { AcApShadeModeCmd } from '../command/AcApShadeModeCmd.js'
 import { AcApUcsiconCmd } from '../command/AcApUcsiconCmd.js'
 import { AcApVsCurrentCmd } from '../command/AcApVsCurrentCmd.js'
@@ -1108,6 +1111,14 @@ export class AcApDocManager {
           width: Math.max(1, container.clientWidth),
           height: Math.max(1, container.clientHeight)
         })
+      })
+      // Each viewer owns its chrome. Install the same draw-style session
+      // accessory (and its floating shortcut toolbar) the main view gets, so
+      // side-by-side panes show and hide their shortcut toolbar together via
+      // the shared setting, mirroring the command line.
+      acapInstallDrawStyleSessionAccessory({
+        view: this._splitView,
+        commandManager: this._commandManager
       })
     } else if (this._splitView.container !== container) {
       container.appendChild(this._splitView.container)
