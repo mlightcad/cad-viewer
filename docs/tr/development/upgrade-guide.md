@@ -6,6 +6,10 @@ title: 'cad-simple-viewer ve cad-editor Yükseltme'
 
 Bu kılavuz, `@mlightcad/cad-simple-viewer` ve `@mlightcad/cad-editor` paketlerinin güvenli şekilde nasıl yükseltileceğini açıklar — neden tek başlarına yükseltilemeyeceklerini, hangi ilgili paketlerin birlikte hareket etmesi gerektiğini ve belirli bir sürüm için doğru uyumlu sürüm kümesini belirlemenin iki güvenilir yolunu.
 
+## 1.9.0: Gezinme ve UCS tercihleri
+
+Bu sürüm `AcApSettings.navigationQuality` tercihini ve `AcApSettingManager.configure({ defaults })` ile ana bilgisayar varsayılanlarını ekler. Mevcut ana bilgisayarlar için geçiş gerekmez: yerleşik varsayılanlar otomatik uygulanır, kullanıcı tercihleri ana bilgisayar varsayılanlarına öncelik verir ve `AcTrView2d` içindeki yeni serbest yörünge yöntemleri eklemelidir. Ana bilgisayar varsayılanlarını `AcApSettingManager.instance` öğesine ilk erişimden önce yapılandırın.
+
 ::: info Eklenti arayüzü `AcApUiRegistry` üzerinden gelir
 Bu değişikliği içeren sürümden itibaren, bir eklentiye ait şerit grupları, Dosya → Dışa Aktar satırları, basit UI araç çubuğu düğmeleri ve palet sekmeleri o eklentinin `/register` modülü tarafından **`AcApUiRegistry`** ile bildirilir. Barındıran yalnızca kayıtlı olanı çizer. Kurulu olmayan paket arayüz eklemez.
 

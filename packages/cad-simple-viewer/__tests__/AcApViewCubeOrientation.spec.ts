@@ -39,17 +39,9 @@ describe('AcApViewCubeOrientation', () => {
     expect(front.up.z).toBeCloseTo(1)
   })
 
-  test('home is southwest isometric', () => {
+  test('home defaults to the top view', () => {
     const home = acapViewCubeHomeOrientation()
-    expect(home.directionFromTarget.x).toBeLessThan(0)
-    expect(home.directionFromTarget.y).toBeLessThan(0)
-    expect(home.directionFromTarget.z).toBeGreaterThan(0)
-    const len = Math.hypot(
-      home.directionFromTarget.x,
-      home.directionFromTarget.y,
-      home.directionFromTarget.z
-    )
-    expect(len).toBeCloseTo(1)
+    expect(home).toEqual(acapViewCubeFaceOrientation('top'))
   })
 
   test('matchPart recognizes TOP and SW corner', () => {
@@ -79,7 +71,9 @@ describe('AcApViewCubeOrientation', () => {
   })
 
   test('yaw about world Z preserves elevation and changes bearing', () => {
-    const iso = acapViewCubeHomeOrientation()
+    const iso = acapViewCubeOrientationFromDirection(
+      acapViewCubeVec(-1, -1, 1)
+    )!
     const yawed = acapViewCubeYawAboutWorldZ(iso, Math.PI / 2)
     expect(yawed.directionFromTarget.z).toBeCloseTo(
       iso.directionFromTarget.z,
@@ -132,9 +126,11 @@ describe('AcApViewCubeOrientation', () => {
   })
 
   test('face label matrix skews under SW isometric', () => {
-    const home = acapViewCubeHomeOrientation()
-    const front = acapViewCubeFaceLabelMatrix('front', home, 60, 60, 22)!
-    const right = acapViewCubeFaceLabelMatrix('right', home, 60, 60, 22)!
+    const iso = acapViewCubeOrientationFromDirection(
+      acapViewCubeVec(-1, -1, 1)
+    )!
+    const front = acapViewCubeFaceLabelMatrix('front', iso, 60, 60, 22)!
+    const right = acapViewCubeFaceLabelMatrix('right', iso, 60, 60, 22)!
     expect(front).not.toBeNull()
     expect(right).not.toBeNull()
     // Angled faces: off-diagonal terms present (not axis-aligned flat text).
@@ -165,10 +161,12 @@ describe('AcApViewCubeOrientation', () => {
   })
 
   test('cardinal click yaws isometric without changing elevation', () => {
-    const home = acapViewCubeHomeOrientation()
-    const next = acapViewCubeOrientationForCardinal(home, 'N', 0)
+    const iso = acapViewCubeOrientationFromDirection(
+      acapViewCubeVec(-1, -1, 1)
+    )!
+    const next = acapViewCubeOrientationForCardinal(iso, 'N', 0)
     expect(next.directionFromTarget.z).toBeCloseTo(
-      home.directionFromTarget.z,
+      iso.directionFromTarget.z,
       5
     )
     // Looking toward +Y (north): horizontal look-from is −Y → dir.y < 0.

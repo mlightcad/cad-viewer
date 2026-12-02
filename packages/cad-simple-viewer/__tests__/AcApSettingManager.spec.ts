@@ -58,6 +58,26 @@ describe('migrateStoredSettings', () => {
       migrated: true
     })
   })
+
+  it('migrates the former navigation performance setting', () => {
+    expect(migrateStoredSettings({ navigationPerformance: false })).toEqual({
+      settings: { navigationQuality: 'quality' },
+      migrated: true
+    })
+  })
+
+  it('removes obsolete UCS preferences without changing navigation quality', () => {
+    expect(
+      migrateStoredSettings({
+        ucsIconVisible: false,
+        ucsIconOpacity: 0,
+        navigationQuality: 'balanced'
+      })
+    ).toEqual({
+      settings: { navigationQuality: 'balanced' },
+      migrated: true
+    })
+  })
 })
 
 describe('AcApSettingManager layers', () => {
@@ -82,7 +102,36 @@ describe('AcApSettingManager layers', () => {
     expect(settings.isShowCommandLine).toBe(true)
     expect(settings.isShowToolbar).toBe(true)
     expect(settings.isShowShortCutToolbar).toBe(true)
+    expect(settings.get('navigationQuality')).toBe('performance')
     expect(ls.getItem('settings')).toBeNull()
+  })
+
+  it('uses host defaults unless a user preference overrides them', () => {
+    ls.setItem('settings', JSON.stringify({ navigationQuality: 'balanced' }))
+    AcApSettingManager.configure({
+      defaults: { isShowStats: true, navigationQuality: 'quality' }
+    })
+    const settings = AcApSettingManager.instance
+    expect(settings.get('isShowStats')).toBe(true)
+    expect(settings.get('navigationQuality')).toBe('balanced')
+  })
+
+  it('removes old UCS visibility and opacity values from stored settings', () => {
+    ls.setItem(
+      'settings',
+      JSON.stringify({
+        ucsIconVisible: false,
+        ucsIconOpacity: 0,
+        navigationQuality: 'balanced'
+      })
+    )
+
+    const settings = AcApSettingManager.instance
+
+    expect(settings.get('navigationQuality')).toBe('balanced')
+    expect(JSON.parse(ls.getItem('settings')!)).toEqual({
+      navigationQuality: 'balanced'
+    })
   })
 
   it('persist:false does not write localStorage', () => {

@@ -43,3 +43,17 @@ Displays a floating input box near the cursor. During command execution, you can
 ## Rubber Band Preview
 
 Almost all drawing commands show a real-time temporary preview line segment ("rubber band") from "the previous point" to "the current cursor" as you move the cursor, helping you judge direction and length.
+
+## 3D View and Orbit
+
+In model space, turn on the status-bar **Orbit** button to enable free 3D navigation. The ViewCube remains available to choose standard views when Orbit is off; dragging it, rolling the view, and right-dragging on the canvas to freely rotate the camera require Orbit to be on. The middle button pans and the wheel zooms. Turning **Orbit** off returns to the XY plane and preserves the current XY center and zoom. Orbit is unavailable in paper space.
+
+ViewCube Home defaults to the top view; its menu can set the current view as Home.
+
+Right-click **Orbit** or use its adjacent arrow to choose a navigation detail level. **Performance** temporarily hides objects under 6 pixels while navigating; **Balanced** hides objects under 3 pixels; **Quality** keeps all details. Hidden objects return when navigation stops.
+
+The UCS icon is visible and pinned to the corner by default. Use **View → Coordinates → UCS Icon** in the ribbon to toggle it; the UCS manager and `UCSICON` command control its placement and other properties.
+
+Corner placement keeps all axes and labels inside the viewport during orbit. When displaying the icon at the UCS origin, it falls back to the lower-left corner if the complete icon would cross a viewport edge.
+
+The demo can set the default navigation quality with `VITE_NAVIGATION_QUALITY=performance|balanced|quality`. Saved user preferences take precedence.

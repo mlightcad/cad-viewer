@@ -8,6 +8,7 @@ jest.mock('three/examples/jsm/libs/stats.module', () => ({
 }))
 
 import { AcTrMTextRenderer, AcTrRenderer } from '@mlightcad/three-renderer'
+import * as THREE from 'three'
 
 import { AcTrView2d } from '../src/view'
 import { AcTrLayoutView } from '../src/view/AcTrLayoutView'
@@ -104,6 +105,43 @@ describe('AcTrView2d regen keeps layout cameras', () => {
     jest
       .spyOn(AcTrMTextRenderer.getInstance(), 'resetMeshGlyphBatch')
       .mockImplementation(() => {})
+  })
+
+  describe('AcTrView2d orbit pivot', () => {
+    it('uses the rendered 3D bounds of the selection and falls back to the view target', () => {
+      const view = Object.create(AcTrView2d.prototype) as AcTrView2d
+      const bounds = new THREE.Box3(
+        new THREE.Vector3(10, 20, 30),
+        new THREE.Vector3(30, 60, 90)
+      )
+      const computeEntityPreviewBoundsBox = jest.fn(() => bounds)
+      const setFreeOrbitEnabled = jest.fn()
+      Object.defineProperty(view, 'selectionSet', {
+        value: { ids: ['solid'] }
+      })
+      Object.defineProperty(view, 'canOrbit', { value: true })
+      Object.assign(view, {
+        _layoutViewManager: {
+          activeLayoutView: {
+            orbitTarget: new THREE.Vector3(1, 2, 3),
+            freeOrbitEnabled: false,
+            setFreeOrbitEnabled
+          }
+        },
+        _scene: { activeLayout: { computeEntityPreviewBoundsBox } },
+        events: { viewChanged: { dispatch: jest.fn() } }
+      })
+      const internal = view as unknown as {
+        getViewCubeOrbitPivot: () => { x: number; y: number; z: number }
+      }
+
+      expect(internal.getViewCubeOrbitPivot()).toEqual({ x: 20, y: 40, z: 60 })
+      expect(computeEntityPreviewBoundsBox).toHaveBeenCalledWith(['solid'])
+      bounds.makeEmpty()
+      expect(internal.getViewCubeOrbitPivot()).toEqual({ x: 1, y: 2, z: 3 })
+      view.setFreeOrbitEnabled(true)
+      expect(setFreeOrbitEnabled).toHaveBeenCalledWith(true, undefined)
+    })
   })
 
   afterEach(() => {

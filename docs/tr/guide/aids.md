@@ -43,3 +43,17 @@ Kutupsal izleme ve dik mod karşılıklıdır: dik mod açıldığında kutupsal
 ## Lastik Bant Önizleme
 
 Neredeyse tüm çizim komutları, imleci hareket ettirdiğinizde "önceki nokta" ile "geçerli imleç" arasında geçici bir önizleme çizgi parçası (lastik bant) gösterir; bu, yön ve uzunluğu değerlendirmenize yardımcı olur.
+
+## 3B görünüm ve yörünge
+
+Model alanında serbest 3B gezinmeyi etkinleştirmek için durum çubuğundaki **Orbit** düğmesini açın. Orbit kapalıyken de ViewCube ile standart görünümler seçilebilir; ancak ViewCube'ü sürüklemek, görünümü döndürmek ve kamerayı serbestçe döndürmek için tuvali sağ tuşla sürüklemek Orbit'in açık olmasını gerektirir. Orta tuş görünümü kaydırır, tekerlek yakınlaştırır. **Orbit** kapatıldığında geçerli XY merkezi ve yakınlaştırma korunarak XY düzlemine dönülür. Yörünge kağıt alanında kullanılamaz.
+
+ViewCube giriş görünümü varsayılan olarak üst görünümdür; menüsünden geçerli görünümü giriş olarak ayarlayabilirsiniz.
+
+Gezinme ayrıntı düzeyini seçmek için **Orbit** düğmesine sağ tıklayın veya yanındaki oku kullanın. **Performans** gezinme sırasında 6 pikselden küçük nesneleri, **Dengeli** 3 pikselden küçük nesneleri geçici olarak gizler; **Kalite** tüm ayrıntıları korur. Gezinme bittiğinde gizlenen nesneler geri yüklenir.
+
+UCS simgesi varsayılan olarak görünür ve köşeye sabitlenir. Şeritteki **Görünüm → Koordinatlar → UCS simgesi** ile simgeyi açıp kapatın; UCS yöneticisi ve `UCSICON` komutu konumunu ve diğer özelliklerini kontrol eder.
+
+Köşeye sabitleme, yörünge dönüşü sırasında tüm eksenleri ve etiketleri görünüm alanında tutar. Simge UCS başlangıç noktasında gösterilirken herhangi bir bölümü görünüm alanının kenarını aşacaksa sol alt köşeye taşınır.
+
+Demonun varsayılan gezinme kalitesi `VITE_NAVIGATION_QUALITY=performance|balanced|quality` ile ayarlanabilir. Kaydedilmiş kullanıcı tercihleri önceliklidir.

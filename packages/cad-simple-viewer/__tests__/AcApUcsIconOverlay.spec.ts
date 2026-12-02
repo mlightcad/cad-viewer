@@ -12,12 +12,14 @@ const mockDisplayFrame = {
   xAxis: { x: 1, y: 0, z: 0 },
   yAxis: { x: 0, y: 1, z: 0 }
 }
+let mockIconAtOrigin = true
+let mockIconOn = true
 
 jest.mock('../src/service/AcApUcsService', () => ({
   AcApUcsService: {
     getIconSettings: () => ({
-      on: true,
-      atOrigin: true,
+      on: mockIconOn,
+      atOrigin: mockIconAtOrigin,
       applyToAllActiveViewports: false,
       allowSelectingIcon: false
     }),
@@ -68,6 +70,53 @@ function createView(options: {
 }
 
 describe('AcApUcsIconOverlay', () => {
+  beforeEach(() => {
+    mockIconOn = true
+    mockIconAtOrigin = true
+    mockDisplayFrame.xAxis = { x: 1, y: 0, z: 0 }
+    mockDisplayFrame.yAxis = { x: 0, y: 1, z: 0 }
+  })
+
+  test.each([
+    ['pinned', false, 400, 300],
+    ['offscreen origin', true, -100, 300],
+    ['origin near the left edge', true, 10, 300],
+    ['origin near the right edge', true, 790, 300],
+    ['origin near the top edge', true, 400, 10],
+    ['origin near the bottom edge', true, 400, 590]
+  ] as const)(
+    'keeps the complete icon inside the viewport with %s',
+    (_name, atOrigin, originX, originY) => {
+      mockIconAtOrigin = atOrigin
+      mockDisplayFrame.xAxis = { x: -1, y: 0, z: 0 }
+      mockDisplayFrame.yAxis = { x: 0, y: -1, z: 0 }
+      const host = document.createElement('div')
+      document.body.appendChild(host)
+      const overlay = new AcApUcsIconOverlay(host)
+      const view = createView({
+        hasLayoutView: true,
+        worldToScreen: p => new AcGePoint2d(originX + p.x, originY - p.y)
+      })
+
+      overlay.update(view)
+
+      const g = overlay.geometry!
+      expect(g.left).toBe(16)
+      expect(g.top + g.size).toBe(view.height - 16)
+      expect(g.left + g.size).toBeLessThanOrEqual(view.width - 16)
+      expect(g.top).toBeGreaterThanOrEqual(16)
+      for (const tip of [g.xTip, g.yTip, g.zTip].filter(tip => tip != null)) {
+        expect(tip.x).toBeGreaterThanOrEqual(16)
+        expect(tip.x).toBeLessThanOrEqual(view.width - 16)
+        expect(tip.y).toBeGreaterThanOrEqual(16)
+        expect(tip.y).toBeLessThanOrEqual(view.height - 16)
+      }
+
+      overlay.dispose()
+      host.remove()
+    }
+  )
+
   test('stays below the floating command line in the stacking order', () => {
     const host = document.createElement('div')
     document.body.appendChild(host)
@@ -119,6 +168,30 @@ describe('AcApUcsIconOverlay', () => {
     ) as SVGLineElement
     expect(zLine.style.display).toBe('none')
     expect(overlay.geometry!.zTip).toBeNull()
+    expect(overlay.geometry!.origin.x).toBe(400)
+    expect(overlay.geometry!.origin.y).toBe(300)
+    overlay.dispose()
+    host.remove()
+  })
+
+  test('tracks the UCS service visibility when toggled off and back on', () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const overlay = new AcApUcsIconOverlay(host)
+    const view = createView({ hasLayoutView: true })
+
+    overlay.update(view)
+    expect(overlay.element.style.display).toBe('block')
+
+    mockIconOn = false
+    overlay.update(view)
+    expect(overlay.element.style.display).toBe('none')
+    expect(overlay.geometry).toBeNull()
+
+    mockIconOn = true
+    overlay.update(view)
+    expect(overlay.element.style.display).toBe('block')
+    expect(overlay.geometry).not.toBeNull()
     overlay.dispose()
     host.remove()
   })
@@ -176,9 +249,7 @@ describe('AcApUcsIconOverlay', () => {
     expect(g.yTip.y).toBeGreaterThanOrEqual(g.top + margin)
     expect(g.yTip.y).toBeLessThanOrEqual(g.top + g.size - margin)
 
-    const xLabel = host.querySelector(
-      '.ml-ucs-icon text'
-    ) as SVGTextElement
+    const xLabel = host.querySelector('.ml-ucs-icon text') as SVGTextElement
     const lx = Number(xLabel.getAttribute('x'))
     const ly = Number(xLabel.getAttribute('y'))
     expect(lx).toBeGreaterThanOrEqual(margin)
@@ -209,9 +280,9 @@ describe('AcApUcsIconOverlay', () => {
     expect(overlay.hitTest(geometry!.origin.x, geometry!.origin.y)).toBe(true)
     expect(overlay.hitTest(0, 0)).toBe(false)
     // Axis hover is tighter than the bounding-box selection hit.
-    expect(
-      overlay.hitTestAxes(geometry!.origin.x, geometry!.origin.y)
-    ).toBe(true)
+    expect(overlay.hitTestAxes(geometry!.origin.x, geometry!.origin.y)).toBe(
+      true
+    )
     expect(overlay.hitTestAxes(geometry!.xTip.x, geometry!.xTip.y)).toBe(true)
     expect(overlay.hitTestAxes(geometry!.yTip.x, geometry!.yTip.y)).toBe(true)
     // Far corner of the triad box — still a box hit, but not on an axis.

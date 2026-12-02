@@ -65,7 +65,7 @@ export interface AcApUcsListItem {
 export interface AcApUcsIconSettings {
   /** **UCSICON** on — show the UCS icon. */
   on: boolean
-  /** **UCSICON** origin bit — place icon at the UCS origin when possible. */
+  /** Place the icon at the UCS origin when possible during this session. */
   atOrigin: boolean
   /**
    * Dialog-only: when applying icon settings, write every active VPORT
@@ -129,6 +129,7 @@ const previousStacks = new WeakMap<
 const sessionFrames = new WeakMap<AcDbDatabase, Map<SpaceKey, AcApUcsFrame>>()
 /** Dialog-only: apply UCSICON changes to every active VPORT (not a sysvar). */
 const applyIconToAllByDb = new WeakMap<AcDbDatabase, boolean>()
+const iconOverridesByDb = new WeakMap<AcDbDatabase, Set<string>>()
 
 const DEFAULT_ICON_APPEARANCE: AcApUcsIconAppearance = {
   sizePercent: 50,
@@ -837,7 +838,7 @@ export class AcApUcsService {
     if (!db) {
       return {
         on: true,
-        atOrigin: true,
+        atOrigin: false,
         applyToAllActiveViewports: applyToAll,
         allowSelectingIcon: allowSelecting
       }
@@ -845,25 +846,16 @@ export class AcApUcsService {
 
     const vport = db.tables.viewportTable.getActiveVport()
     if (vport) {
-      // ObjectARX: UCSICON lives on VPORT as iconEnabled / iconAtOrigin.
-      // Many R14-era drawings leave group 74 at 0 while other status bits are
-      // set — treat that as AutoCAD's default (on at origin), not off.
-      const packed =
-        typeof vport.getUcsIconSysVar === 'function'
-          ? vport.getUcsIconSysVar()
-          : vport.ucsIconSetting
       const flags = vport.standardFlag
-      if (packed === 0 && (flags & UCS_ICON_VISIBLE_FLAG) === 0) {
-        return {
-          on: true,
-          atOrigin: true,
-          applyToAllActiveViewports: applyToAll,
-          allowSelectingIcon: allowSelecting
-        }
-      }
+      const overridden =
+        iconOverridesByDb.get(db)?.has(String(vport.objectId)) === true
       return {
-        on: vport.iconEnabled || (flags & UCS_ICON_VISIBLE_FLAG) !== 0,
-        atOrigin: vport.iconAtOrigin || (flags & UCS_ICON_ORIGIN_FLAG) !== 0,
+        on: overridden
+          ? vport.iconEnabled || (flags & UCS_ICON_VISIBLE_FLAG) !== 0
+          : true,
+        atOrigin:
+          overridden &&
+          (vport.iconAtOrigin || (flags & UCS_ICON_ORIGIN_FLAG) !== 0),
         applyToAllActiveViewports: applyToAll,
         allowSelectingIcon: allowSelecting
       }
@@ -871,10 +863,23 @@ export class AcApUcsService {
 
     return {
       on: true,
-      atOrigin: true,
+      atOrigin: false,
       applyToAllActiveViewports: applyToAll,
       allowSelectingIcon: allowSelecting
     }
+  }
+
+  /** Resynchronizes icon preferences after a direct UCSICON system-variable write. */
+  static syncIconSettingsFromSysVar(database: AcDbDatabase): void {
+    const vport = database.tables.viewportTable.getActiveVport()
+    if (!vport) return
+    let overrides = iconOverridesByDb.get(database)
+    if (!overrides) {
+      overrides = new Set()
+      iconOverridesByDb.set(database, overrides)
+    }
+    overrides.add(String(vport.objectId))
+    this.events.ucsChanged.dispatch({ database })
   }
 
   static setIconSettings(
@@ -892,6 +897,7 @@ export class AcApUcsService {
       db
     )
 
+    const changedViewports: string[] = []
     acapRunServiceEdit(db, UCS_EDIT_LABEL, () => {
       const applyToVport = (vport: AcDbViewportTableRecord) => {
         const opened =
@@ -901,6 +907,7 @@ export class AcApUcsService {
         // Same storage SETVAR UCSICON reads/writes on VPORT *Active.
         opened.iconEnabled = settings.on
         opened.iconAtOrigin = settings.atOrigin
+        changedViewports.push(String(vport.objectId))
       }
 
       applyToVport(db.ensureActiveVport())
@@ -912,6 +919,14 @@ export class AcApUcsService {
       }
     })
 
+    let overrides = iconOverridesByDb.get(db)
+    if (!overrides) {
+      overrides = new Set()
+      iconOverridesByDb.set(db, overrides)
+    }
+    for (const id of changedViewports) {
+      overrides.add(id)
+    }
     this.events.ucsChanged.dispatch({ database: db })
   }
 

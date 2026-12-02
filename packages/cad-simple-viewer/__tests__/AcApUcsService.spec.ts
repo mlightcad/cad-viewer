@@ -1,5 +1,6 @@
 import {
   AcDbDatabase,
+  acdbHostApplicationServices,
   AcDbSystemVariables,
   AcDbSysVarManager,
   AcDbUcsTableRecord,
@@ -278,7 +279,6 @@ describe('AcApUcsService', () => {
   test('getIconSettings returns defaults when no database is available', () => {
     // AcTrView2d constructs the UCS icon controller before DocManager sets
     // workingDatabase; the host getter throws in that window.
-    const { acdbHostApplicationServices } = require('@mlightcad/data-model')
     const services = acdbHostApplicationServices()
     const original = Object.getOwnPropertyDescriptor(
       Object.getPrototypeOf(services),
@@ -295,10 +295,11 @@ describe('AcApUcsService', () => {
     try {
       expect(AcApUcsService.getIconSettings()).toEqual({
         on: true,
-        atOrigin: true,
+        atOrigin: false,
         applyToAllActiveViewports: false,
         allowSelectingIcon: true
       })
+
       expect(() =>
         AcApUcsService.setIconSettings({
           on: false,
@@ -316,6 +317,41 @@ describe('AcApUcsService', () => {
         )
       }
     }
+  })
+
+  test('ribbon-style visibility toggles share the UCS viewport settings', () => {
+    const active = db.ensureActiveVport()
+    const toggle = () => {
+      const settings = AcApUcsService.getIconSettings(db)
+      AcApUcsService.setIconSettings({ ...settings, on: !settings.on }, db)
+    }
+    toggle()
+
+    expect(AcApUcsService.getIconSettings(db).on).toBe(false)
+    expect(active.iconEnabled).toBe(false)
+    expect(active.iconAtOrigin).toBe(false)
+
+    toggle()
+    expect(AcApUcsService.getIconSettings(db).on).toBe(true)
+    expect(active.iconEnabled).toBe(true)
+    expect(active.iconAtOrigin).toBe(false)
+  })
+
+  test('honors a UCSICON system-variable change for the active VPORT', () => {
+    const active = db.ensureActiveVport()
+
+    expect(AcApUcsService.getIconSettings(db)).toMatchObject({
+      on: true,
+      atOrigin: false
+    })
+
+    active.setUcsIconSysVar(2)
+    AcApUcsService.syncIconSettingsFromSysVar(db)
+
+    expect(AcApUcsService.getIconSettings(db)).toMatchObject({
+      on: false,
+      atOrigin: true
+    })
   })
 
   test('display preview frame overrides getDisplayFrame until cleared', () => {

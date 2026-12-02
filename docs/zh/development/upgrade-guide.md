@@ -6,6 +6,10 @@ title: '升级 cad-simple-viewer 和 cad-editor'
 
 本指南介绍如何安全地升级 `@mlightcad/cad-simple-viewer` 和 `@mlightcad/cad-editor`——为什么它们不能单独升级、哪些相关包必须一起迁移，以及两种可靠的方法来确定任意给定版本的正确兼容版本集。
 
+## 1.9.0：导航与 UCS 偏好设置
+
+此版本新增设置 `AcApSettings.navigationQuality`，并支持通过 `AcApSettingManager.configure({ defaults })` 指定宿主默认值。现有宿主无需迁移：系统会自动应用内置默认值，用户偏好优先于宿主默认值；`AcTrView2d` 的自由环绕方法为增量 API。请在首次访问 `AcApSettingManager.instance` 前配置宿主默认值。
+
 ::: info 插件界面改由 `AcApUiRegistry` 提供
 从包含此变更的版本开始，属于插件的功能区组、文件 → 导出菜单、简易 UI 工具栏按钮和选项板标签，都由该插件的 `/register` 模块通过 **`AcApUiRegistry`** 声明。宿主只绘制已注册的内容。未安装的包不会出现对应界面。
 

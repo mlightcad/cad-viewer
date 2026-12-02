@@ -61,6 +61,15 @@ export default {
       showHint: 'AutoCAD 편집기 방식',
 
       curveQuality: '곡선 품질',
+      navigationQuality: '초점이동 및 궤도',
+      navigationPerformance: '성능 우선',
+      navigationBalanced: '균형',
+      navigationFullDetail: '품질 우선',
+      navigationPerformanceHint:
+        '탐색 중 작은 세부 사항을 숨기고 탐색이 끝나면 복원합니다',
+      navigationBalancedHint: '탐색 중 아주 작은 세부 사항만 숨깁니다',
+      navigationFullDetailHint:
+        '초점이동 및 궤도 작업 중에도 모든 세부 사항을 표시합니다',
       curveDraft: '메모리 절약',
       curveDraftHint: '정점 수가 적고 파일이 작음',
       curveStandard: '표준',

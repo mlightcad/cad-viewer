@@ -61,6 +61,16 @@ export default {
       showHint: 'AutoCAD düzenleyici semantiği',
 
       curveQuality: 'Eğri kalitesi',
+      navigationQuality: 'Kaydırma ve yörünge',
+      navigationPerformance: 'Performans',
+      navigationBalanced: 'Dengeli',
+      navigationFullDetail: 'Kalite',
+      navigationPerformanceHint:
+        'Gezinme sırasında küçük ayrıntıları gizler, durunca geri getirir',
+      navigationBalancedHint:
+        'Gezinme sırasında yalnızca çok küçük ayrıntıları gizler',
+      navigationFullDetailHint:
+        'Kaydırma ve yörünge hareketi sırasında tüm ayrıntıları korur',
       curveDraft: 'Bellek',
       curveDraftHint: 'Daha az tepe noktası, daha küçük dosyalar',
       curveStandard: 'Standart',

@@ -483,15 +483,15 @@ export default {
         'Vytvoří nový pojmenovaný pohled z aktuálního zobrazení nebo okna.',
       viewManager:
         'Otevře Správce pohledů pro vytváření, obnovení a odstraňování pojmenovaných pohledů.',
-      ucsIcon: 'Ovládá viditelnost, umístění, vzhled a vybíratelnost ikony USS.',
+      ucsIcon:
+        'Ovládá viditelnost, umístění, vzhled a vybíratelnost ikony USS.',
       ucs: 'Nastaví počátek a orientaci aktuálního uživatelského souřadnicového systému.',
       namedUcs: 'Spravuje pojmenované definice USS a nastavení ikony USS.',
       restoreView: 'Obnoví pojmenovaný pohled uložený ve výkresu.',
       toolbar: 'Zobrazí nebo skryje panely nástrojů.',
       commandLine: 'Zobrazí nebo skryje příkazový řádek.',
       statusBar: 'Zobrazí nebo skryje stavový řádek (STATUSBAR).',
-      layoutTabs:
-        'Zobrazí nebo skryje karty Model a rozvržení (LAYOUTTAB).',
+      layoutTabs: 'Zobrazí nebo skryje karty Model a rozvržení (LAYOUTTAB).',
       viewCubeCompass: 'Zobrazí nebo skryje kompas ViewCube.',
       propertyColor: 'Nastaví barvu nových nebo vybraných objektů.',
       propertyLineType: 'Nastaví typ čáry nových nebo vybraných objektů.',
@@ -836,6 +836,21 @@ export default {
     }
   },
   statusBar: {
+    navigationQuality: {
+      title: 'Kvalita posunu a orbitu',
+      rightClick: 'Pravým tlačítkem zobrazíte volby posunu a orbitu',
+      selected: '{level} (vybráno)',
+      performance: 'Výkon',
+      balanced: 'Vyvážené',
+      quality: 'Kvalita',
+      performanceHint: 'Při navigaci skryje objekty menší než 6 pixelů',
+      balancedHint: 'Při navigaci skryje objekty menší než 3 pixely',
+      qualityHint: 'Při navigaci zachová všechny detaily'
+    },
+    orbitMode: {
+      on: 'Ukončit 3D orbitální režim',
+      off: 'Zapnout 3D orbitální režim'
+    },
     setting: {
       tooltip: 'Nastavení zobrazení',
       commandLine: 'Příkazový řádek',

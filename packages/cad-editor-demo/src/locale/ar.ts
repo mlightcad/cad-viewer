@@ -61,6 +61,15 @@ export default {
       showHint: 'سلوك محرر AutoCAD',
 
       curveQuality: 'جودة المنحنيات',
+      navigationQuality: 'التحريك والدوران المداري',
+      navigationPerformance: 'الأداء',
+      navigationBalanced: 'متوازن',
+      navigationFullDetail: 'الجودة',
+      navigationPerformanceHint:
+        'إخفاء التفاصيل الصغيرة أثناء التنقل واستعادتها عند التوقف',
+      navigationBalancedHint: 'إخفاء التفاصيل الدقيقة جدًا فقط أثناء التنقل',
+      navigationFullDetailHint:
+        'الاحتفاظ بجميع التفاصيل أثناء التحريك والدوران المداري',
       curveDraft: 'ذاكرة',
       curveDraftHint: 'رؤوس أقل وملفات أصغر',
       curveStandard: 'قياسي',

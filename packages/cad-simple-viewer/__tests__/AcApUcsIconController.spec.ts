@@ -3,8 +3,8 @@
  */
 import { AcGePoint2d } from '@mlightcad/data-model'
 
-import { AcEdOpenMode } from '../src/editor/view/AcEdOpenMode'
 import type { AcEdBaseView } from '../src/editor/view/AcEdBaseView'
+import { AcEdOpenMode } from '../src/editor/view/AcEdOpenMode'
 import { AcApUcsIconController } from '../src/view/AcApUcsIconController'
 import { AcApUcsIconOverlay } from '../src/view/AcApUcsIconOverlay'
 

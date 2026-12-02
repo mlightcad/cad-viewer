@@ -407,15 +407,15 @@ export default {
       newView: 'Creates a new named view from the current display or a window.',
       viewManager:
         'Opens the View Manager to create, restore, and delete named views.',
-      ucsIcon: 'Controls the visibility, placement, appearance, and selectability of the UCS icon.',
+      ucsIcon:
+        'Controls the visibility, placement, appearance, and selectability of the UCS icon.',
       ucs: 'Sets the origin and orientation of the current user coordinate system.',
       namedUcs: 'Manages named UCS definitions and UCS icon settings.',
       restoreView: 'Restores a named view saved in the drawing.',
       toolbar: 'Shows or hides the toolbars.',
       commandLine: 'Shows or hides the command line.',
       statusBar: 'Shows or hides the status bar (STATUSBAR).',
-      layoutTabs:
-        'Shows or hides the Model and layout tabs (LAYOUTTAB).',
+      layoutTabs: 'Shows or hides the Model and layout tabs (LAYOUTTAB).',
       viewCubeCompass: 'Shows or hides the ViewCube compass.',
       propertyColor:
         'Set the color for newly created objects or selected entities.',
@@ -842,6 +842,21 @@ export default {
     }
   },
   statusBar: {
+    navigationQuality: {
+      title: 'Pan and orbit quality',
+      rightClick: 'Right-click for pan and orbit options',
+      selected: '{level} (selected)',
+      performance: 'Performance',
+      balanced: 'Balanced',
+      quality: 'Quality',
+      performanceHint: 'Hide objects under 6 pixels while navigating',
+      balancedHint: 'Hide objects under 3 pixels while navigating',
+      qualityHint: 'Keep all details while navigating'
+    },
+    orbitMode: {
+      on: 'Exit 3D orbit mode',
+      off: 'Enter 3D orbit mode'
+    },
     setting: {
       tooltip: 'Display Settings',
       commandLine: 'Command Line',

@@ -61,6 +61,14 @@ export default {
       showHint: 'AutoCAD editor semantics',
 
       curveQuality: 'Curve quality',
+      navigationQuality: 'Pan and orbit',
+      navigationPerformance: 'Performance',
+      navigationBalanced: 'Balanced',
+      navigationFullDetail: 'Quality',
+      navigationPerformanceHint:
+        'Hide small details during navigation; restore them when it stops',
+      navigationBalancedHint: 'Hide only very small details during navigation',
+      navigationFullDetailHint: 'Keep full detail while panning and orbiting',
       curveDraft: 'Memory',
       curveDraftHint: 'Fewer vertices, smaller files',
       curveStandard: 'Standard',
@@ -80,8 +88,7 @@ export default {
       exportDisable: 'Disable',
       exportDisableHint: 'Hide export commands and File menu items',
 
-      invalidFileType:
-        'Invalid file type. Please upload DWG or DXF files.'
+      invalidFileType: 'Invalid file type. Please upload DWG or DXF files.'
     }
   }
 }

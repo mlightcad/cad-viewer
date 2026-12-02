@@ -117,6 +117,12 @@ export class AcTrLayout {
   /** Grow-only WCS Z extent of rendered geometry; see {@link depthRange} */
   private _depthMin = Infinity
   private _depthMax = -Infinity
+  /** Full rendered bounds per entity; the spatial index only tracks XY. */
+  private readonly _entityBoxes3d = new Map<AcDbObjectId, THREE.Box3>()
+  private readonly _entityLayerBoxes3d = new Map<
+    AcDbObjectId,
+    Map<string, THREE.Box3>
+  >()
   /** Entity ids excluded from layout bounds (e.g. RAY/XLINE) */
   private _extentExcludedObjectIds: Set<AcDbObjectId>
   /** Map of layers indexed by layer name */
@@ -159,6 +165,8 @@ export class AcTrLayout {
     this._boxDirty = true
     this._extentExcludedObjectIds = new Set()
     this._layers = new Map()
+    this._entityBoxes3d.clear()
+    this._entityLayerBoxes3d.clear()
     this._insertLayerByObjectId = new Map()
     this._isLoaded = false
   }
@@ -277,11 +285,62 @@ export class AcTrLayout {
    * Geometry bounding boxes are cached on the (often shared block-template)
    * geometry, so this stays proportional to the geometry being added.
    */
-  private extendDepthRangeFromDrawables(entity: AcTrEntity) {
+  private extendDepthRangeFromDrawables(
+    entity: AcTrEntity
+  ): THREE.Box3 | undefined {
     // Lightweight test doubles are not scene-graph objects.
-    if (!(entity instanceof THREE.Object3D)) return
+    if (!(entity instanceof THREE.Object3D)) return undefined
     entity.updateMatrixWorld(true)
-    this.extendDepthRange(AcTrLayout._depthScratch.setFromObject(entity))
+    const bounds = AcTrLayout._depthScratch.setFromObject(entity).clone()
+    this.extendDepthRange(bounds)
+    return bounds
+  }
+
+  private rememberEntityBox3d(
+    objectId: AcDbObjectId,
+    layerName: string,
+    wcsBbox: THREE.Box3,
+    replaceLayerBounds = false
+  ) {
+    if (replaceLayerBounds) {
+      this._entityLayerBoxes3d.delete(objectId)
+      this._entityBoxes3d.delete(objectId)
+    }
+    const box = wcsBbox.clone()
+    const finite =
+      !box.isEmpty() &&
+      Number.isFinite(box.min.x + box.min.y + box.min.z) &&
+      Number.isFinite(box.max.x + box.max.y + box.max.z)
+    if (!finite) return
+
+    let layerBoxes = this._entityLayerBoxes3d.get(objectId)
+    if (!layerBoxes) {
+      layerBoxes = new Map()
+      this._entityLayerBoxes3d.set(objectId, layerBoxes)
+    }
+    const current = layerBoxes.get(layerName)
+    if (current) {
+      current.union(box)
+    } else {
+      layerBoxes.set(layerName, box)
+    }
+    const bounds = new THREE.Box3()
+    for (const layerBox of layerBoxes.values()) bounds.union(layerBox)
+    this._entityBoxes3d.set(objectId, bounds)
+  }
+
+  /** Returns the rendered 3D bounds recorded for an entity. */
+  getEntityBox3d(objectId: AcDbObjectId): THREE.Box3 | undefined {
+    return this._entityBoxes3d.get(objectId)
+  }
+
+  /** Visits the full 3D bounds of each entity currently visible in this layout. */
+  forEachVisibleEntityBox3d(
+    visit: (objectId: AcDbObjectId, box: THREE.Box3) => void
+  ): void {
+    for (const [objectId, box] of this._entityBoxes3d) {
+      if (this.hasVisibleEntity(objectId)) visit(objectId, box)
+    }
   }
 
   private clearSmartExtentsCache() {
@@ -406,6 +465,8 @@ export class AcTrLayout {
     this._boxDirty = true
     this._depthMin = Infinity
     this._depthMax = -Infinity
+    this._entityBoxes3d.clear()
+    this._entityLayerBoxes3d.clear()
     this._extentExcludedObjectIds.clear()
     this._insertLayerByObjectId.clear()
     this._spatialIndex.clear()
@@ -504,7 +565,9 @@ export class AcTrLayout {
   }
 
   hasVisibleEntity(objectId: AcDbObjectId) {
-    return this.getLayersByObjectId(objectId).some(layer => layer.visible)
+    return this.getLayersByObjectId(objectId).some(
+      layer => layer.visible && layer.getEntityVisible(objectId) !== false
+    )
   }
 
   /**
@@ -533,7 +596,14 @@ export class AcTrLayout {
 
     // Read drawable bounds before batching, which may consume the subtree.
     this.extendDepthRange(entity.wcsBbox)
-    this.extendDepthRangeFromDrawables(entity)
+    const drawableBounds = this.extendDepthRangeFromDrawables(entity)
+    if (drawableBounds) {
+      this.rememberEntityBox3d(
+        entity.objectId,
+        entity.layerName,
+        drawableBounds
+      )
+    }
     layer.addEntity(entity)
 
     const insertLayerName = entity.userData.insertLayerName
@@ -547,6 +617,9 @@ export class AcTrLayout {
       this._extentExcludedObjectIds.delete(entity.objectId)
     }
     this.invalidateBox()
+    if (!drawableBounds) {
+      this.rememberEntityBox3d(entity.objectId, entity.layerName, entity.wcsBbox)
+    }
 
     this.registerEntitySpatialIndex(entity)
 
@@ -586,6 +659,12 @@ export class AcTrLayout {
     }
     this.invalidateBox()
     this.extendDepthRange(meta.wcsBbox)
+    this.rememberEntityBox3d(
+      meta.objectId,
+      meta.layerName,
+      meta.wcsBbox,
+      true
+    )
     this.registerSpatialIndexBox(meta.objectId, meta.wcsBbox)
     return true
   }
@@ -607,6 +686,8 @@ export class AcTrLayout {
       this._spatialIndex.removeById(objectId)
       this._extentExcludedObjectIds.delete(objectId)
       this._insertLayerByObjectId.delete(objectId)
+      this._entityBoxes3d.delete(objectId)
+      this._entityLayerBoxes3d.delete(objectId)
       this.invalidateBox()
     }
     return result
@@ -632,6 +713,8 @@ export class AcTrLayout {
         this._spatialIndex.removeById(objectId)
         this._extentExcludedObjectIds.delete(objectId)
         this._insertLayerByObjectId.delete(objectId)
+        this._entityBoxes3d.delete(objectId)
+        this._entityLayerBoxes3d.delete(objectId)
       }
       this.invalidateBox()
     }
@@ -646,9 +729,29 @@ export class AcTrLayout {
    */
   updateEntity(entity: AcTrEntity) {
     this.extendDepthRange(entity.wcsBbox)
-    this.extendDepthRangeFromDrawables(entity)
+    const drawableBounds = this.extendDepthRangeFromDrawables(entity)
     for (const [_, layer] of this._layers) {
       if (layer.updateEntity(entity)) {
+        const bounds =
+          drawableBounds ??
+          new THREE.Box3(
+            new THREE.Vector3(
+              entity.wcsBbox.min.x,
+              entity.wcsBbox.min.y,
+              entity.wcsBbox.min.z ?? 0
+            ),
+            new THREE.Vector3(
+              entity.wcsBbox.max.x,
+              entity.wcsBbox.max.y,
+              entity.wcsBbox.max.z ?? 0
+            )
+          )
+        this.rememberEntityBox3d(
+          entity.objectId,
+          entity.layerName,
+          bounds,
+          true
+        )
         const insertLayerName = entity.userData.insertLayerName
         if (insertLayerName) {
           this._insertLayerByObjectId.set(entity.objectId, insertLayerName)

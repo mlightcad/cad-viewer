@@ -784,6 +784,21 @@ export default {
     }
   },
   statusBar: {
+    navigationQuality: {
+      title: '平移和三维动态观察质量',
+      rightClick: '右键单击可设置平移和三维动态观察质量',
+      selected: '{level}（已选）',
+      performance: '性能优先',
+      balanced: '均衡',
+      quality: '质量优先',
+      performanceHint: '导航时隐藏小于 6 像素的对象',
+      balancedHint: '导航时隐藏小于 3 像素的对象',
+      qualityHint: '导航时保留所有细节'
+    },
+    orbitMode: {
+      on: '退出三维环绕模式',
+      off: '进入三维环绕模式'
+    },
     setting: {
       tooltip: '显示设置',
       commandLine: '命令行',

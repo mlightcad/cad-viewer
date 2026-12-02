@@ -46,8 +46,12 @@ export class AcEdGroupGripEditSession {
       x: e.clientX,
       y: e.clientY
     })
+    const point =
+      this._viewportId == null && !this._view.isPlanView()
+        ? this._view.screenToPlane(canvas, this._baseWcs)
+        : undefined
     const paper = this._view.screenToWorld(canvas)
-    const cursorPaper = { x: paper.x, y: paper.y, z: 0 }
+    const cursorPaper = point ?? { x: paper.x, y: paper.y, z: 0 }
     if (this._viewportId == null) return cursorPaper
 
     const mapper = this._view.getViewportCoordinateMapper(this._viewportId)

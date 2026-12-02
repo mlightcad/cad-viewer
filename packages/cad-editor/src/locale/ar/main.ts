@@ -403,8 +403,7 @@ export default {
       toolbar: 'إظهار أشرطة الأدوات أو إخفاؤها.',
       commandLine: 'إظهار سطر الأوامر أو إخفاؤه.',
       statusBar: 'إظهار شريط الحالة أو إخفاؤه (STATUSBAR).',
-      layoutTabs:
-        'إظهار علامات تبويب النموذج والتخطيط أو إخفاؤها (LAYOUTTAB).',
+      layoutTabs: 'إظهار علامات تبويب النموذج والتخطيط أو إخفاؤها (LAYOUTTAB).',
       viewCubeCompass: 'إظهار بوصلة ViewCube أو إخفاؤها.',
       propertyColor: 'حدد لون العناصر الجديدة أو العناصر المحددة.',
       propertyLineType: 'حدد نوع الخط للعناصر الجديدة أو العناصر المحددة.',
@@ -807,6 +806,21 @@ export default {
     }
   },
   statusBar: {
+    navigationQuality: {
+      title: 'جودة التحريك والدوران المداري',
+      rightClick: 'انقر بزر الفأرة الأيمن لخيارات التحريك والدوران المداري',
+      selected: '{level} (محدد)',
+      performance: 'الأداء',
+      balanced: 'متوازن',
+      quality: 'الجودة',
+      performanceHint: 'إخفاء الكائنات الأصغر من 6 بكسلات أثناء التنقل',
+      balancedHint: 'إخفاء الكائنات الأصغر من 3 بكسلات أثناء التنقل',
+      qualityHint: 'إظهار جميع التفاصيل أثناء التنقل'
+    },
+    orbitMode: {
+      on: 'الخروج من وضع الدوران ثلاثي الأبعاد',
+      off: 'الدخول إلى وضع الدوران ثلاثي الأبعاد'
+    },
     setting: {
       tooltip: 'إعدادات العرض',
       commandLine: 'سطر الأوامر',

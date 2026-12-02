@@ -4,9 +4,62 @@ import * as THREE from 'three'
 import { AcTrRenderer } from '../src/renderer'
 import { AcTrBaseView } from '../src/viewport/AcTrBaseView'
 
+jest.mock('three/examples/jsm/controls/OrbitControls.js', () => {
+  const three = jest.requireActual<typeof THREE>('three')
+  return {
+    OrbitControls: class extends three.EventDispatcher {
+      enabled = true
+      target = new three.Vector3()
+      _quat = new three.Quaternion()
+      _quatInverse = new three.Quaternion()
+
+      constructor(camera: THREE.Camera) {
+        super()
+        this._quat.setFromUnitVectors(
+          camera.up,
+          new three.Vector3(0, 1, 0)
+        )
+        this._quatInverse.copy(this._quat).invert()
+      }
+
+      update() {}
+      dispose() {}
+    }
+  }
+})
+
 class TestView extends AcTrBaseView {
   get frustum() {
     return this._frustum
+  }
+
+  rotateCamera(direction: THREE.Vector3) {
+    this.internalCamera.position
+      .copy(this.orbitTarget)
+      .addScaledVector(direction, 500)
+    this.internalCamera.lookAt(this.orbitTarget)
+    this._cameraControls.dispatchEvent({ type: 'change' })
+  }
+
+  enableRotation() {
+    this._cameraControls.enableRotate = true
+  }
+
+  beginOrbit() {
+    this.beginOrbitView()
+  }
+
+  endOrbit() {
+    this.endOrbitView()
+  }
+
+  dispatchControlsChange() {
+    this._cameraControls.dispatchEvent({ type: 'change' })
+  }
+
+  startNavigation(state: number) {
+    Object.assign(this._cameraControls, { state })
+    this._cameraControls.dispatchEvent({ type: 'start' })
   }
 }
 
@@ -218,13 +271,183 @@ describe('AcTrBaseView depth range', () => {
     view.fitDepthRange(0, 5_000_000)
 
     expect(view.internalCamera.position.z).toBe(5_000_000 + 100)
-    expect(Math.abs(ndcDepth(view.internalCamera, 5_000_000))).toBeLessThanOrEqual(
-      1
-    )
+    expect(
+      Math.abs(ndcDepth(view.internalCamera, 5_000_000))
+    ).toBeLessThanOrEqual(1)
   })
 })
 
 describe('AcTrBaseView orientation', () => {
+  it('reports the screen-up direction, not the world-Z orbit axis', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.beginOrbit()
+    view.rotateCamera(new THREE.Vector3(1, -1, 1).normalize())
+    const actualUp = new THREE.Vector3(0, 1, 0).applyQuaternion(
+      view.internalCamera.quaternion
+    )
+
+    expect(view.getViewOrientation().up.distanceTo(actualUp)).toBeLessThan(
+      1e-12
+    )
+    expect(actualUp.distanceTo(view.internalCamera.up)).toBeGreaterThan(0.1)
+  })
+
+  it('restores Z-up for canvas orbit after selecting a top ViewCube view', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.beginOrbit()
+    view.setViewOrientation({
+      directionFromTarget: new THREE.Vector3(0, 0, 1),
+      up: new THREE.Vector3(0, 1, 0)
+    })
+    const screenUp = view.getViewOrientation().up
+
+    view.startNavigation(0)
+
+    expect(view.internalCamera.up.toArray()).toEqual([0, 0, 1])
+    expect(view.getViewOrientation().up.distanceTo(screenUp)).toBeLessThan(
+      0.0001
+    )
+    expect(view.getViewOrientation().directionFromTarget.z).toBeGreaterThan(
+      0.99999
+    )
+  })
+
+  it('preserves a ViewCube view when starting a pan', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.beginOrbit()
+    view.setViewOrientation({
+      directionFromTarget: new THREE.Vector3(0, 0, 1),
+      up: new THREE.Vector3(0, 1, 0)
+    })
+
+    view.startNavigation(2)
+
+    expect(view.internalCamera.up.toArray()).toEqual([0, 1, 0])
+  })
+
+  it('preserves screen-up when entering orbit from a bottom view', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.setViewOrientation({
+      directionFromTarget: new THREE.Vector3(0, 0, -1),
+      up: new THREE.Vector3(0, 1, 0)
+    })
+    view.beginOrbit()
+    const before = view.getViewOrientation().up
+
+    view.startNavigation(0)
+
+    expect(view.getViewOrientation().up.dot(before)).toBeGreaterThan(0.999)
+    expect(view.getViewOrientation().directionFromTarget.z).toBeLessThan(-0.999)
+  })
+
+  it('resolves a screen ray onto a 3D work plane', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.setViewOrientation({
+      directionFromTarget: new THREE.Vector3(1, -1, 1),
+      up: new THREE.Vector3(0, 0, 1)
+    })
+
+    const point = view.screenToPlane(
+      { x: 400, y: 300 },
+      { x: 0, y: 0, z: 10 },
+      new THREE.Vector3(0, 0, 1)
+    )
+
+    expect(point).toBeDefined()
+    expect(point!.z).toBeCloseTo(10)
+    expect(Number.isFinite(point!.x + point!.y)).toBe(true)
+  })
+
+  it('uses the world-Z orbit axis and restores the XY view on exit', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.viewTwistAngle = Math.PI / 6
+    const distance = view.internalCamera.position.distanceTo(view.orbitTarget)
+    const controls = (
+      view as unknown as {
+        _cameraControls: {
+          _quat: THREE.Quaternion
+          _quatInverse: THREE.Quaternion
+        }
+      }
+    )._cameraControls
+
+    view.beginOrbit()
+
+    expect(view.internalCamera.up.toArray()).toEqual([0, 0, 1])
+    expect(
+      new THREE.Vector3(0, 0, 1)
+        .applyQuaternion(controls._quat)
+        .distanceTo(new THREE.Vector3(0, 1, 0))
+    ).toBeLessThan(1e-12)
+    view.dispatchControlsChange()
+    expect(view.viewTwistAngle).toBeCloseTo(Math.PI / 6)
+    expect(view.internalCamera.position.distanceTo(view.orbitTarget)).toBeCloseTo(
+      distance
+    )
+    expect(view.getViewOrientation().directionFromTarget.x).not.toBe(0)
+
+    view.endOrbit()
+
+    expect(view.internalCamera.up.x).toBeCloseTo(-Math.sin(Math.PI / 6))
+    expect(view.internalCamera.up.y).toBeCloseTo(Math.cos(Math.PI / 6))
+    expect(view.orbitTarget.z).toBe(0)
+    expect(
+      new THREE.Vector3(0, 1, 0)
+        .applyQuaternion(controls._quat)
+        .distanceTo(new THREE.Vector3(0, 1, 0))
+    ).toBeLessThan(1e-12)
+  })
+
+  it('tracks a controls rotation and preserves it through depth fitting', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.flyTo({ x: 100, y: 200 })
+    view.enableRotation()
+    const direction = new THREE.Vector3(1, -1, 1).normalize()
+    view.rotateCamera(direction)
+    const camera = view.internalCamera
+    const position = camera.position.clone()
+    const quaternion = camera.quaternion.clone()
+    const box = new THREE.Box3(
+      new THREE.Vector3(-5000, -5000, -1000),
+      new THREE.Vector3(5000, 5000, 3000)
+    )
+
+    view.fitSceneClipBox(box)
+    view.fitSceneClipBox(box)
+
+    expect(
+      view.getViewOrientation().directionFromTarget.distanceTo(direction)
+    ).toBeLessThan(1e-12)
+    expect(view.isPlanView()).toBe(false)
+    expect(camera.position.toArray()).toEqual(position.toArray())
+    expect(camera.quaternion.toArray()).toEqual(quaternion.toArray())
+    camera.updateMatrixWorld(true)
+    for (let i = 0; i < 8; i++) {
+      const corner = new THREE.Vector3(
+        i & 1 ? box.max.x : box.min.x,
+        i & 2 ? box.max.y : box.min.y,
+        i & 4 ? box.max.z : box.min.z
+      )
+      expect(Math.abs(corner.project(camera).z)).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it('does not move a nearly top-facing camera while free orbit is enabled', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.enableRotation()
+    view.rotateCamera(new THREE.Vector3(0.01, 0, 1).normalize())
+    const before = view.internalCamera.position.clone()
+
+    view.fitSceneClipBox(
+      new THREE.Box3(
+        new THREE.Vector3(-10, -10, 0),
+        new THREE.Vector3(10, 10, 3000)
+      )
+    )
+
+    expect(view.internalCamera.position.toArray()).toEqual(before.toArray())
+  })
+
   it('starts in plan view looking along +Z', () => {
     const view = new TestView(createMockRenderer(), 800, 600)
     expect(view.isPlanView()).toBe(true)

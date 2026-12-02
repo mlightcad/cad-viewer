@@ -35,6 +35,8 @@ const TRANSITION_MS = 220
 
 /** Options for {@link AcApViewCubeCompassHost.setViewOrientation}. */
 export interface AcApViewCubeSetOrientationOptions {
+  /** Mark orientation changes that come from a free-orbit drag gesture. */
+  freeOrbitGesture?: boolean
   /**
    * Write plan-view twist to the active model-space VPORT. Use only on
    * gesture / animation completion — not on every drag or frame.
@@ -61,6 +63,8 @@ export interface AcApViewCubeCompassHost {
   ) => void
   /** True while the active layout is model space (compass is model-only). */
   isModelSpace: () => boolean
+  /** Whether free-orbit gestures are enabled; preset view selection still works. */
+  isFreeOrbitEnabled?: () => boolean
   /**
    * Effective compass visibility preference (ribbon Interface toggle /
    * {@link AcApSettingManager.isShowViewCubeCompass}, gated off handheld
@@ -106,6 +110,7 @@ export class AcApViewCubeCompassController {
   private animating = false
   private menuEl: HTMLDivElement | null = null
   private menuDocListenerTimeoutId = 0
+  private lastFreeOrbitEnabled: boolean | undefined
   private homeOrientation: AcApViewCubeOrientation =
     acapViewCubeHomeOrientation()
   private readonly onDocPointerDown = (e: PointerEvent) =>
@@ -149,6 +154,11 @@ export class AcApViewCubeCompassController {
     if (this.disposed) return
     const enabled = this.host.isCompassEnabled?.() !== false
     const visible = enabled && this.host.isModelSpace()
+    const freeOrbitEnabled = this.isFreeOrbitEnabled()
+    if (this.lastFreeOrbitEnabled && !freeOrbitEnabled) {
+      this.abortInteraction()
+    }
+    this.lastFreeOrbitEnabled = freeOrbitEnabled
     if (!visible) {
       this.abortInteraction()
     }
@@ -187,7 +197,14 @@ export class AcApViewCubeCompassController {
   }
 
   private handlePointerDown(e: PointerEvent) {
-    if (e.button !== 0 || this.animating) return
+    if (
+      e.button !== 0 ||
+      this.animating ||
+      !this.host.isModelSpace() ||
+      this.host.isCompassEnabled?.() === false
+    ) {
+      return
+    }
     const hit = this.overlay.hitFromEventTarget(e.target)
     if (hit.kind === 'none') return
 
@@ -201,6 +218,7 @@ export class AcApViewCubeCompassController {
       return
     }
     if (hit.kind === 'roll') {
+      if (!this.isFreeOrbitEnabled()) return
       this.closeUcsMenu()
       const next = acapViewCubeRollOrientation(
         this.host.getViewOrientation(),
@@ -281,6 +299,7 @@ export class AcApViewCubeCompassController {
     const dist = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY)
     if (!drag.moved && dist < 3) return
     drag.moved = true
+    if (!this.isFreeOrbitEnabled()) return
 
     if (drag.mode === 'compass') {
       const center = this.overlay.getCenterClient()
@@ -297,7 +316,10 @@ export class AcApViewCubeCompassController {
         this.host.getViewOrientation(),
         delta
       )
-      this.host.setViewOrientation(next, { continueGesture: true })
+      this.host.setViewOrientation(next, {
+        continueGesture: true,
+        freeOrbitGesture: true
+      })
       this.sync()
       return
     }
@@ -312,7 +334,10 @@ export class AcApViewCubeCompassController {
       dx,
       dy
     )
-    this.host.setViewOrientation(next, { continueGesture: true })
+    this.host.setViewOrientation(next, {
+      continueGesture: true,
+      freeOrbitGesture: true
+    })
     this.sync()
   }
 
@@ -341,10 +366,11 @@ export class AcApViewCubeCompassController {
           north
         )
         this.animateOrientationTo(next)
-      } else if (moved) {
+      } else if (moved && this.isFreeOrbitEnabled()) {
         // Persist plan twist once at the end of the ring drag.
         this.host.setViewOrientation(this.host.getViewOrientation(), {
-          persistVportTwist: true
+          persistVportTwist: true,
+          freeOrbitGesture: true
         })
       }
       return
@@ -358,12 +384,15 @@ export class AcApViewCubeCompassController {
       return
     }
 
-    if (moved) {
+    if (moved && this.isFreeOrbitEnabled()) {
       // Snap to the nearest preset when the free orbit ends near one.
       const snapped = acapViewCubeSnapOrientation(
         this.host.getViewOrientation()
       )
-      this.host.setViewOrientation(snapped, { persistVportTwist: true })
+      this.host.setViewOrientation(snapped, {
+        persistVportTwist: true,
+        freeOrbitGesture: true
+      })
       this.sync()
     }
   }
@@ -503,6 +532,13 @@ export class AcApViewCubeCompassController {
     const start = performance.now()
     const step = (now: number) => {
       if (this.disposed) return
+      if (
+        !this.host.isModelSpace() ||
+        this.host.isCompassEnabled?.() === false
+      ) {
+        this.sync()
+        return
+      }
       const t = Math.min(1, (now - start) / TRANSITION_MS)
       const eased = 1 - (1 - t) ** 3
       this.host.setViewOrientation(
@@ -520,6 +556,10 @@ export class AcApViewCubeCompassController {
       }
     }
     this.animFrame = requestAnimationFrame(step)
+  }
+
+  private isFreeOrbitEnabled(): boolean {
+    return this.host.isFreeOrbitEnabled?.() !== false
   }
 
   private cancelAnimation() {

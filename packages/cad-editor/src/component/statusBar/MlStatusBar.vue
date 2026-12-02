@@ -34,6 +34,7 @@
         <ml-canno-scale-button />
         <ml-anno-all-visible-button />
         <ml-osnap-button />
+        <ml-orbit-mode-button />
         <ml-sys-var-toggle-button
           :sys-var-name="AcDbSystemVariables.ORTHOMODE"
           :on-icon="orthoMode"
@@ -92,6 +93,7 @@ import MlCannoScaleButton from './MlCannoScaleButton.vue'
 import MlFullScreenButton from './MlFullScreenButton.vue'
 import MlLayoutTabs from './MlLayoutTabs.vue'
 import MlNotificationButton from './MlNotificationButton.vue'
+import MlOrbitModeButton from './MlOrbitModeButton.vue'
 import MlOsnapButton from './MlOsnapButton.vue'
 import MlPointStyleButton from './MlPointStyleButton.vue'
 import MlPolarTrackingButton from './MlPolarTrackingButton.vue'

@@ -1,6 +1,8 @@
-import { expect, test, type Page } from '@playwright/test'
-import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import type { AcApDocManager } from '@mlightcad/cad-simple-viewer'
+import { expect, type Page, test } from '@playwright/test'
 
 import { uploadFixture } from '../helpers/fileUpload'
 
@@ -111,6 +113,10 @@ test('shows upload screen on first load', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Select CAD File to View' })
   ).toBeVisible()
+  await expect(
+    page.getByRole('radiogroup', { name: 'UCS icon', exact: true })
+  ).toHaveCount(0)
+  await expect(page.locator('#ucs-icon-opacity')).toHaveCount(0)
 })
 
 test('loads local DXF and renders viewer shell', async ({ page }) => {
@@ -125,6 +131,65 @@ test('loads local DXF and renders viewer shell', async ({ page }) => {
     .count()
     .then(count => count > 0)
   expect(hasCanvas).toBeTruthy()
+
+  await page.locator('.ml-setting-button').click()
+  const settingsMenu = page.locator('.el-dropdown-menu:visible')
+  await expect(settingsMenu).toBeVisible()
+  await expect(
+    settingsMenu.getByRole('menuitem', { name: /^UCS icon:/ })
+  ).toHaveCount(0)
+})
+
+test('footer 3D navigation keeps the ViewCube and returns to XY when disabled', async ({
+  page
+}) => {
+  await page.goto('/')
+  await uploadFixture(page, fixturePath)
+  const button = page.locator('.ml-orbit-mode-button')
+  const cube = page.locator('.ml-viewcube-compass')
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  await expect(cube).toBeVisible()
+  await button.click()
+  await expect(button).toHaveAttribute('aria-pressed', 'true')
+  await expect(cube).toBeVisible()
+
+  const cameraState = () =>
+    page.evaluate(() => {
+      const manager = (
+        window as Window & { AcApDocManager: typeof AcApDocManager }
+      ).AcApDocManager.instance
+      const view = manager.curView.activeLayoutView
+      return {
+        direction: view.getViewOrientation().directionFromTarget.toArray(),
+        target: view.orbitTarget.toArray(),
+        zoom: view.internalCamera.zoom
+      }
+    })
+  const canvas = page.locator('.ml-cad-container canvas').first()
+  const box = await canvas.boundingBox()
+  if (!box) throw new Error('Canvas bounding box is unavailable')
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down({ button: 'right' })
+  await page.mouse.move(
+    box.x + box.width / 2 + 80,
+    box.y + box.height / 2 + 40,
+    { steps: 8 }
+  )
+  await page.mouse.up({ button: 'right' })
+  await expect
+    .poll(async () => (await cameraState()).direction[2])
+    .toBeLessThan(0.99)
+  const before = await cameraState()
+
+  await button.click()
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  await expect(cube).toBeVisible()
+  await expect
+    .poll(async () => (await cameraState()).direction)
+    .toEqual([0, 0, 1])
+  const after = await cameraState()
+  expect(after.target).toEqual([before.target[0], before.target[1], 0])
+  expect(after.zoom).toBe(before.zoom)
 })
 
 test('supports basic mouse interactions without runtime errors', async ({

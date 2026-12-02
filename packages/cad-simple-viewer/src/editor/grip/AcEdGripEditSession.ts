@@ -132,8 +132,12 @@ export class AcEdGripEditSession {
       x: e.clientX,
       y: e.clientY
     })
-    const paper = this._view.screenToWorld(canvasPos)
-    const cursorPaper = { x: paper.x, y: paper.y, z: 0 }
+    const paper =
+      this._target.viewportId == null && !this._view.isPlanView()
+        ? this._view.screenToPlane(canvasPos, this._target.gripBaseWcs)
+        : undefined
+    const flatPaper = this._view.screenToWorld(canvasPos)
+    const cursorPaper = paper ?? { x: flatPaper.x, y: flatPaper.y, z: 0 }
 
     const mapper =
       this._target.viewportId != null
@@ -167,7 +171,7 @@ export class AcEdGripEditSession {
       paperResult = { x: snapPoint.x, y: snapPoint.y, z: snapPoint.z ?? 0 }
     } else {
       this._osnapMarkerManager.hideMarker()
-      paperResult = cursorPaper
+      paperResult = paper ?? { x: cursorPaper.x, y: cursorPaper.y, z: 0 }
     }
 
     if (!mapper) return paperResult

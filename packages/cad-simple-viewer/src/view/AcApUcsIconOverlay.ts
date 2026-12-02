@@ -235,7 +235,12 @@ export class AcApUcsIconOverlay {
     const frame = AcApUcsService.getDisplayFrame(database)
     const isWorld = AcApUcsService.isWorldFrame(frame)
 
-    const originScreen = this.resolveScreenPosition(view, frame, icon.atOrigin)
+    const originScreen = this.resolveScreenPosition(
+      view,
+      frame,
+      icon.atOrigin,
+      halfExtent
+    )
     if (
       !originScreen ||
       !Number.isFinite(originScreen.x) ||
@@ -246,12 +251,8 @@ export class AcApUcsIconOverlay {
     }
 
     const axes = this.screenAxisDirections(view, frame)
-    let left = originScreen.x - ox
-    let top = originScreen.y - oy
-    if (!Number.isFinite(left) || !Number.isFinite(top)) {
-      left = 16 - ox
-      top = Math.max(16, view.height - 16) - oy
-    }
+    const left = originScreen.x - ox
+    const top = originScreen.y - oy
 
     const tipOf = (dir: ScreenAxis) => ({
       x: ox + dir.x * axisLen,
@@ -271,9 +272,7 @@ export class AcApUcsIconOverlay {
       origin: new AcGePoint2d(left + ox, top + oy),
       xTip: new AcGePoint2d(left + xTip.x, top + xTip.y),
       yTip: new AcGePoint2d(left + yTip.x, top + yTip.y),
-      zTip: zTip
-        ? new AcGePoint2d(left + zTip.x, top + zTip.y)
-        : null
+      zTip: zTip ? new AcGePoint2d(left + zTip.x, top + zTip.y) : null
     }
 
     const state = [
@@ -462,15 +461,17 @@ export class AcApUcsIconOverlay {
   private resolveScreenPosition(
     view: AcEdBaseView,
     frame: AcApUcsFrame,
-    atOrigin: boolean
+    atOrigin: boolean,
+    halfExtent: number
   ): AcGePoint2d | null {
-    const corner = () => new AcGePoint2d(16, Math.max(16, view.height - 16))
+    const margin = halfExtent + 16
+    const corner = () =>
+      new AcGePoint2d(margin, Math.max(margin, view.height - margin))
     if (!atOrigin) return corner()
 
     const screen = view.worldToScreen(
       new AcGePoint2d(frame.origin.x, frame.origin.y)
     )
-    const margin = 8
     if (
       !Number.isFinite(screen.x) ||
       !Number.isFinite(screen.y) ||
@@ -479,7 +480,7 @@ export class AcApUcsIconOverlay {
       screen.x > view.width - margin ||
       screen.y > view.height - margin
     ) {
-      // Origin not visible — fall back to lower-left like AutoCAD.
+      // The whole triad, including labels, must fit around the origin.
       return corner()
     }
     return screen
@@ -600,8 +601,7 @@ export class AcApUcsIconOverlay {
     const ax = axis.x
     const ay = axis.y
     const az = axis.z ?? 0
-    const sx =
-      ax * basis.right.x + ay * basis.right.y + az * basis.right.z
+    const sx = ax * basis.right.x + ay * basis.right.y + az * basis.right.z
     // Screen Y grows downward; camera up maps to −screen Y.
     const sy = -(ax * basis.up.x + ay * basis.up.y + az * basis.up.z)
     const depth = ax * basis.dir.x + ay * basis.dir.y + az * basis.dir.z
@@ -659,8 +659,7 @@ export class AcApUcsIconOverlay {
     // tiny relative to |axis|, hide it (plan-view Z).
     const axisLen = Math.hypot(axis.x, axis.y, axis.z ?? 0)
     const xyLen = Math.hypot(axis.x, axis.y)
-    const visible =
-      axisLen < 1e-12 || xyLen / axisLen >= EDGE_ON_AXIS_MIN
+    const visible = axisLen < 1e-12 || xyLen / axisLen >= EDGE_ON_AXIS_MIN
     return {
       x: dx / len,
       y: dy / len,

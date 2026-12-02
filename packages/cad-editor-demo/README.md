@@ -74,6 +74,30 @@ On the upload screen, choose **Sign in to OneDrive**. After the viewer opens, us
 
 On the upload screen, choose **Sign in to Google Drive**, then **Open from Google Drive** (two separate clicks).
 
+### Navigation defaults
+
+The opening screen's **Open options** includes a **Pan and orbit** quality
+setting. **Performance** temporarily hides objects under 6 pixels during
+navigation, **Balanced** hides objects under 3 pixels, and **Quality** keeps
+all details. Right-click the status-bar **Orbit** button or use its adjacent
+arrow to change the same saved preference.
+
+Set the navigation default in `.env.local` or the build environment:
+
+```dotenv
+VITE_NAVIGATION_QUALITY=balanced
+```
+
+Navigation quality accepts `performance`, `balanced`, or `quality`. Invalid
+nonempty values prevent the demo from starting. Restart Vite after changing
+environment variables, and rebuild for production. These values are defaults,
+so saved user preferences take precedence.
+
+The UCS icon is visible by default and pinned to the corner. Use
+**View → Coordinates → UCS Icon** in the ribbon to toggle it. The UCS manager
+and `UCSICON` command share the viewport settings for visibility, placement,
+and selectability; `UCSICON` → **Properties** controls its appearance.
+
 ### Production
 
 ```bash
