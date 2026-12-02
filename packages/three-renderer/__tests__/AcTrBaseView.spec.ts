@@ -288,4 +288,20 @@ describe('AcTrBaseView orientation', () => {
       expect(Math.abs(ndc.z)).toBeLessThanOrEqual(1)
     }
   })
+
+  it('worldToScreen / screenToWorld round-trip on the orbit-target plane', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.flyTo({ x: 10, y: 20 }, 1)
+    const len = Math.hypot(-1, -1, 1)
+    view.setViewOrientation({
+      directionFromTarget: new THREE.Vector3(-1 / len, -1 / len, 1 / len),
+      up: new THREE.Vector3(0, 0, 1)
+    })
+
+    const world = { x: 15, y: 25 }
+    const screen = view.worldToScreen(world)
+    const back = view.screenToWorld(screen)
+    expect(back.x).toBeCloseTo(world.x, 5)
+    expect(back.y).toBeCloseTo(world.y, 5)
+  })
 })

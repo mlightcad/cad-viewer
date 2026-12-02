@@ -290,7 +290,22 @@ export class AcTrBaseView {
    * @returns Return point coordinate in the screen coordinate system
    */
   worldToScreen(point: AcGePoint2dLike): AcGePoint2d {
-    return this._camera.worldToScreen(point, this._width, this._height)
+    if (this.isPlanView()) {
+      return this._camera.worldToScreen(point, this._width, this._height)
+    }
+    // Match {@link screenToWorld}: project on the orbit-target Z plane (or an
+    // explicit point.z) so rubber-bands / grips round-trip under ViewCube tilts.
+    const pointZ = (point as AcGePoint2dLike & { z?: number }).z
+    const z =
+      typeof pointZ === 'number' && Number.isFinite(pointZ)
+        ? pointZ
+        : this._cameraControls.target.z
+    this._tmpCorner.set(point.x, point.y, z)
+    this._tmpCorner.project(this._camera.internalCamera)
+    return new AcGePoint2d(
+      ((this._tmpCorner.x + 1) / 2) * this._width,
+      ((-this._tmpCorner.y + 1) / 2) * this._height
+    )
   }
 
   /**

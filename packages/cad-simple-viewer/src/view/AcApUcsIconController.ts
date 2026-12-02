@@ -395,6 +395,9 @@ export class AcApUcsIconController {
           hotColorCss: '#ff0000'
         }
 
+    // Z is drawn when the view is tilted, but a pick-plane WCS cannot
+    // reconstruct a vertical Z tip (unprojecting it lands in XY and would
+    // jump the frame on the first drag). Keep grips on origin / X / Y only.
     if (this.grips.length === 0) {
       const kinds: UcsGripKind[] = ['origin', 'x', 'y']
       for (const kind of kinds) {
@@ -429,12 +432,7 @@ export class AcApUcsIconController {
     }
 
     for (const g of this.grips) {
-      const canvasPos =
-        g.kind === 'origin'
-          ? geometry.origin
-          : g.kind === 'x'
-            ? geometry.xTip
-            : geometry.yTip
+      const canvasPos = this.gripCanvasPos(g.kind, geometry)
       g.handle.setPosition(this.view.canvasToContainer(canvasPos))
       g.handle.element.style.display = ''
     }
@@ -464,8 +462,11 @@ export class AcApUcsIconController {
       lastWcs: gripBaseWcs.clone()
     }
     for (const g of this.grips) {
-      g.handle.setState(g.kind === kind ? 'hot' : 'normal')
-      g.handle.element.style.display = 'none'
+      const active = g.kind === kind
+      g.handle.setState(active ? 'hot' : 'normal')
+      // Keep the active tip/origin grip visible so the rubber-band stays
+      // obviously anchored under ViewCube tilts; hide the other grips.
+      g.handle.element.style.display = active ? '' : 'none'
     }
     this.syncPointerEvents()
     this.rubberBand?.dispose()
@@ -490,18 +491,37 @@ export class AcApUcsIconController {
     )
   }
 
-  /** Screen grip on the current icon triad → WCS (for rubber-band anchor). */
+  private gripCanvasPos(
+    kind: UcsGripKind,
+    geometry: NonNullable<AcApUcsIconOverlay['geometry']>
+  ): { x: number; y: number } {
+    if (kind === 'origin') return geometry.origin
+    if (kind === 'x') return geometry.xTip
+    return geometry.yTip
+  }
+
+  /**
+   * Screen grip on the current icon triad → WCS (rubber-band anchor).
+   * Uses the same pick plane as {@link eventToWcs} so the band stays glued to
+   * the grip under ViewCube tilts.
+   */
   private currentGripWcs(kind: UcsGripKind): AcGePoint3d | null {
     const geometry = this.overlay.geometry
     if (!geometry) return null
-    const canvasPos =
-      kind === 'origin'
-        ? geometry.origin
-        : kind === 'x'
-          ? geometry.xTip
-          : geometry.yTip
+    const canvasPos = this.gripCanvasPos(kind, geometry)
     const wcs = this.view.screenToWorld(canvasPos)
-    return new AcGePoint3d(wcs.x, wcs.y, 0)
+    return new AcGePoint3d(wcs.x, wcs.y, this.pickPlaneZ())
+  }
+
+  /** WCS Z of the active pick plane (orbit target), matching tilted screenToWorld. */
+  private pickPlaneZ(): number {
+    const layoutView = (
+      this.view as AcEdBaseView & {
+        activeLayoutView?: { orbitTarget?: { z: number } }
+      }
+    ).activeLayoutView
+    const z = layoutView?.orbitTarget?.z
+    return typeof z === 'number' && Number.isFinite(z) ? z : 0
   }
 
   private handleDragMove(e: PointerEvent) {
@@ -529,6 +549,15 @@ export class AcApUcsIconController {
     if (this.dragging.kind !== 'origin') {
       const gripWcs = this.currentGripWcs(this.dragging.kind)
       if (gripWcs) this.rubberBand?.setBasePoint(gripWcs)
+    }
+    // Keep the hot grip glued to the live tip / origin on screen.
+    const geometry = this.overlay.geometry
+    if (geometry) {
+      const canvasPos = this.gripCanvasPos(this.dragging.kind, geometry)
+      const hot = this.grips.find(g => g.kind === this.dragging?.kind)
+      if (canvasPos && hot) {
+        hot.handle.setPosition(this.view.canvasToContainer(canvasPos))
+      }
     }
     this.rubberBand?.update(wcs)
   }
@@ -619,8 +648,9 @@ export class AcApUcsIconController {
     wcs: AcGePoint3dLike
   ): AcApUcsFrame {
     if (kind === 'origin') {
+      // Keep elevation: pick-plane WCS only updates XY under ViewCube tilts.
       return {
-        origin: new AcGePoint3d(wcs.x, wcs.y, wcs.z ?? start.origin.z),
+        origin: new AcGePoint3d(wcs.x, wcs.y, start.origin.z),
         xAxis: start.xAxis.clone(),
         yAxis: start.yAxis.clone()
       }
@@ -632,10 +662,11 @@ export class AcApUcsIconController {
     const yDir = normalize({
       x: wcs.x - origin.x,
       y: wcs.y - origin.y,
-      z: (wcs.z ?? 0) - origin.z
+      z: (wcs.z ?? 0) - (origin.z ?? 0)
     })
     const z = normalize(cross(start.xAxis, start.yAxis))
-    const zUse = Math.hypot(z.x, z.y, z.z) < 1e-8 ? new AcGePoint3d(0, 0, 1) : z
+    const zUse =
+      Math.hypot(z.x, z.y, z.z) < 1e-8 ? new AcGePoint3d(0, 0, 1) : z
     const xDir = normalize(cross(yDir, zUse))
     return {
       origin: origin.clone(),
@@ -654,7 +685,7 @@ export class AcApUcsIconController {
       { x: raw.x, y: raw.y },
       lastPoint ? { x: lastPoint.x, y: lastPoint.y } : undefined
     )
-    return new AcGePoint3d(snapped.x, snapped.y, 0)
+    return new AcGePoint3d(snapped.x, snapped.y, this.pickPlaneZ())
   }
 
   private tryDb(): AcDbDatabase | undefined {
