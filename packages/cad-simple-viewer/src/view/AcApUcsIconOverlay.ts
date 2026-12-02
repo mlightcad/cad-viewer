@@ -508,7 +508,7 @@ export class AcApUcsIconOverlay {
     }
 
     const sample = this.axisSampleLengthWcs(view)
-    let xDir = this.rawScreenAxisDirection(view, frame.xAxis, sample, {
+    const xDir = this.rawScreenAxisDirection(view, frame.xAxis, sample, {
       x: 1,
       y: 0
     })
