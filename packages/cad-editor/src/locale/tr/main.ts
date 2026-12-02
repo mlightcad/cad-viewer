@@ -427,6 +427,7 @@ export default {
       statusBar: 'Durum çubuğunu gösterir veya gizler (STATUSBAR).',
       layoutTabs:
         'Model ve yerleşim sekmelerini gösterir veya gizler (LAYOUTTAB).',
+      viewCubeCompass: 'ViewCube pusulasını gösterir veya gizler.',
       propertyColor:
         'Yeni oluşturulan nesneler veya seçili varlıklar için rengi ayarlayın.',
       propertyLineType:
@@ -586,7 +587,8 @@ export default {
       commandLine: 'Komut Satırı',
       shortCutToolbar: 'Kısayol Araç Çubuğu',
       statusBar: 'Durum Çubuğu',
-      layoutTabs: 'Yerleşim Sekmeleri'
+      layoutTabs: 'Yerleşim Sekmeleri',
+      viewCubeCompass: 'Pusula'
     }
   },
   bsearch: {

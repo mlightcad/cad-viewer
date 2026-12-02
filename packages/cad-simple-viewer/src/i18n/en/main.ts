@@ -243,5 +243,16 @@ export default {
       find: 'Find',
       measurements: 'Measurements'
     }
+  },
+  viewCube: {
+    top: 'TOP',
+    compassAria: 'ViewCube compass',
+    home: 'Home view',
+    rollCw: 'Roll view clockwise',
+    rollCcw: 'Roll view counterclockwise',
+    ucsMenu: 'UCS menu',
+    ucsWorld: 'World',
+    ucsPrevious: 'Previous',
+    ucsUnnamed: 'Unnamed'
   }
 }

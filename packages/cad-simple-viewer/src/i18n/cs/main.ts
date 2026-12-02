@@ -242,5 +242,16 @@ export default {
       find: 'Hledat',
       measurements: 'Měření'
     }
+  },
+  viewCube: {
+    top: 'HORNÍ',
+    compassAria: 'Kompas ViewCube',
+    home: 'Domovské zobrazení',
+    rollCw: 'Otočit zobrazení po směru hodinových ručiček',
+    rollCcw: 'Otočit zobrazení proti směru hodinových ručiček',
+    ucsMenu: 'Nabídka UCS',
+    ucsWorld: 'Svět',
+    ucsPrevious: 'Předchozí',
+    ucsUnnamed: 'Bez názvu'
   }
 }

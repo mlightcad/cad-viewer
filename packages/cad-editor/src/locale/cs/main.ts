@@ -493,6 +493,7 @@ export default {
       statusBar: 'Zobrazí nebo skryje stavový řádek (STATUSBAR).',
       layoutTabs:
         'Zobrazí nebo skryje karty Model a rozvržení (LAYOUTTAB).',
+      viewCubeCompass: 'Zobrazí nebo skryje kompas ViewCube.',
       propertyColor: 'Nastaví barvu nových nebo vybraných objektů.',
       propertyLineType: 'Nastaví typ čáry nových nebo vybraných objektů.',
       propertyLineWeight:
@@ -649,7 +650,8 @@ export default {
       commandLine: 'Příkazový řádek',
       shortCutToolbar: 'Panel zkratek',
       statusBar: 'Stavový řádek',
-      layoutTabs: 'Karty rozvržení'
+      layoutTabs: 'Karty rozvržení',
+      viewCubeCompass: 'Kompas'
     }
   },
   verticalToolbar: {

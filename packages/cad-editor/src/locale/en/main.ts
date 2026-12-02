@@ -417,6 +417,7 @@ export default {
       statusBar: 'Shows or hides the status bar (STATUSBAR).',
       layoutTabs:
         'Shows or hides the Model and layout tabs (LAYOUTTAB).',
+      viewCubeCompass: 'Shows or hides the ViewCube compass.',
       propertyColor:
         'Set the color for newly created objects or selected entities.',
       propertyLineType:
@@ -578,7 +579,8 @@ export default {
       commandLine: 'Command Line',
       shortCutToolbar: 'Shortcut Toolbar',
       statusBar: 'Status Bar',
-      layoutTabs: 'Layout Tabs'
+      layoutTabs: 'Layout Tabs',
+      viewCubeCompass: 'Compass'
     }
   },
   bsearch: {

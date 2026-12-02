@@ -244,5 +244,16 @@ export default {
       find: '検索',
       measurements: '計測'
     }
+  },
+  viewCube: {
+    top: '上面',
+    compassAria: 'ViewCube コンパス',
+    home: 'ホーム ビュー',
+    rollCw: 'ビューを時計回りに回転',
+    rollCcw: 'ビューを反時計回りに回転',
+    ucsMenu: 'UCS メニュー',
+    ucsWorld: 'ワールド',
+    ucsPrevious: '前',
+    ucsUnnamed: '名前なし'
   }
 }

@@ -405,6 +405,7 @@ export default {
       statusBar: '상태 표시줄을 표시하거나 숨깁니다(STATUSBAR).',
       layoutTabs:
         '모형 및 배치 탭을 표시하거나 숨깁니다(LAYOUTTAB).',
+      viewCubeCompass: 'ViewCube 나침반을 표시하거나 숨깁니다.',
       propertyColor: '새로 작성할 객체 또는 선택한 객체의 색상을 설정합니다.',
       propertyLineType:
         '새로 작성할 객체 또는 선택한 객체의 선종류를 설정합니다.',
@@ -551,7 +552,8 @@ export default {
       commandLine: '명령행',
       shortCutToolbar: '바로 가기 도구 모음',
       statusBar: '상태 표시줄',
-      layoutTabs: '배치 탭'
+      layoutTabs: '배치 탭',
+      viewCubeCompass: '나침반'
     }
   },
   bsearch: {
