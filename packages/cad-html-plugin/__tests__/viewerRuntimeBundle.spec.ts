@@ -29,7 +29,9 @@ describeIfBuilt('viewer-runtime.iife.js cad-simple-viewer surface', () => {
       'sendStringToExecute',
       'AcTrView2d',
       '@mlightcad/three-renderer',
-      'ViewCube',
+      // Compass UI DOM class — do not use the bare substring "ViewCube"
+      // (settings key isShowViewCubeCompass is intentionally in this bundle).
+      'ml-viewcube-compass',
       'LibreDWG',
       'parseDwgFile',
       'notification-center',
