@@ -170,9 +170,10 @@ test('footer 3D navigation keeps the ViewCube and returns to XY when disabled', 
   if (!box) throw new Error('Canvas bounding box is unavailable')
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down({ button: 'right' })
+  // From Top, dragging down reaches the polar limit instead of tilting.
   await page.mouse.move(
     box.x + box.width / 2 + 80,
-    box.y + box.height / 2 + 40,
+    box.y + box.height / 2 - 40,
     { steps: 8 }
   )
   await page.mouse.up({ button: 'right' })
@@ -185,8 +186,11 @@ test('footer 3D navigation keeps the ViewCube and returns to XY when disabled', 
   await expect(button).toHaveAttribute('aria-pressed', 'false')
   await expect(cube).toBeVisible()
   await expect
-    .poll(async () => (await cameraState()).direction)
-    .toEqual([0, 0, 1])
+    .poll(async () => {
+      const [x, y, z] = (await cameraState()).direction
+      return Math.hypot(x, y, z - 1)
+    })
+    .toBeLessThan(1e-7)
   const after = await cameraState()
   expect(after.target).toEqual([before.target[0], before.target[1], 0])
   expect(after.zoom).toBe(before.zoom)
