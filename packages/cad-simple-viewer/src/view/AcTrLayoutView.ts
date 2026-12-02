@@ -216,19 +216,39 @@ export class AcTrLayoutView extends AcTrBaseView {
 
   /**
    * Fits every camera used by this view (main, paper-space viewports, snap
-   * loupe) to the Z extent of the layouts they draw, so elevated geometry
-   * such as contour polylines is not clipped by the near/far planes.
+   * loupe) to the scene AABB so elevated geometry and tilted ViewCube views
+   * of large flat drawings are not clipped by the near/far planes.
    */
   private fitDepthToScene(scene: AcTrScene) {
+    const clipBox = new THREE.Box3()
     let minZ = Infinity
     let maxZ = -Infinity
     for (const layout of [scene.activeLayout, scene.modelSpaceLayout]) {
-      const range = layout?.depthRange
+      if (!layout) continue
+      const box = layout.box
+      if (box && !box.isEmpty()) {
+        clipBox.union(box)
+      }
+      const range = layout.depthRange
       if (!range || range.isEmpty) continue
       minZ = Math.min(minZ, range.min)
       maxZ = Math.max(maxZ, range.max)
     }
-    this.fitDepthRange(minZ, maxZ)
+    if (Number.isFinite(minZ) && Number.isFinite(maxZ)) {
+      if (clipBox.isEmpty()) {
+        const half = 500
+        clipBox.min.set(-half, -half, minZ)
+        clipBox.max.set(half, half, maxZ)
+      } else {
+        clipBox.min.z = Math.min(clipBox.min.z, minZ)
+        clipBox.max.z = Math.max(clipBox.max.z, maxZ)
+      }
+    }
+    if (!clipBox.isEmpty()) {
+      this.fitSceneClipBox(clipBox)
+    } else {
+      this.fitDepthRange(minZ, maxZ)
+    }
     this._viewportViews.forEach(view => view.fitDepthRange(minZ, maxZ))
     this._overlayViewport.fitDepthRange(minZ, maxZ)
   }

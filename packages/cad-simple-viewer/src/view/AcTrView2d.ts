@@ -123,7 +123,10 @@ import {
 } from './AcApReadingMode.js'
 import { AcApUcsIconController } from './AcApUcsIconController.js'
 import { AcApUcsIconOverlay } from './AcApUcsIconOverlay.js'
-import { AcApViewCubeCompassController } from './AcApViewCubeCompassController.js'
+import {
+  AcApViewCubeCompassController,
+  type AcApViewCubeSetOrientationOptions
+} from './AcApViewCubeCompassController.js'
 import { AcApViewCubeCompassOverlay } from './AcApViewCubeCompassOverlay.js'
 import {
   trySelectReviewOverlay,
@@ -243,6 +246,12 @@ export class AcTrView2d extends AcEdBaseView {
   private _viewCubeCompassOverlay: AcApViewCubeCompassOverlay | null = null
   /** Pointer / twist interaction for the ViewCube compass. */
   private _viewCubeCompassController: AcApViewCubeCompassController | null =
+    null
+  /**
+   * Orbit pivot locked for the duration of a ViewCube drag / animation so
+   * selection-center does not jump mid-gesture.
+   */
+  private _viewCubeGesturePivot: { x: number; y: number; z: number } | null =
     null
   private _onViewCubeLocaleChanged?: () => void
   private _onUcsChanged?: (args: AcApUcsChangedEventArgs) => void
@@ -1143,9 +1152,9 @@ export class AcTrView2d extends AcEdBaseView {
     this._viewCubeCompassController = new AcApViewCubeCompassController(
       this._viewCubeCompassOverlay,
       {
-        getViewTwistAngle: () =>
-          this._layoutViewManager?.activeLayoutView?.viewTwistAngle ?? 0,
-        setViewTwistAngle: angleRad => this.applyViewCubeTwist(angleRad),
+        getViewOrientation: () => this.getViewCubeOrientation(),
+        setViewOrientation: (orientation, options) =>
+          this.applyViewCubeOrientation(orientation, options),
         isModelSpace: () => this.isModelSpaceLayout(),
         // Desktop-only chrome: hide on handheld devices even when preferred.
         // Uses device heuristics, not viewport width, so narrowing a desktop
@@ -1717,15 +1726,129 @@ export class AcTrView2d extends AcEdBaseView {
   }
 
   /**
-   * Applies a plan-view twist from the ViewCube compass and mirrors it onto
-   * the active model-space VPORT (same field UCS follow / PLAN already use).
+   * Reads the active layout camera orientation for the ViewCube overlay.
    */
-  private applyViewCubeTwist(angleRad: number) {
+  private getViewCubeOrientation() {
+    const layoutView = this._layoutViewManager?.activeLayoutView
+    if (!layoutView) {
+      return {
+        directionFromTarget: { x: 0, y: 0, z: 1 },
+        up: { x: 0, y: 1, z: 0 }
+      }
+    }
+    const o = layoutView.getViewOrientation()
+    return {
+      directionFromTarget: {
+        x: o.directionFromTarget.x,
+        y: o.directionFromTarget.y,
+        z: o.directionFromTarget.z
+      },
+      up: { x: o.up.x, y: o.up.y, z: o.up.z }
+    }
+  }
+
+  /**
+   * Orbit pivot for ViewCube reorientation: selection extents center when
+   * something is selected, otherwise the current orbit target (view center).
+   */
+  private getViewCubeOrbitPivot(): { x: number; y: number; z: number } {
+    const layoutView = this._layoutViewManager?.activeLayoutView
+    const target = this.resolveOrbitTarget(layoutView)
+    const ids = this.selectionSet.ids
+    if (ids.length === 0) return target
+
+    const db = this._renderer.context.database
+    if (!db) return target
+
+    let minX = Infinity
+    let minY = Infinity
+    let minZ = Infinity
+    let maxX = -Infinity
+    let maxY = -Infinity
+    let maxZ = -Infinity
+    let any = false
+    for (const id of ids) {
+      const entity = db.tables.blockTable.getEntityById(id)
+      if (!entity) continue
+      try {
+        const box = entity.geometricExtents
+        if (!box || box.isEmpty()) continue
+        any = true
+        minX = Math.min(minX, box.min.x)
+        minY = Math.min(minY, box.min.y)
+        minZ = Math.min(minZ, box.min.z ?? 0)
+        maxX = Math.max(maxX, box.max.x)
+        maxY = Math.max(maxY, box.max.y)
+        maxZ = Math.max(maxZ, box.max.z ?? 0)
+      } catch {
+        // Some entity types may throw while extents are unavailable.
+      }
+    }
+    if (!any) return target
+    return {
+      x: (minX + maxX) / 2,
+      y: (minY + maxY) / 2,
+      z: (minZ + maxZ) / 2
+    }
+  }
+
+  private resolveOrbitTarget(
+    layoutView: AcTrLayoutView | null | undefined
+  ): { x: number; y: number; z: number } {
+    if (!layoutView) {
+      return { x: 0, y: 0, z: 0 }
+    }
+    const target = layoutView.orbitTarget
+    return { x: target.x, y: target.y, z: target.z }
+  }
+
+  /**
+   * Applies a ViewCube orientation to the active layout camera. Plan-view
+   * twist is mirrored onto the active model-space VPORT only when
+   * {@link AcApViewCubeSetOrientationOptions.persistVportTwist} is set
+   * (gesture / animation end), not on every drag frame.
+   */
+  private applyViewCubeOrientation(
+    orientation: {
+      directionFromTarget: { x: number; y: number; z: number }
+      up: { x: number; y: number; z: number }
+    },
+    options?: AcApViewCubeSetOrientationOptions
+  ) {
     const layoutView = this._layoutViewManager?.activeLayoutView
     if (!layoutView) return
-    const angle = Number.isFinite(angleRad) ? angleRad : 0
-    layoutView.viewTwistAngle = angle
-    if (this.activeLayoutBtrId === this.modelSpaceBtrId) {
+
+    if (!options?.continueGesture || !this._viewCubeGesturePivot) {
+      this._viewCubeGesturePivot = this.getViewCubeOrbitPivot()
+    }
+    const pivot = this._viewCubeGesturePivot
+    layoutView.setViewOrientation(
+      {
+        directionFromTarget: new THREE.Vector3(
+          orientation.directionFromTarget.x,
+          orientation.directionFromTarget.y,
+          orientation.directionFromTarget.z
+        ),
+        up: new THREE.Vector3(
+          orientation.up.x,
+          orientation.up.y,
+          orientation.up.z
+        )
+      },
+      pivot
+    )
+
+    if (!options?.continueGesture) {
+      this._viewCubeGesturePivot = null
+    }
+
+    // Persist plan twist for UCS follow / PLAN round-trip — once per gesture.
+    if (
+      options?.persistVportTwist &&
+      layoutView.isPlanView() &&
+      this.activeLayoutBtrId === this.modelSpaceBtrId
+    ) {
+      const angle = layoutView.viewTwistAngle
       const db = this._renderer.context.database
       const vport = db?.tables.viewportTable.getActiveVport()
       if (db && vport) {

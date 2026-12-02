@@ -223,3 +223,69 @@ describe('AcTrBaseView depth range', () => {
     )
   })
 })
+
+describe('AcTrBaseView orientation', () => {
+  it('starts in plan view looking along +Z', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    expect(view.isPlanView()).toBe(true)
+    const o = view.getViewOrientation()
+    expect(o.directionFromTarget.z).toBeCloseTo(1)
+  })
+
+  it('setViewOrientation tilts the camera to FRONT', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.flyTo({ x: 10, y: 20 }, 1)
+    view.setViewOrientation({
+      directionFromTarget: new THREE.Vector3(0, -1, 0),
+      up: new THREE.Vector3(0, 0, 1)
+    })
+
+    expect(view.isPlanView()).toBe(false)
+    const o = view.getViewOrientation()
+    expect(o.directionFromTarget.y).toBeCloseTo(-1)
+    expect(o.up.z).toBeCloseTo(1)
+    // Orbit target stays at the prior view center.
+    expect(view.orbitTarget.x).toBeCloseTo(10)
+    expect(view.orbitTarget.y).toBeCloseTo(20)
+  })
+
+  it('returning to TOP restores plan twist from up', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.setViewOrientation({
+      directionFromTarget: new THREE.Vector3(0, 0, 1),
+      up: new THREE.Vector3(-1, 0, 0)
+    })
+    expect(view.isPlanView()).toBe(true)
+    expect(view.viewTwistAngle).toBeCloseTo(Math.PI / 2)
+  })
+
+  it('tilted view keeps a large flat drawing inside near/far', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.flyTo({ x: 0, y: 0 }, 1)
+    // Sheet spanning ±5000 in XY at Z=0 (typical large 2D DWG).
+    view.fitSceneClipBox(
+      new THREE.Box3(
+        new THREE.Vector3(-5000, -5000, -1),
+        new THREE.Vector3(5000, 5000, 1)
+      )
+    )
+    const len = Math.hypot(-1, -1, 1)
+    view.setViewOrientation({
+      directionFromTarget: new THREE.Vector3(-1 / len, -1 / len, 1 / len),
+      up: new THREE.Vector3(0, 0, 1)
+    })
+
+    const camera = view.internalCamera
+    camera.updateMatrixWorld(true)
+    // Far corners of the sheet must stay within the clip volume.
+    for (const [x, y] of [
+      [-5000, -5000],
+      [5000, 5000],
+      [-5000, 5000],
+      [5000, -5000]
+    ] as const) {
+      const ndc = new THREE.Vector3(x, y, 0).project(camera)
+      expect(Math.abs(ndc.z)).toBeLessThanOrEqual(1)
+    }
+  })
+})

@@ -4,6 +4,19 @@ import {
   acapCompassRingRotationRad,
   type AcApViewCubeCardinal
 } from './AcApViewCubeCompassMath.js'
+import {
+  acapViewCubeAllParts,
+  type AcApViewCubeFace,
+  acapViewCubeFaceLabelMatrix,
+  acapViewCubeFaceNormal,
+  acapViewCubeFaceVisible,
+  acapViewCubeMatchPart,
+  type AcApViewCubeOrientation,
+  type AcApViewCubePart,
+  acapViewCubeProjectPoint,
+  acapViewCubeVec,
+  type AcApViewCubeVec3
+} from './AcApViewCubeOrientation.js'
 
 const STYLE_ID = 'ml-viewcube-compass-styles'
 /** Widget CSS width (cube + compass). */
@@ -26,6 +39,47 @@ const COMPASS_INNER_R = 42
  * toward the top-right corner (AutoCAD ViewCube style).
  */
 const ROLL_ARC_R = COMPASS_OUTER_R + 11
+/** Half-extent of the projected unit cube in SVG units. */
+const CUBE_HALF = 22
+
+const FACE_CORNERS: Record<AcApViewCubeFace, AcApViewCubeVec3[]> = {
+  top: [
+    acapViewCubeVec(-1, -1, 1),
+    acapViewCubeVec(1, -1, 1),
+    acapViewCubeVec(1, 1, 1),
+    acapViewCubeVec(-1, 1, 1)
+  ],
+  bottom: [
+    acapViewCubeVec(-1, -1, -1),
+    acapViewCubeVec(-1, 1, -1),
+    acapViewCubeVec(1, 1, -1),
+    acapViewCubeVec(1, -1, -1)
+  ],
+  front: [
+    acapViewCubeVec(-1, -1, -1),
+    acapViewCubeVec(1, -1, -1),
+    acapViewCubeVec(1, -1, 1),
+    acapViewCubeVec(-1, -1, 1)
+  ],
+  back: [
+    acapViewCubeVec(1, 1, -1),
+    acapViewCubeVec(-1, 1, -1),
+    acapViewCubeVec(-1, 1, 1),
+    acapViewCubeVec(1, 1, 1)
+  ],
+  left: [
+    acapViewCubeVec(-1, 1, -1),
+    acapViewCubeVec(-1, -1, -1),
+    acapViewCubeVec(-1, -1, 1),
+    acapViewCubeVec(-1, 1, 1)
+  ],
+  right: [
+    acapViewCubeVec(1, -1, -1),
+    acapViewCubeVec(1, 1, -1),
+    acapViewCubeVec(1, 1, 1),
+    acapViewCubeVec(1, -1, 1)
+  ]
+}
 
 export type AcApViewCubeCompassHitKind =
   | { kind: 'cardinal'; cardinal: AcApViewCubeCardinal }
@@ -33,19 +87,22 @@ export type AcApViewCubeCompassHitKind =
   | { kind: 'home' }
   | { kind: 'roll'; clockwise: boolean }
   | { kind: 'ucsMenu' }
+  | { kind: 'part'; partId: string }
+  | { kind: 'cube' }
+  | { kind: 'adjacent'; slot: 0 | 1 | 2 | 3 }
   | { kind: 'none' }
 
 /**
- * DOM/SVG overlay: AutoCAD-style ViewCube TOP shell + compass ring.
+ * DOM/SVG overlay: AutoCAD-style ViewCube (projected 3D) + compass ring.
  *
- * Visual only for face triangles; interaction is owned by
- * {@link AcApViewCubeCompassController}.
+ * Interaction is owned by {@link AcApViewCubeCompassController}.
  */
 export class AcApViewCubeCompassOverlay {
   private readonly _el: HTMLDivElement
   private readonly _svg: SVGSVGElement
   private readonly _ringGroup: SVGGElement
-  private readonly _topLabel: SVGTextElement
+  private readonly _cubeGroup: SVGGElement
+  private readonly _adjacentGroup: SVGGElement
   private readonly _chrome: SVGGElement
   private readonly _ucsNameLabel: SVGTextElement
   private readonly _cardinalLetters: Array<{
@@ -57,6 +114,11 @@ export class AcApViewCubeCompassOverlay {
   private _active = false
   private _lastState: string | null = null
   private _ucsName = 'World'
+  private _orientation: AcApViewCubeOrientation = {
+    directionFromTarget: acapViewCubeVec(0, 0, 1),
+    up: acapViewCubeVec(0, 1, 0)
+  }
+  private _matchedPart: AcApViewCubePart | null = null
 
   constructor(private readonly _host: HTMLElement) {
     AcApViewCubeCompassOverlay.ensureStyles()
@@ -91,13 +153,24 @@ export class AcApViewCubeCompassOverlay {
     this._chrome = chrome.group
     this._ucsNameLabel = chrome.ucsNameLabel
     this._ringGroup = this.buildRing()
-    const cube = this.buildCubeShell()
-    this._topLabel = cube.label
+    this._cubeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+    this._cubeGroup.classList.add('ml-viewcube-compass__cube')
+    this._adjacentGroup = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'g'
+    )
+    this._adjacentGroup.classList.add('ml-viewcube-compass__adjacent')
 
-    this._svg.append(this._chrome, this._ringGroup, cube.group)
+    this._svg.append(
+      this._chrome,
+      this._ringGroup,
+      this._cubeGroup,
+      this._adjacentGroup
+    )
     this._el.appendChild(this._svg)
     this._host.appendChild(this._el)
 
+    this.redrawCube()
     this.applyLabels()
     this.setActive(false)
   }
@@ -137,19 +210,22 @@ export class AcApViewCubeCompassOverlay {
     this._active = active
     this._el.classList.toggle('ml-viewcube-compass--active', active)
     this._chrome.style.opacity = active ? '1' : '0'
+    // Adjacent-face triangles only show while the cube is hovered / active.
+    this._lastState = null
+    this.redrawAdjacentTriangles()
   }
 
   /**
-   * Repositions and redraws ring rotation from the current view twist.
+   * Repositions the widget and redraws the projected cube + compass ring.
    *
    * @param visible - False hides the widget (e.g. paper space).
-   * @param viewTwistRad - Current layout {@link AcTrBaseView.viewTwistAngle}.
+   * @param orientation - Current camera orientation (target → camera).
    * @param northAngleRad - Model North angle (`NORTHDIRECTION`).
    * @param containerWidth - View container width in CSS px.
    */
   update(
     visible: boolean,
-    viewTwistRad: number,
+    orientation: AcApViewCubeOrientation,
     northAngleRad: number,
     containerWidth: number,
     ucsName?: string
@@ -165,10 +241,32 @@ export class AcApViewCubeCompassOverlay {
       this._ucsNameLabel.textContent = ucsName
     }
 
+    this._orientation = orientation
+    this._matchedPart = acapViewCubeMatchPart(orientation)
+
+    const dir = orientation.directionFromTarget
+    const up = orientation.up
+    // Compass ring yaw: horizontal bearing of camera up when plan-like, else
+    // of −dir.xy (look direction on the ground plane).
+    const viewTwistRad = this.compassTwistFromOrientation(orientation)
     const ringRot = acapCompassRingRotationRad(viewTwistRad, northAngleRad)
     const left = Math.max(0, containerWidth - WIDGET_SIZE - MARGIN)
     const top = MARGIN
-    const state = `${left.toFixed(1)},${top.toFixed(1)},${ringRot.toFixed(4)},${this._active ? 1 : 0},${this._ucsName}`
+    const aligned = this._matchedPart ? 1 : 0
+    const state = [
+      left.toFixed(1),
+      top.toFixed(1),
+      ringRot.toFixed(4),
+      dir.x.toFixed(4),
+      dir.y.toFixed(4),
+      dir.z.toFixed(4),
+      up.x.toFixed(4),
+      up.y.toFixed(4),
+      up.z.toFixed(4),
+      aligned,
+      this._active ? 1 : 0,
+      this._ucsName
+    ].join(',')
     if (state === this._lastState) return
     this._lastState = state
 
@@ -185,6 +283,33 @@ export class AcApViewCubeCompassOverlay {
     for (const { letter, x, y } of this._cardinalLetters) {
       letter.setAttribute('transform', `rotate(${-deg} ${x} ${y})`)
     }
+
+    this.redrawCube()
+    this.redrawAdjacentTriangles()
+  }
+
+  /** Currently matched preset part, if the view is on a hotspot. */
+  get matchedPart(): AcApViewCubePart | null {
+    return this._matchedPart
+  }
+
+  /**
+   * Twist used to rotate the compass ring so N tracks world North relative to
+   * the current view bearing.
+   */
+  private compassTwistFromOrientation(
+    orientation: AcApViewCubeOrientation
+  ): number {
+    const dir = orientation.directionFromTarget
+    if (Math.abs(dir.z) > 0.999) {
+      const sign = dir.z >= 0 ? 1 : -1
+      const up = orientation.up
+      return Math.atan2(-sign * up.x, sign * up.y)
+    }
+    // Elevated: screen-up on the compass follows the horizontal look direction.
+    const lookX = -dir.x
+    const lookY = -dir.y
+    return Math.atan2(lookX, lookY)
   }
 
   /**
@@ -196,8 +321,6 @@ export class AcApViewCubeCompassOverlay {
 
   /** Refreshes i18n face / aria strings. */
   applyLabels(): void {
-    const top = AcApI18n.t('main.viewCube.top')
-    this._topLabel.textContent = top
     this._el.setAttribute('aria-label', AcApI18n.t('main.viewCube.compassAria'))
     const home = this._el.querySelector('[data-action="home"]')
     if (home) {
@@ -215,6 +338,7 @@ export class AcApViewCubeCompassOverlay {
     if (ucsMenu) {
       ucsMenu.setAttribute('aria-label', AcApI18n.t('main.viewCube.ucsMenu'))
     }
+    this.redrawCube()
   }
 
   /**
@@ -237,6 +361,18 @@ export class AcApViewCubeCompassOverlay {
     if (action === 'roll-cw') return { kind: 'roll', clockwise: true }
     if (action === 'roll-ccw') return { kind: 'roll', clockwise: false }
     if (action === 'ucs-menu') return { kind: 'ucsMenu' }
+    if (action === 'part') {
+      const partId = el.getAttribute('data-part')
+      if (partId) return { kind: 'part', partId }
+      return { kind: 'cube' }
+    }
+    if (action === 'cube') return { kind: 'cube' }
+    if (action === 'adjacent') {
+      const slot = Number(el.getAttribute('data-slot'))
+      if (slot === 0 || slot === 1 || slot === 2 || slot === 3) {
+        return { kind: 'adjacent', slot }
+      }
+    }
     return { kind: 'none' }
   }
 
@@ -573,79 +709,261 @@ export class AcApViewCubeCompassOverlay {
     return g
   }
 
-  private buildCubeShell(): { group: SVGGElement; label: SVGTextElement } {
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g')
-    g.classList.add('ml-viewcube-compass__cube')
-    g.setAttribute('pointer-events', 'none')
+  /**
+   * Rebuilds the projected cube faces / edges / corners for the current
+   * orientation. Farther parts are painted first.
+   */
+  private redrawCube(): void {
+    const g = this._cubeGroup
+    while (g.firstChild) g.removeChild(g.firstChild)
+
+    const orientation = this._orientation
+    const aligned = this._matchedPart != null
+    const outline = aligned ? '#6a6a6a' : '#8a8a8a'
+    const outlineDash = aligned ? undefined : '3 2'
+
+    type Drawable = {
+      depth: number
+      kind: 'face' | 'edge' | 'corner'
+      partId: string
+      points: string
+      label?: string
+      face?: AcApViewCubeFace
+    }
+    const drawables: Drawable[] = []
+
+    for (const part of acapViewCubeAllParts()) {
+      if (part.kind === 'face') {
+        const face = part.faces[0]
+        if (!acapViewCubeFaceVisible(face, orientation)) continue
+        const corners = FACE_CORNERS[face].map(p =>
+          acapViewCubeProjectPoint(
+            p,
+            orientation,
+            COMPASS_CX,
+            COMPASS_CY,
+            CUBE_HALF
+          )
+        )
+        const depth =
+          corners.reduce((s, c) => s + c.depth, 0) / corners.length
+        const points = corners.map(c => `${c.x},${c.y}`).join(' ')
+        drawables.push({
+          depth,
+          kind: 'face',
+          partId: part.id,
+          points,
+          label: this.faceLabel(face),
+          face
+        })
+        continue
+      }
+
+      // Edge / corner: visible when every defining face is front-facing enough
+      // that the shared feature is on the silhouette or front.
+      const visibleFaces = part.faces.filter(f =>
+        acapViewCubeFaceVisible(f, orientation)
+      )
+      if (visibleFaces.length === 0) continue
+      // Average of face normals as a soft visibility gate.
+      let nx = 0
+      let ny = 0
+      let nz = 0
+      for (const f of part.faces) {
+        const fn = acapViewCubeFaceNormal(f)
+        nx += fn.x
+        ny += fn.y
+        nz += fn.z
+      }
+      const facing =
+        nx * orientation.directionFromTarget.x +
+        ny * orientation.directionFromTarget.y +
+        nz * orientation.directionFromTarget.z
+      if (facing <= 0.05) continue
+
+      const world =
+        part.kind === 'corner'
+          ? acapViewCubeVec(
+              part.faces.includes('right')
+                ? 1
+                : part.faces.includes('left')
+                  ? -1
+                  : 0,
+              part.faces.includes('back')
+                ? 1
+                : part.faces.includes('front')
+                  ? -1
+                  : 0,
+              part.faces.includes('top')
+                ? 1
+                : part.faces.includes('bottom')
+                  ? -1
+                  : 0
+            )
+          : acapViewCubeVec(
+              (part.faces.includes('right') ? 1 : 0) +
+                (part.faces.includes('left') ? -1 : 0),
+              (part.faces.includes('back') ? 1 : 0) +
+                (part.faces.includes('front') ? -1 : 0),
+              (part.faces.includes('top') ? 1 : 0) +
+                (part.faces.includes('bottom') ? -1 : 0)
+            )
+      const projected = acapViewCubeProjectPoint(
+        world,
+        orientation,
+        COMPASS_CX,
+        COMPASS_CY,
+        CUBE_HALF
+      )
+      const s = part.kind === 'corner' ? 5 : 4.5
+      drawables.push({
+        depth: projected.depth,
+        kind: part.kind,
+        partId: part.id,
+        points: `${projected.x - s},${projected.y - s} ${projected.x + s},${projected.y - s} ${projected.x + s},${projected.y + s} ${projected.x - s},${projected.y + s}`
+      })
+    }
+
+    drawables.sort((a, b) => a.depth - b.depth)
+
+    // Invisible full-cube hit target so drag can start on empty cube gaps.
+    const hitPad = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'circle'
+    )
+    hitPad.setAttribute('cx', String(COMPASS_CX))
+    hitPad.setAttribute('cy', String(COMPASS_CY))
+    hitPad.setAttribute('r', String(CUBE_HALF + 2))
+    hitPad.setAttribute('fill', 'transparent')
+    hitPad.setAttribute('data-action', 'cube')
+    hitPad.style.cursor = 'grab'
+    g.appendChild(hitPad)
+
+    for (const d of drawables) {
+      const poly = document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'polygon'
+      )
+      poly.setAttribute('points', d.points)
+      poly.setAttribute('data-action', 'part')
+      poly.setAttribute('data-part', d.partId)
+      poly.style.cursor = 'pointer'
+      if (d.kind === 'face') {
+        poly.setAttribute('fill', 'rgba(200,200,200,0.92)')
+        poly.setAttribute('stroke', outline)
+        poly.setAttribute('stroke-width', '1.2')
+        if (outlineDash) poly.setAttribute('stroke-dasharray', outlineDash)
+      } else {
+        poly.setAttribute('fill', 'rgba(160,160,160,0.01)')
+        poly.setAttribute('stroke', 'none')
+      }
+      g.appendChild(poly)
+
+      if (d.kind === 'face' && d.label != null && d.face != null) {
+        const matrix = acapViewCubeFaceLabelMatrix(
+          d.face,
+          orientation,
+          COMPASS_CX,
+          COMPASS_CY,
+          CUBE_HALF
+        )
+        if (!matrix) continue
+        const label = document.createElementNS(
+          'http://www.w3.org/2000/svg',
+          'text'
+        )
+        label.textContent = d.label
+        // Matrix maps 1 local unit ≈ 1 unit-cube step on the face. font-size
+        // ≈ 0.45·face so letter height stays ~10px when the face is head-on.
+        const fontSize = CUBE_HALF * 0.45
+        label.setAttribute('x', '0')
+        label.setAttribute('y', '0')
+        label.setAttribute(
+          'transform',
+          `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`
+        )
+        label.setAttribute('fill', '#444')
+        label.setAttribute('font-size', String(fontSize))
+        label.setAttribute('font-weight', '700')
+        label.setAttribute(
+          'font-family',
+          'Segoe UI, Helvetica, Arial, sans-serif'
+        )
+        label.setAttribute('text-anchor', 'middle')
+        label.setAttribute('dominant-baseline', 'central')
+        label.setAttribute('pointer-events', 'none')
+        g.appendChild(label)
+      }
+    }
+  }
+
+  /**
+   * Four orthogonal triangles around a face view (AutoCAD adjacent-face
+   * switches). Hidden when the view is not locked to a face.
+   */
+  private redrawAdjacentTriangles(): void {
+    const g = this._adjacentGroup
+    while (g.firstChild) g.removeChild(g.firstChild)
+
+    const facePart =
+      this._matchedPart?.kind === 'face' ? this._matchedPart : null
+    if (!facePart || !this._active) return
 
     const cx = COMPASS_CX
     const cy = COMPASS_CY
-    const half = 22
-
-    // Outer face square.
-    const outer = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
-    outer.setAttribute('x', String(cx - half))
-    outer.setAttribute('y', String(cy - half))
-    outer.setAttribute('width', String(half * 2))
-    outer.setAttribute('height', String(half * 2))
-    outer.setAttribute('rx', '2')
-    outer.setAttribute('fill', 'rgba(210,210,210,0.85)')
-    outer.setAttribute('stroke', '#8a8a8a')
-    outer.setAttribute('stroke-width', '1.2')
-
-    // Inner bevel square.
-    const inset = 5
-    const inner = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
-    inner.setAttribute('x', String(cx - half + inset))
-    inner.setAttribute('y', String(cy - half + inset))
-    inner.setAttribute('width', String((half - inset) * 2))
-    inner.setAttribute('height', String((half - inset) * 2))
-    inner.setAttribute('rx', '1')
-    inner.setAttribute('fill', 'rgba(170,170,170,0.55)')
-    inner.setAttribute('stroke', '#9a9a9a')
-    inner.setAttribute('stroke-width', '0.8')
-
-    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text')
-    label.setAttribute('x', String(cx))
-    label.setAttribute('y', String(cy))
-    label.setAttribute('fill', '#444')
-    label.setAttribute('font-size', '12')
-    label.setAttribute('font-weight', '700')
-    label.setAttribute('font-family', 'Segoe UI, Helvetica, Arial, sans-serif')
-    label.setAttribute('text-anchor', 'middle')
-    label.setAttribute('dominant-baseline', 'central')
-    label.textContent = 'TOP'
-
-    // Adjacent-face triangles (visual only).
-    const tri = (points: string) => {
+    const half = CUBE_HALF
+    const gap = 3
+    const tip = 9
+    const t = half + gap
+    const tris: Array<{ slot: 0 | 1 | 2 | 3; points: string }> = [
+      {
+        slot: 0,
+        points: `${cx},${cy - t - tip} ${cx - 6},${cy - t} ${cx + 6},${cy - t}`
+      },
+      {
+        slot: 1,
+        points: `${cx + t + tip},${cy} ${cx + t},${cy - 6} ${cx + t},${cy + 6}`
+      },
+      {
+        slot: 2,
+        points: `${cx},${cy + t + tip} ${cx - 6},${cy + t} ${cx + 6},${cy + t}`
+      },
+      {
+        slot: 3,
+        points: `${cx - t - tip},${cy} ${cx - t},${cy - 6} ${cx - t},${cy + 6}`
+      }
+    ]
+    for (const tri of tris) {
       const p = document.createElementNS(
         'http://www.w3.org/2000/svg',
         'polygon'
       )
-      p.setAttribute('points', points)
-      p.setAttribute('fill', 'none')
+      p.setAttribute('points', tri.points)
+      p.setAttribute('fill', 'rgba(180,180,180,0.35)')
       p.setAttribute('stroke', '#888')
       p.setAttribute('stroke-width', '1.1')
-      return p
+      p.setAttribute('data-action', 'adjacent')
+      p.setAttribute('data-slot', String(tri.slot))
+      p.style.cursor = 'pointer'
+      g.appendChild(p)
     }
-    const gap = 3
-    const tip = 9
-    const t = half + gap
-    g.append(
-      outer,
-      inner,
-      label,
-      // Top (toward Back)
-      tri(`${cx},${cy - t - tip} ${cx - 6},${cy - t} ${cx + 6},${cy - t}`),
-      // Bottom (toward Front)
-      tri(`${cx},${cy + t + tip} ${cx - 6},${cy + t} ${cx + 6},${cy + t}`),
-      // Left
-      tri(`${cx - t - tip},${cy} ${cx - t},${cy - 6} ${cx - t},${cy + 6}`),
-      // Right
-      tri(`${cx + t + tip},${cy} ${cx + t},${cy - 6} ${cx + t},${cy + 6}`)
-    )
+  }
 
-    return { group: g, label }
+  private faceLabel(face: AcApViewCubeFace): string {
+    switch (face) {
+      case 'top':
+        return AcApI18n.t('main.viewCube.top')
+      case 'bottom':
+        return AcApI18n.t('main.viewCube.bottom')
+      case 'front':
+        return AcApI18n.t('main.viewCube.front')
+      case 'back':
+        return AcApI18n.t('main.viewCube.back')
+      case 'left':
+        return AcApI18n.t('main.viewCube.left')
+      case 'right':
+        return AcApI18n.t('main.viewCube.right')
+    }
   }
 
   private circle(

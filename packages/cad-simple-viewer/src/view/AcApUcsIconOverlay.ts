@@ -15,6 +15,7 @@ import { acCmColorToCssHex } from '../util/AcApCssColor.js'
 /** Default triad colors when Apply Single Color is off. */
 const DEFAULT_X_COLOR = '#e53935'
 const DEFAULT_Y_COLOR = '#43a047'
+const DEFAULT_Z_COLOR = '#1e88e5'
 const DEFAULT_W_COLOR = '#90caf9'
 /**
  * AutoCAD hover/selection tint for a selectable UCS icon (greenish-gold).
@@ -22,6 +23,8 @@ const DEFAULT_W_COLOR = '#90caf9'
  * zero height/width object bbox, so the filter clips the stroke away.
  */
 const HIGHLIGHT_COLOR = '#c9c43a'
+/** Hide an axis when its screen length is below this fraction of the icon. */
+const EDGE_ON_AXIS_MIN = 0.12
 
 const STYLE_ID = 'ml-ucs-icon-styles'
 
@@ -39,18 +42,31 @@ export interface AcApUcsIconScreenGeometry {
   xTip: AcGePoint2d
   /** Y-axis tip in canvas coords. */
   yTip: AcGePoint2d
+  /** Z-axis tip in canvas coords, or `null` when edge-on / hidden. */
+  zTip: AcGePoint2d | null
+}
+
+type ScreenAxis = {
+  x: number
+  y: number
+  /** View-space depth (toward camera); used for paint order. */
+  depth: number
+  visible: boolean
 }
 
 /**
- * DOM overlay that draws the AutoCAD-style UCS triad (X red / Y green, W for World).
+ * DOM overlay that draws the AutoCAD-style UCS triad
+ * (X red / Y green / Z blue, W for World).
  */
 export class AcApUcsIconOverlay {
   private readonly _el: HTMLDivElement
   private readonly _svg: SVGSVGElement
   private readonly _xLine: SVGLineElement
   private readonly _yLine: SVGLineElement
+  private readonly _zLine: SVGLineElement
   private readonly _xLabel: SVGTextElement
   private readonly _yLabel: SVGTextElement
+  private readonly _zLabel: SVGTextElement
   private readonly _wLabel: SVGTextElement
   private _disposed = false
   private _visualState: AcApUcsIconVisualState = 'normal'
@@ -85,18 +101,23 @@ export class AcApUcsIconOverlay {
     // Hits go to the root div so empty space inside the triad box is selectable.
     this._svg.style.pointerEvents = 'none'
     this._svg.style.overflow = 'visible'
-    this._xLine = this.createLine(DEFAULT_X_COLOR)
-    this._yLine = this.createLine(DEFAULT_Y_COLOR)
+    this._xLine = this.createLine(DEFAULT_X_COLOR, 'x')
+    this._yLine = this.createLine(DEFAULT_Y_COLOR, 'y')
+    this._zLine = this.createLine(DEFAULT_Z_COLOR, 'z')
     this._xLabel = this.createLabel('X', DEFAULT_X_COLOR)
     this._yLabel = this.createLabel('Y', DEFAULT_Y_COLOR)
+    this._zLabel = this.createLabel('Z', DEFAULT_Z_COLOR)
     this._wLabel = this.createLabel('W', DEFAULT_W_COLOR)
     this._wLabel.style.fontWeight = '700'
 
+    // Paint order is rewritten each update (far axes first).
     this._svg.append(
-      this._xLine,
+      this._zLine,
       this._yLine,
-      this._xLabel,
+      this._xLine,
+      this._zLabel,
       this._yLabel,
+      this._xLabel,
       this._wLabel
     )
     this._el.appendChild(this._svg)
@@ -156,17 +177,26 @@ export class AcApUcsIconOverlay {
   }
 
   /**
-   * Hit-test near the X or Y axis strokes (not the whole triad box).
+   * Hit-test near the X / Y / Z axis strokes (not the whole triad box).
    * Used for hover highlighting so empty space inside the container does not
    * light up the icon.
    */
   hitTestAxes(canvasX: number, canvasY: number, thresholdPx = 8): boolean {
     const g = this._geometry
     if (!g) return false
-    return (
-      distanceToSegment(canvasX, canvasY, g.origin, g.xTip) <= thresholdPx ||
-      distanceToSegment(canvasX, canvasY, g.origin, g.yTip) <= thresholdPx
-    )
+    if (distanceToSegment(canvasX, canvasY, g.origin, g.xTip) <= thresholdPx) {
+      return true
+    }
+    if (distanceToSegment(canvasX, canvasY, g.origin, g.yTip) <= thresholdPx) {
+      return true
+    }
+    if (
+      g.zTip &&
+      distanceToSegment(canvasX, canvasY, g.origin, g.zTip) <= thresholdPx
+    ) {
+      return true
+    }
+    return false
   }
 
   update(view: AcEdBaseView): void {
@@ -215,7 +245,7 @@ export class AcApUcsIconOverlay {
       return
     }
 
-    const { x: xDir, y: yDir } = this.screenAxisDirections(view, frame)
+    const axes = this.screenAxisDirections(view, frame)
     let left = originScreen.x - ox
     let top = originScreen.y - oy
     if (!Number.isFinite(left) || !Number.isFinite(top)) {
@@ -223,14 +253,13 @@ export class AcApUcsIconOverlay {
       top = Math.max(16, view.height - 16) - oy
     }
 
-    const xTip = {
-      x: ox + xDir.x * axisLen,
-      y: oy + xDir.y * axisLen
-    }
-    const yTip = {
-      x: ox + yDir.x * axisLen,
-      y: oy + yDir.y * axisLen
-    }
+    const tipOf = (dir: ScreenAxis) => ({
+      x: ox + dir.x * axisLen,
+      y: oy + dir.y * axisLen
+    })
+    const xTip = tipOf(axes.x)
+    const yTip = tipOf(axes.y)
+    const zTip = axes.z.visible ? tipOf(axes.z) : null
 
     // Geometry is canvas-local (matches trySelect / worldToScreen). Keep it
     // fresh every frame so grips/hit-tests never see a stale null after an
@@ -241,7 +270,10 @@ export class AcApUcsIconOverlay {
       size: box,
       origin: new AcGePoint2d(left + ox, top + oy),
       xTip: new AcGePoint2d(left + xTip.x, top + xTip.y),
-      yTip: new AcGePoint2d(left + yTip.x, top + yTip.y)
+      yTip: new AcGePoint2d(left + yTip.x, top + yTip.y),
+      zTip: zTip
+        ? new AcGePoint2d(left + zTip.x, top + zTip.y)
+        : null
     }
 
     const state = [
@@ -251,11 +283,15 @@ export class AcApUcsIconOverlay {
       appearance.lineWidth,
       colors.x,
       colors.y,
+      colors.z,
       colors.w,
-      xDir.x,
-      xDir.y,
-      yDir.x,
-      yDir.y,
+      axes.x.x,
+      axes.x.y,
+      axes.y.x,
+      axes.y.y,
+      axes.z.x,
+      axes.z.y,
+      axes.z.visible ? 1 : 0,
       left,
       top,
       box,
@@ -274,28 +310,48 @@ export class AcApUcsIconOverlay {
 
     this._wLabel.style.display = isWorld ? '' : 'none'
     this._wLabel.style.fontSize = `${Math.max(9, size * 0.2)}px`
-    this._xLabel.style.fontSize = `${Math.max(10, size * 0.22)}px`
-    this._yLabel.style.fontSize = `${Math.max(10, size * 0.22)}px`
+    const labelPx = `${Math.max(10, size * 0.22)}px`
+    this._xLabel.style.fontSize = labelPx
+    this._yLabel.style.fontSize = labelPx
+    this._zLabel.style.fontSize = labelPx
 
     this.applyStroke(this._xLine, colors.x, strokeWidth)
     this.applyStroke(this._yLine, colors.y, strokeWidth)
+    this.applyStroke(this._zLine, colors.z, strokeWidth)
     this._xLabel.setAttribute('fill', colors.x)
     this._yLabel.setAttribute('fill', colors.y)
+    this._zLabel.setAttribute('fill', colors.z)
     this._wLabel.setAttribute('fill', colors.w)
 
     this.setLine(this._xLine, ox, oy, xTip.x, xTip.y)
     this.setLine(this._yLine, ox, oy, yTip.x, yTip.y)
+    if (zTip) {
+      this.setLine(this._zLine, ox, oy, zTip.x, zTip.y)
+      this._zLine.style.display = ''
+      this._zLabel.style.display = ''
+      this.setLabel(
+        this._zLabel,
+        ox + axes.z.x * (axisLen + size * 0.11),
+        oy + axes.z.y * (axisLen + size * 0.11)
+      )
+    } else {
+      this._zLine.style.display = 'none'
+      this._zLabel.style.display = 'none'
+    }
     this.setLabel(
       this._xLabel,
-      ox + xDir.x * (axisLen + size * 0.11),
-      oy + xDir.y * (axisLen + size * 0.11)
+      ox + axes.x.x * (axisLen + size * 0.11),
+      oy + axes.x.y * (axisLen + size * 0.11)
     )
     this.setLabel(
       this._yLabel,
-      ox + yDir.x * (axisLen + size * 0.11),
-      oy + yDir.y * (axisLen + size * 0.11)
+      ox + axes.y.x * (axisLen + size * 0.11),
+      oy + axes.y.y * (axisLen + size * 0.11)
     )
     this.setLabel(this._wLabel, ox - size * 0.04, oy + size * 0.22)
+
+    // Farther axes first so nearer axes/labels paint on top (AutoCAD triad).
+    this.reorderAxisPaint(axes)
 
     // DOM node is parented to the view container (may be offset from canvas).
     const containerOrigin = view.canvasToContainer({ x: left, y: top })
@@ -338,10 +394,16 @@ export class AcApUcsIconOverlay {
   ): {
     x: string
     y: string
+    z: string
     w: string
   } {
     if (!appearance.applySingleColor) {
-      return { x: DEFAULT_X_COLOR, y: DEFAULT_Y_COLOR, w: DEFAULT_W_COLOR }
+      return {
+        x: DEFAULT_X_COLOR,
+        y: DEFAULT_Y_COLOR,
+        z: DEFAULT_Z_COLOR,
+        w: DEFAULT_W_COLOR
+      }
     }
     // View construction can run before DocManager sets workingDatabase; the
     // host getter throws when unset — never read it unguarded here.
@@ -353,7 +415,7 @@ export class AcApUcsIconOverlay {
     const color = new AcCmColor()
     color.colorIndex = index
     const hex = acCmColorToCssHex(color)
-    return { x: hex, y: hex, w: hex }
+    return { x: hex, y: hex, z: hex, w: hex }
   }
 
   /**
@@ -363,11 +425,12 @@ export class AcApUcsIconOverlay {
   private resolveDisplayColors(
     appearance: ReturnType<typeof AcApUcsService.getIconAppearance>,
     database?: AcDbDatabase
-  ): { x: string; y: string; w: string } {
+  ): { x: string; y: string; z: string; w: string } {
     if (this._visualState === 'hover' || this._visualState === 'selected') {
       return {
         x: HIGHLIGHT_COLOR,
         y: HIGHLIGHT_COLOR,
+        z: HIGHLIGHT_COLOR,
         w: HIGHLIGHT_COLOR
       }
     }
@@ -382,8 +445,10 @@ export class AcApUcsIconOverlay {
     const strokeWidth = String(appearance.lineWidth)
     this.applyStroke(this._xLine, colors.x, strokeWidth)
     this.applyStroke(this._yLine, colors.y, strokeWidth)
+    this.applyStroke(this._zLine, colors.z, strokeWidth)
     this._xLabel.setAttribute('fill', colors.x)
     this._yLabel.setAttribute('fill', colors.y)
+    this._zLabel.setAttribute('fill', colors.z)
     this._wLabel.setAttribute('fill', colors.w)
   }
 
@@ -421,26 +486,134 @@ export class AcApUcsIconOverlay {
   }
 
   /**
-   * Screen-space X/Y directions for the triad.
+   * Screen-space X/Y/Z directions for the triad.
    *
-   * Samples a view-scale length in WCS (not a unit vector) so large drawings
-   * do not collapse both axes into floating-point noise. If the projected
-   * axes are nearly parallel, rebuilds Y as screen-perpendicular to X.
+   * Prefers the live layout-camera basis (so Z foreshortens correctly under
+   * ViewCube tilts). Falls back to XY `worldToScreen` sampling when no
+   * orientation API is available (tests / early open).
    */
   private screenAxisDirections(
     view: AcEdBaseView,
     frame: AcApUcsFrame
-  ): { x: { x: number; y: number }; y: { x: number; y: number } } {
+  ): { x: ScreenAxis; y: ScreenAxis; z: ScreenAxis } {
+    const zAxis = this.frameZAxis(frame)
+    const basis = this.tryViewBasis(view)
+    if (basis) {
+      return {
+        // X/Y stay drawn even when nearly edge-on (grips need tips).
+        x: this.projectAxisOntoView(frame.xAxis, basis, false),
+        y: this.projectAxisOntoView(frame.yAxis, basis, false),
+        z: this.projectAxisOntoView(zAxis, basis, true)
+      }
+    }
+
     const sample = this.axisSampleLengthWcs(view)
-    const xDir = this.rawScreenAxisDirection(view, frame, 'x', sample)
-    let yDir = this.rawScreenAxisDirection(view, frame, 'y', sample)
-    const cross = xDir.x * yDir.y - xDir.y * yDir.x
-    if (Math.abs(cross) < 0.2) {
+    let xDir = this.rawScreenAxisDirection(view, frame.xAxis, sample, {
+      x: 1,
+      y: 0
+    })
+    let yDir = this.rawScreenAxisDirection(view, frame.yAxis, sample, {
+      x: 0,
+      y: -1
+    })
+    const cross2 = xDir.x * yDir.y - xDir.y * yDir.x
+    if (Math.abs(cross2) < 0.2) {
       // Screen Y grows downward; right-handed WCS (+Z toward viewer) maps
       // WCS +Y to screen up, i.e. perpendicular (xDir.y, -xDir.x).
-      yDir = { x: xDir.y, y: -xDir.x }
+      yDir = { x: xDir.y, y: -xDir.x, depth: yDir.depth, visible: true }
     }
-    return { x: xDir, y: yDir }
+    const zDir = this.rawScreenAxisDirection(view, zAxis, sample, {
+      x: 0,
+      y: 0
+    })
+    return { x: xDir, y: yDir, z: zDir }
+  }
+
+  /** Right-handed UCS Z = X × Y. */
+  private frameZAxis(frame: AcApUcsFrame): AcGePoint3d {
+    const x = frame.xAxis
+    const y = frame.yAxis
+    const z = new AcGePoint3d(
+      x.y * (y.z ?? 0) - (x.z ?? 0) * y.y,
+      (x.z ?? 0) * y.x - x.x * (y.z ?? 0),
+      x.x * y.y - x.y * y.x
+    )
+    const len = Math.hypot(z.x, z.y, z.z)
+    if (len < 1e-12) return new AcGePoint3d(0, 0, 1)
+    z.x /= len
+    z.y /= len
+    z.z /= len
+    return z
+  }
+
+  /**
+   * Camera right / up / view-direction when the layout view exposes
+   * {@link AcTrBaseView.getViewOrientation}.
+   */
+  private tryViewBasis(view: AcEdBaseView): {
+    right: { x: number; y: number; z: number }
+    up: { x: number; y: number; z: number }
+    dir: { x: number; y: number; z: number }
+  } | null {
+    const layoutView = (
+      view as {
+        activeLayoutView?: {
+          getViewOrientation?: () => {
+            directionFromTarget: { x: number; y: number; z: number }
+            up: { x: number; y: number; z: number }
+          }
+        }
+      }
+    ).activeLayoutView
+    const getOrientation = layoutView?.getViewOrientation
+    if (typeof getOrientation !== 'function') return null
+    const orientation = getOrientation.call(layoutView)
+    const dir = orientation.directionFromTarget
+    const upIn = orientation.up
+    const rx = upIn.y * dir.z - upIn.z * dir.y
+    const ry = upIn.z * dir.x - upIn.x * dir.z
+    const rz = upIn.x * dir.y - upIn.y * dir.x
+    const rLen = Math.hypot(rx, ry, rz)
+    if (rLen < 1e-12) return null
+    const right = { x: rx / rLen, y: ry / rLen, z: rz / rLen }
+    const ux = dir.y * right.z - dir.z * right.y
+    const uy = dir.z * right.x - dir.x * right.z
+    const uz = dir.x * right.y - dir.y * right.x
+    const uLen = Math.hypot(ux, uy, uz)
+    if (uLen < 1e-12) return null
+    return {
+      right,
+      up: { x: ux / uLen, y: uy / uLen, z: uz / uLen },
+      dir: { x: dir.x, y: dir.y, z: dir.z }
+    }
+  }
+
+  private projectAxisOntoView(
+    axis: { x: number; y: number; z?: number },
+    basis: {
+      right: { x: number; y: number; z: number }
+      up: { x: number; y: number; z: number }
+      dir: { x: number; y: number; z: number }
+    },
+    allowHide: boolean
+  ): ScreenAxis {
+    const ax = axis.x
+    const ay = axis.y
+    const az = axis.z ?? 0
+    const sx =
+      ax * basis.right.x + ay * basis.right.y + az * basis.right.z
+    // Screen Y grows downward; camera up maps to −screen Y.
+    const sy = -(ax * basis.up.x + ay * basis.up.y + az * basis.up.z)
+    const depth = ax * basis.dir.x + ay * basis.dir.y + az * basis.dir.z
+    const len = Math.hypot(sx, sy)
+    if (!Number.isFinite(len) || len < 1e-8) {
+      if (allowHide) return { x: 0, y: 0, depth, visible: false }
+      return { x: 1, y: 0, depth, visible: true }
+    }
+    if (allowHide && len < EDGE_ON_AXIS_MIN) {
+      return { x: 0, y: 0, depth, visible: false }
+    }
+    return { x: sx / len, y: sy / len, depth, visible: true }
   }
 
   /** WCS length that projects to roughly 50 CSS pixels in the current view. */
@@ -455,33 +628,80 @@ export class AcApUcsIconOverlay {
 
   private rawScreenAxisDirection(
     view: AcEdBaseView,
-    frame: AcApUcsFrame,
-    axis: 'x' | 'y',
-    sampleLen: number
-  ): { x: number; y: number } {
-    const origin = frame.origin
-    const dir = axis === 'x' ? frame.xAxis : frame.yAxis
+    axis: { x: number; y: number; z?: number },
+    sampleLen: number,
+    fallback: { x: number; y: number }
+  ): ScreenAxis {
+    // XY-only worldToScreen cannot foreshorten pure-Z; depth stays 0.
     const tip = new AcGePoint3d(
-      origin.x + dir.x * sampleLen,
-      origin.y + dir.y * sampleLen,
-      (origin.z ?? 0) + (dir.z ?? 0) * sampleLen
+      axis.x * sampleLen,
+      axis.y * sampleLen,
+      (axis.z ?? 0) * sampleLen
     )
-    const o = view.worldToScreen(new AcGePoint2d(origin.x, origin.y))
+    const o = view.worldToScreen(new AcGePoint2d(0, 0))
     const t = view.worldToScreen(new AcGePoint2d(tip.x, tip.y))
     const dx = t.x - o.x
     const dy = t.y - o.y
     const len = Math.hypot(dx, dy)
     if (!Number.isFinite(len) || len < 1e-6) {
-      return axis === 'x' ? { x: 1, y: 0 } : { x: 0, y: -1 }
+      const fl = Math.hypot(fallback.x, fallback.y)
+      if (fl < 1e-6) {
+        return { x: 0, y: 0, depth: 0, visible: false }
+      }
+      return {
+        x: fallback.x / fl,
+        y: fallback.y / fl,
+        depth: 0,
+        visible: true
+      }
     }
-    return { x: dx / len, y: dy / len }
+    // Approximate edge-on: if the axis has dominant Z and XY projection is
+    // tiny relative to |axis|, hide it (plan-view Z).
+    const axisLen = Math.hypot(axis.x, axis.y, axis.z ?? 0)
+    const xyLen = Math.hypot(axis.x, axis.y)
+    const visible =
+      axisLen < 1e-12 || xyLen / axisLen >= EDGE_ON_AXIS_MIN
+    return {
+      x: dx / len,
+      y: dy / len,
+      depth: 0,
+      visible
+    }
   }
 
-  private createLine(color: string): SVGLineElement {
+  /** Append axis strokes/labels far→near so nearer axes occlude farther ones. */
+  private reorderAxisPaint(axes: {
+    x: ScreenAxis
+    y: ScreenAxis
+    z: ScreenAxis
+  }): void {
+    const entries: Array<{
+      depth: number
+      line: SVGLineElement
+      label: SVGTextElement
+    }> = [
+      { depth: axes.x.depth, line: this._xLine, label: this._xLabel },
+      { depth: axes.y.depth, line: this._yLine, label: this._yLabel },
+      { depth: axes.z.depth, line: this._zLine, label: this._zLabel }
+    ]
+    // Smaller depth = farther from camera (directionFromTarget points to cam).
+    entries.sort((a, b) => a.depth - b.depth)
+    for (const e of entries) {
+      this._svg.appendChild(e.line)
+    }
+    for (const e of entries) {
+      this._svg.appendChild(e.label)
+    }
+    // W stays on top of the triad.
+    this._svg.appendChild(this._wLabel)
+  }
+
+  private createLine(color: string, axis: 'x' | 'y' | 'z'): SVGLineElement {
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'line')
     line.setAttribute('stroke', color)
     line.setAttribute('stroke-width', '2')
     line.setAttribute('stroke-linecap', 'round')
+    line.setAttribute('data-axis', axis)
     return line
   }
 
