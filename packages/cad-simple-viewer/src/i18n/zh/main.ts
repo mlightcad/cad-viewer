@@ -238,5 +238,16 @@ export default {
       find: '查找',
       measurements: '测量'
     }
+  },
+  viewCube: {
+    top: '上',
+    compassAria: 'ViewCube 指南针',
+    home: '主视图',
+    rollCw: '顺时针滚动视图',
+    rollCcw: '逆时针滚动视图',
+    ucsMenu: 'UCS 菜单',
+    ucsWorld: '世界',
+    ucsPrevious: '上一个',
+    ucsUnnamed: '未命名'
   }
 }

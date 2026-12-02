@@ -43,6 +43,11 @@ export interface AcApSettings {
   isShowToolbar: boolean
   /** Whether the floating shortcut toolbar (undo/redo/erase) is visible */
   isShowShortCutToolbar: boolean
+  /**
+   * Whether the ViewCube compass overlay is visible in model space
+   * (AutoCAD-style NAVVCUBE / Show Compass preference).
+   */
+  isShowViewCubeCompass: boolean
   /** Whether performance statistics are displayed */
   isShowStats: boolean
   /** Font mapping configuration for text rendering */
@@ -100,6 +105,7 @@ const DEFAULT_VALUES: AcApSettings = {
   isShowRibbon: true,
   isShowToolbar: true,
   isShowShortCutToolbar: true,
+  isShowViewCubeCompass: true,
   isShowStats: false,
   fontMapping: {},
   osnapModes: acdbOsnapModesToMask([
@@ -582,6 +588,24 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
    */
   set isShowShortCutToolbar(value: boolean) {
     this.set('isShowShortCutToolbar', value)
+  }
+
+  /**
+   * Gets whether the ViewCube compass overlay is visible.
+   *
+   * @returns True if the compass should be shown in model space
+   */
+  get isShowViewCubeCompass() {
+    return this.get('isShowViewCubeCompass')
+  }
+
+  /**
+   * Sets whether the ViewCube compass overlay is visible.
+   *
+   * @param value - True to show the compass
+   */
+  set isShowViewCubeCompass(value: boolean) {
+    this.set('isShowViewCubeCompass', value)
   }
 
   /**

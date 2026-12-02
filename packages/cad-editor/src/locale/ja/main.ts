@@ -420,6 +420,7 @@ export default {
         'ステータス バーの表示/非表示を切り替えます（STATUSBAR）。',
       layoutTabs:
         'モデルとレイアウトのタブの表示/非表示を切り替えます（LAYOUTTAB）。',
+      viewCubeCompass: 'ViewCube コンパスの表示/非表示を切り替えます。',
       propertyColor:
         '新規作成オブジェクトまたは選択したオブジェクトの色を設定します。',
       propertyLineType:
@@ -567,7 +568,8 @@ export default {
       commandLine: 'コマンド ライン',
       shortCutToolbar: 'ショートカット ツールバー',
       statusBar: 'ステータス バー',
-      layoutTabs: 'レイアウト タブ'
+      layoutTabs: 'レイアウト タブ',
+      viewCubeCompass: 'コンパス'
     }
   },
   bsearch: {

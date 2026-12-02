@@ -17,6 +17,7 @@ import {
   AcDbSysVarManager,
   AcDbText,
   AcDbViewport,
+  AcDbViewportTableRecord,
   AcDbXline,
   AcGeBox2d,
   AcGeBox3d,
@@ -95,6 +96,7 @@ import {
   acedNeedsCrossingGeometryRefine
 } from '../editor/view/AcEdSelectionBoxIntersect.js'
 import { isEffectiveSpatialQueryHit } from '../editor/view/AcEdSpatialQueryResult.js'
+import { AcApI18n } from '../i18n/AcApI18n.js'
 import {
   type AcApUcsChangedEventArgs,
   AcApUcsService
@@ -118,6 +120,8 @@ import {
 } from './AcApReadingMode.js'
 import { AcApUcsIconController } from './AcApUcsIconController.js'
 import { AcApUcsIconOverlay } from './AcApUcsIconOverlay.js'
+import { AcApViewCubeCompassController } from './AcApViewCubeCompassController.js'
+import { AcApViewCubeCompassOverlay } from './AcApViewCubeCompassOverlay.js'
 import {
   trySelectReviewOverlay,
   trySelectReviewOverlaysByBox
@@ -232,6 +236,12 @@ export class AcTrView2d extends AcEdBaseView {
   private _ucsIconOverlay: AcApUcsIconOverlay | null = null
   /** Hover / select / grip-edit for a selectable UCS icon. */
   private _ucsIconController: AcApUcsIconController | null = null
+  /** AutoCAD-style ViewCube compass (TOP stub + N/E/S/W ring). */
+  private _viewCubeCompassOverlay: AcApViewCubeCompassOverlay | null = null
+  /** Pointer / twist interaction for the ViewCube compass. */
+  private _viewCubeCompassController: AcApViewCubeCompassController | null =
+    null
+  private _onViewCubeLocaleChanged?: () => void
   private _onUcsChanged?: (args: AcApUcsChangedEventArgs) => void
   /**
    * Block table record ids of layouts whose entities are currently being
@@ -771,6 +781,9 @@ export class AcTrView2d extends AcEdBaseView {
       if (args.key == 'isShowStats') {
         this.toggleStatsVisibility(this._stats, args.value as boolean)
       }
+      if (args.key === 'isShowViewCubeCompass') {
+        this._viewCubeCompassController?.sync()
+      }
     }
     AcApSettingManager.instance.events.modified.addEventListener(
       this._onSettingsModified
@@ -1123,6 +1136,29 @@ export class AcTrView2d extends AcEdBaseView {
           AcApDocManager.tryGetInstance()?.curDocument?.database
       }
     )
+    this._viewCubeCompassOverlay = new AcApViewCubeCompassOverlay(container)
+    this._viewCubeCompassController = new AcApViewCubeCompassController(
+      this._viewCubeCompassOverlay,
+      {
+        getViewTwistAngle: () =>
+          this._layoutViewManager?.activeLayoutView?.viewTwistAngle ?? 0,
+        setViewTwistAngle: angleRad => this.applyViewCubeTwist(angleRad),
+        isModelSpace: () => this.isModelSpaceLayout(),
+        isCompassEnabled: () =>
+          AcApSettingManager.instance.isShowViewCubeCompass,
+        getWidth: () => this.width,
+        getCanvas: () => this.canvas,
+        getDatabase: () =>
+          this._renderer.context.database ??
+          AcApDocManager.tryGetInstance()?.curDocument?.database
+      }
+    )
+    this._onViewCubeLocaleChanged = () => {
+      this._viewCubeCompassController?.refreshLabels()
+    }
+    AcApI18n.events.localeChanged.addEventListener(
+      this._onViewCubeLocaleChanged
+    )
     this._onUcsChanged = (args: AcApUcsChangedEventArgs) => {
       // Prefer the database bound to this canvas — not curDocument — so
       // compare / overlay views only follow UCS changes for their drawing.
@@ -1143,6 +1179,7 @@ export class AcTrView2d extends AcEdBaseView {
       }
       this._ucsIconOverlay?.update(this)
       this._ucsIconController?.sync()
+      this._viewCubeCompassController?.sync()
       this._isDirty = true
     }
     AcApUcsService.events.ucsChanged.addEventListener(this._onUcsChanged)
@@ -1670,6 +1707,29 @@ export class AcTrView2d extends AcEdBaseView {
       return this.activeLayoutBtrId === this.modelSpaceBtrId
     }
     return isModelSpaceDatabase(database)
+  }
+
+  /**
+   * Applies a plan-view twist from the ViewCube compass and mirrors it onto
+   * the active model-space VPORT (same field UCS follow / PLAN already use).
+   */
+  private applyViewCubeTwist(angleRad: number) {
+    const layoutView = this._layoutViewManager?.activeLayoutView
+    if (!layoutView) return
+    const angle = Number.isFinite(angleRad) ? angleRad : 0
+    layoutView.viewTwistAngle = angle
+    if (this.activeLayoutBtrId === this.modelSpaceBtrId) {
+      const db = this._renderer.context.database
+      const vport = db?.tables.viewportTable.getActiveVport()
+      if (db && vport) {
+        const opened =
+          db.openObjectForWrite<AcDbViewportTableRecord>(vport.objectId) ??
+          vport
+        opened.viewTwistAngle = angle
+      }
+    }
+    this._isDirty = true
+    this.events.viewChanged.dispatch()
   }
 
   /**
@@ -4089,6 +4149,16 @@ export class AcTrView2d extends AcEdBaseView {
     this._ucsIconController = null
     this._ucsIconOverlay?.dispose()
     this._ucsIconOverlay = null
+    if (this._onViewCubeLocaleChanged) {
+      AcApI18n.events.localeChanged.removeEventListener(
+        this._onViewCubeLocaleChanged
+      )
+      this._onViewCubeLocaleChanged = undefined
+    }
+    this._viewCubeCompassController?.dispose()
+    this._viewCubeCompassController = null
+    this._viewCubeCompassOverlay?.dispose()
+    this._viewCubeCompassOverlay = null
     if (this._onCommandWillStartHitTest) {
       this.editor.events.commandWillStart.removeEventListener(
         this._onCommandWillStartHitTest
@@ -4188,6 +4258,7 @@ export class AcTrView2d extends AcEdBaseView {
     })
     this._ucsIconOverlay?.update(this)
     this._ucsIconController?.sync()
+    this._viewCubeCompassController?.sync()
 
     const stillLoading = this._numOfEntitiesToProcess > 0
     const sceneBusy = stillLoading || this._pendingGeometryJobs > 0
