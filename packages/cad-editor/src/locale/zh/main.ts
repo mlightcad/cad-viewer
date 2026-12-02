@@ -388,7 +388,6 @@ export default {
       restoreView: '恢复图形中保存的命名视图。',
       toolbar: '显示或隐藏工具栏。',
       commandLine: '显示或隐藏命令行。',
-      shortCutToolbar: '显示或隐藏浮动快捷工具栏。',
       statusBar: '显示或隐藏状态栏（STATUSBAR）。',
       layoutTabs: '显示或隐藏模型和布局选项卡（LAYOUTTAB）。',
       viewCubeCompass: '显示或隐藏 ViewCube 指南针。',
@@ -528,7 +527,6 @@ export default {
       restoreView: '恢复\n视图',
       toolbar: '工具栏',
       commandLine: '命令行',
-      shortCutToolbar: '快捷工具栏',
       statusBar: '状态栏',
       layoutTabs: '布局选项卡',
       viewCubeCompass: '指南针'

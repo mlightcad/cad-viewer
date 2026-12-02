@@ -38,8 +38,9 @@ export interface AcApViewCubeCompassHost {
   /** True while the active layout is model space (compass is model-only). */
   isModelSpace: () => boolean
   /**
-   * User preference for showing the compass (ribbon Interface toggle /
-   * {@link AcApSettingManager.isShowViewCubeCompass}). Defaults to true.
+   * Effective compass visibility preference (ribbon Interface toggle /
+   * {@link AcApSettingManager.isShowViewCubeCompass}, gated off handheld
+   * devices by the host). Defaults to true when omitted.
    */
   isCompassEnabled?: () => boolean
   /** Canvas width used for top-right placement. */

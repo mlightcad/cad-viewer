@@ -414,8 +414,6 @@ export default {
       restoreView: '図面に保存された名前の付いたビューを復元します。',
       toolbar: 'ツールバーの表示/非表示を切り替えます。',
       commandLine: 'コマンドラインの表示/非表示を切り替えます。',
-      shortCutToolbar:
-        'フローティング ショートカット ツールバーの表示/非表示を切り替えます。',
       statusBar:
         'ステータス バーの表示/非表示を切り替えます（STATUSBAR）。',
       layoutTabs:
@@ -566,7 +564,6 @@ export default {
       restoreView: 'ビュー\n復元',
       toolbar: 'ツールバー',
       commandLine: 'コマンド ライン',
-      shortCutToolbar: 'ショートカット ツールバー',
       statusBar: 'ステータス バー',
       layoutTabs: 'レイアウト タブ',
       viewCubeCompass: 'コンパス'

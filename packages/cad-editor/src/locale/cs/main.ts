@@ -489,7 +489,6 @@ export default {
       restoreView: 'Obnoví pojmenovaný pohled uložený ve výkresu.',
       toolbar: 'Zobrazí nebo skryje panely nástrojů.',
       commandLine: 'Zobrazí nebo skryje příkazový řádek.',
-      shortCutToolbar: 'Zobrazí nebo skryje plovoucí panel nástrojů zkratek.',
       statusBar: 'Zobrazí nebo skryje stavový řádek (STATUSBAR).',
       layoutTabs:
         'Zobrazí nebo skryje karty Model a rozvržení (LAYOUTTAB).',
@@ -648,7 +647,6 @@ export default {
       restoreView: 'Obnovit\npohled',
       toolbar: 'Panel nástrojů',
       commandLine: 'Příkazový řádek',
-      shortCutToolbar: 'Panel zkratek',
       statusBar: 'Stavový řádek',
       layoutTabs: 'Karty rozvržení',
       viewCubeCompass: 'Kompas'

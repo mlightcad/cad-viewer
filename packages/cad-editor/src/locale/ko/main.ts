@@ -401,7 +401,6 @@ export default {
       restoreView: '도면에 저장된 명명된 뷰를 복원합니다.',
       toolbar: '도구 모음을 표시하거나 숨깁니다.',
       commandLine: '명령행을 표시하거나 숨깁니다.',
-      shortCutToolbar: '플로팅 바로 가기 도구 모음을 표시하거나 숨깁니다.',
       statusBar: '상태 표시줄을 표시하거나 숨깁니다(STATUSBAR).',
       layoutTabs:
         '모형 및 배치 탭을 표시하거나 숨깁니다(LAYOUTTAB).',
@@ -550,7 +549,6 @@ export default {
       restoreView: '뷰\n복원',
       toolbar: '도구 모음',
       commandLine: '명령행',
-      shortCutToolbar: '바로 가기 도구 모음',
       statusBar: '상태 표시줄',
       layoutTabs: '배치 탭',
       viewCubeCompass: '나침반'

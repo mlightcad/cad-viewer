@@ -60,7 +60,10 @@ import {
   isModelSpaceDatabase,
   readLayoutBackgroundColor
 } from '../editor/global/AcEdUiColor.js'
-import { ML_UI_Z_CANVAS_HTML_OVERLAY } from '../editor/global/AcEdUiLayout.js'
+import {
+  acedIsHandheldDevice,
+  ML_UI_Z_CANVAS_HTML_OVERLAY
+} from '../editor/global/AcEdUiLayout.js'
 import {
   type AcEdGripViewportCandidate,
   acedPickViewportForModelExtents
@@ -1144,8 +1147,12 @@ export class AcTrView2d extends AcEdBaseView {
           this._layoutViewManager?.activeLayoutView?.viewTwistAngle ?? 0,
         setViewTwistAngle: angleRad => this.applyViewCubeTwist(angleRad),
         isModelSpace: () => this.isModelSpaceLayout(),
+        // Desktop-only chrome: hide on handheld devices even when preferred.
+        // Uses device heuristics, not viewport width, so narrowing a desktop
+        // window does not hide the compass.
         isCompassEnabled: () =>
-          AcApSettingManager.instance.isShowViewCubeCompass,
+          AcApSettingManager.instance.isShowViewCubeCompass &&
+          !acedIsHandheldDevice(),
         getWidth: () => this.width,
         getCanvas: () => this.canvas,
         getDatabase: () =>

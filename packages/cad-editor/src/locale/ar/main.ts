@@ -402,7 +402,6 @@ export default {
       restoreView: 'استعادة عرض مسمى محفوظ في الرسم.',
       toolbar: 'إظهار أشرطة الأدوات أو إخفاؤها.',
       commandLine: 'إظهار سطر الأوامر أو إخفاؤه.',
-      shortCutToolbar: 'إظهار شريط أدوات الاختصار العائم أو إخفاؤه.',
       statusBar: 'إظهار شريط الحالة أو إخفاؤه (STATUSBAR).',
       layoutTabs:
         'إظهار علامات تبويب النموذج والتخطيط أو إخفاؤها (LAYOUTTAB).',
@@ -549,7 +548,6 @@ export default {
       restoreView: 'استعادة\nالعرض',
       toolbar: 'شريط الأدوات',
       commandLine: 'سطر الأوامر',
-      shortCutToolbar: 'شريط أدوات الاختصار',
       statusBar: 'شريط الحالة',
       layoutTabs: 'علامات تبويب التخطيط',
       viewCubeCompass: 'البوصلة'

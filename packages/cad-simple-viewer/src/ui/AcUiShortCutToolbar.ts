@@ -15,7 +15,10 @@ import {
   AcApSettingManager,
   type AcApSettingManagerEventArgs
 } from '../app/AcApSettingManager.js'
-import { ML_UI_Z_SHORTCUT_TOOLBAR } from '../editor/global/AcEdUiLayout.js'
+import {
+  acedIsHandheldDevice,
+  ML_UI_Z_SHORTCUT_TOOLBAR
+} from '../editor/global/AcEdUiLayout.js'
 import {
   acedApplyUiTheme,
   acedSubscribeUiTheme,
@@ -208,8 +211,9 @@ export interface AcUiShortCutToolbarOptions {
    */
   topOffsetPx?: number
   /**
-   * When true, visibility is not bound to {@link AcApSettingManager.isShowShortCutToolbar}
-   * (used by offline HTML export which always shows the bar).
+   * When true, visibility is not bound to
+   * {@link AcApSettingManager.isShowShortCutToolbar} or the handheld-device
+   * gate (used by offline HTML export which always shows the bar).
    */
   forceVisible?: boolean
   /**
@@ -400,7 +404,8 @@ export class AcUiShortCutToolbar {
   }
 
   /**
-   * Whether the shell is currently shown (settings or {@link forceVisible}).
+   * Whether the shell is currently shown (handheld setting or
+   * {@link forceVisible}).
    */
   get isVisible(): boolean {
     return !this.shell.hidden
@@ -518,17 +523,29 @@ export class AcUiShortCutToolbar {
     this.shell.remove()
   }
 
+  /**
+   * Effective visibility: always on when {@link forceVisible}; otherwise only
+   * on handheld devices when {@link AcApSettingManager.isShowShortCutToolbar}
+   * is set. Desktop browsers never show the bar even if the preference is on
+   * (viewport width alone does not count as mobile).
+   */
+  private resolveVisible(): boolean {
+    if (this.forceVisible) return true
+    return (
+      AcApSettingManager.instance.isShowShortCutToolbar &&
+      acedIsHandheldDevice()
+    )
+  }
+
   private syncVisibility(): void {
-    const visible =
-      this.forceVisible || AcApSettingManager.instance.isShowShortCutToolbar
+    const visible = this.resolveVisible()
     this.shell.hidden = !visible
     this.toolbar.setVisible(visible && !this.collapsed)
   }
 
   private syncCollapsedClass(): void {
     this.shell.classList.toggle('is-collapsed', this.collapsed)
-    const visible =
-      this.forceVisible || AcApSettingManager.instance.isShowShortCutToolbar
+    const visible = this.resolveVisible()
     this.toolbar.setVisible(visible && !this.collapsed)
   }
 
