@@ -10,36 +10,61 @@ import {
   UCS_WORLD_NAME
 } from '../service/AcApUcsService.js'
 import {
-  acapLerpAngleRad,
   acapPointerAngleFromUpRad,
-  acapTwistAfterCardinalClick,
-  acapTwistAfterRoll,
   acapTwistDeltaFromDragAngles,
   type AcApViewCubeCardinal,
   acapViewCubeNorthAngleRad
 } from './AcApViewCubeCompassMath.js'
 import type { AcApViewCubeCompassOverlay } from './AcApViewCubeCompassOverlay.js'
+import {
+  acapViewCubeAdjacentFace,
+  acapViewCubeAllParts,
+  acapViewCubeFaceOrientation,
+  acapViewCubeHomeOrientation,
+  acapViewCubeLerpOrientation,
+  acapViewCubeOrbitByPointer,
+  type AcApViewCubeOrientation,
+  acapViewCubeOrientationForCardinal,
+  acapViewCubeRollOrientation,
+  acapViewCubeSnapOrientation,
+  acapViewCubeYawAboutWorldZ
+} from './AcApViewCubeOrientation.js'
 
-/** Duration of animated cardinal / roll / home transitions. */
+/** Duration of animated face / home / roll transitions. */
 const TRANSITION_MS = 220
+
+/** Options for {@link AcApViewCubeCompassHost.setViewOrientation}. */
+export interface AcApViewCubeSetOrientationOptions {
+  /**
+   * Write plan-view twist to the active model-space VPORT. Use only on
+   * gesture / animation completion — not on every drag or frame.
+   */
+  persistVportTwist?: boolean
+  /**
+   * Keep the orbit pivot captured at the start of this ViewCube gesture so
+   * selection-center does not jump mid-drag or mid-animation.
+   */
+  continueGesture?: boolean
+}
 
 /**
  * Host hooks so the controller never imports {@link AcApDocManager}.
  * {@link AcTrView2d} supplies them.
  */
 export interface AcApViewCubeCompassHost {
-  /** Current plan-view twist in radians. */
-  getViewTwistAngle: () => number
-  /**
-   * Applies twist to the active layout camera and persists to the active VPORT
-   * when possible.
-   */
-  setViewTwistAngle: (angleRad: number) => void
+  /** Current camera orientation (target → camera). */
+  getViewOrientation: () => AcApViewCubeOrientation
+  /** Applies an orientation around the active orbit pivot. */
+  setViewOrientation: (
+    orientation: AcApViewCubeOrientation,
+    options?: AcApViewCubeSetOrientationOptions
+  ) => void
   /** True while the active layout is model space (compass is model-only). */
   isModelSpace: () => boolean
   /**
-   * User preference for showing the compass (ribbon Interface toggle /
-   * {@link AcApSettingManager.isShowViewCubeCompass}). Defaults to true.
+   * Effective compass visibility preference (ribbon Interface toggle /
+   * {@link AcApSettingManager.isShowViewCubeCompass}, gated off handheld
+   * devices by the host). Defaults to true when omitted.
    */
   isCompassEnabled?: () => boolean
   /** Canvas width used for top-right placement. */
@@ -51,23 +76,38 @@ export interface AcApViewCubeCompassHost {
 }
 
 /**
- * Pointer interaction for the ViewCube compass overlay: cardinal click, ring
- * drag turntable, TOP-face roll ±90°, Home (twist → 0), and UCS menu.
+ * Pointer interaction for the ViewCube: 26-part click, cube drag orbit,
+ * compass ring yaw, face roll, Home, adjacent-face triangles, and UCS menu.
  */
 export class AcApViewCubeCompassController {
   private disposed = false
-  private drag: {
-    pointerId: number
-    lastAngle: number
-    moved: boolean
-    startX: number
-    startY: number
-    hitWasCardinal: AcApViewCubeCardinal | null
-  } | null = null
+  private drag:
+    | {
+        mode: 'compass'
+        pointerId: number
+        lastAngle: number
+        moved: boolean
+        startX: number
+        startY: number
+        hitWasCardinal: AcApViewCubeCardinal | null
+      }
+    | {
+        mode: 'orbit'
+        pointerId: number
+        moved: boolean
+        startX: number
+        startY: number
+        lastX: number
+        lastY: number
+        partId: string | null
+      }
+    | null = null
   private animFrame = 0
   private animating = false
   private menuEl: HTMLDivElement | null = null
   private menuDocListenerTimeoutId = 0
+  private homeOrientation: AcApViewCubeOrientation =
+    acapViewCubeHomeOrientation()
   private readonly onDocPointerDown = (e: PointerEvent) =>
     this.handleDocPointerDown(e)
 
@@ -103,7 +143,7 @@ export class AcApViewCubeCompassController {
   }
 
   /**
-   * Syncs overlay visibility / ring rotation / current UCS name from the host.
+   * Syncs overlay visibility / cube projection / current UCS name from the host.
    */
   sync(): void {
     if (this.disposed) return
@@ -112,16 +152,27 @@ export class AcApViewCubeCompassController {
     if (!visible) {
       this.abortInteraction()
     }
-    const twist = this.host.getViewTwistAngle()
+    const orientation = this.host.getViewOrientation()
     const db = this.host.getDatabase?.()
     const north = acapViewCubeNorthAngleRad(db)
     const ucsName = this.displayUcsName(AcApUcsService.getCurrentName(db))
-    this.overlay.update(visible, twist, north, this.host.getWidth(), ucsName)
+    this.overlay.update(
+      visible,
+      orientation,
+      north,
+      this.host.getWidth(),
+      ucsName
+    )
   }
 
   /** Re-applies i18n labels (locale change). */
   refreshLabels(): void {
     this.onLocaleRefresh()
+  }
+
+  /** Overrides the Home orientation (AutoCAD "Set Current View as Home"). */
+  setHomeOrientation(orientation: AcApViewCubeOrientation): void {
+    this.homeOrientation = orientation
   }
 
   dispose(): void {
@@ -146,16 +197,16 @@ export class AcApViewCubeCompassController {
 
     if (hit.kind === 'home') {
       this.closeUcsMenu()
-      this.animateTwistTo(0)
+      this.animateOrientationTo(this.homeOrientation)
       return
     }
     if (hit.kind === 'roll') {
       this.closeUcsMenu()
-      const next = acapTwistAfterRoll(
-        this.host.getViewTwistAngle(),
+      const next = acapViewCubeRollOrientation(
+        this.host.getViewOrientation(),
         hit.clockwise
       )
-      this.animateTwistTo(next)
+      this.animateOrientationTo(next)
       return
     }
     if (hit.kind === 'ucsMenu') {
@@ -166,24 +217,52 @@ export class AcApViewCubeCompassController {
       }
       return
     }
+    if (hit.kind === 'adjacent') {
+      this.closeUcsMenu()
+      const matched = this.overlay.matchedPart
+      if (matched?.kind === 'face') {
+        const nextFace = acapViewCubeAdjacentFace(
+          this.host.getViewOrientation(),
+          hit.slot
+        )
+        this.animateOrientationTo(acapViewCubeFaceOrientation(nextFace))
+      }
+      return
+    }
 
     this.closeUcsMenu()
 
-    const center = this.overlay.getCenterClient()
-    const angle = acapPointerAngleFromUpRad(
-      e.clientX,
-      e.clientY,
-      center.x,
-      center.y
-    )
-    this.drag = {
-      pointerId: e.pointerId,
-      lastAngle: angle,
-      moved: false,
-      startX: e.clientX,
-      startY: e.clientY,
-      hitWasCardinal: hit.kind === 'cardinal' ? hit.cardinal : null
+    if (hit.kind === 'cardinal' || hit.kind === 'ring') {
+      const center = this.overlay.getCenterClient()
+      const angle = acapPointerAngleFromUpRad(
+        e.clientX,
+        e.clientY,
+        center.x,
+        center.y
+      )
+      this.drag = {
+        mode: 'compass',
+        pointerId: e.pointerId,
+        lastAngle: angle,
+        moved: false,
+        startX: e.clientX,
+        startY: e.clientY,
+        hitWasCardinal: hit.kind === 'cardinal' ? hit.cardinal : null
+      }
+    } else {
+      // part / cube — free orbit drag (click without move snaps to part).
+      this.drag = {
+        mode: 'orbit',
+        pointerId: e.pointerId,
+        moved: false,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        lastY: e.clientY,
+        partId: hit.kind === 'part' ? hit.partId : null
+      }
     }
+
     try {
       this.overlay.element.setPointerCapture(e.pointerId)
     } catch {
@@ -201,19 +280,39 @@ export class AcApViewCubeCompassController {
 
     const dist = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY)
     if (!drag.moved && dist < 3) return
-
     drag.moved = true
-    const center = this.overlay.getCenterClient()
-    const angle = acapPointerAngleFromUpRad(
-      e.clientX,
-      e.clientY,
-      center.x,
-      center.y
+
+    if (drag.mode === 'compass') {
+      const center = this.overlay.getCenterClient()
+      const angle = acapPointerAngleFromUpRad(
+        e.clientX,
+        e.clientY,
+        center.x,
+        center.y
+      )
+      const delta = acapTwistDeltaFromDragAngles(drag.lastAngle, angle)
+      drag.lastAngle = angle
+      if (delta === 0) return
+      const next = acapViewCubeYawAboutWorldZ(
+        this.host.getViewOrientation(),
+        delta
+      )
+      this.host.setViewOrientation(next, { continueGesture: true })
+      this.sync()
+      return
+    }
+
+    const dx = e.clientX - drag.lastX
+    const dy = e.clientY - drag.lastY
+    drag.lastX = e.clientX
+    drag.lastY = e.clientY
+    if (dx === 0 && dy === 0) return
+    const next = acapViewCubeOrbitByPointer(
+      this.host.getViewOrientation(),
+      dx,
+      dy
     )
-    const delta = acapTwistDeltaFromDragAngles(drag.lastAngle, angle)
-    drag.lastAngle = angle
-    if (delta === 0) return
-    this.host.setViewTwistAngle(this.host.getViewTwistAngle() + delta)
+    this.host.setViewOrientation(next, { continueGesture: true })
     this.sync()
   }
 
@@ -230,18 +329,42 @@ export class AcApViewCubeCompassController {
       // ignore
     }
 
-    const cardinal = drag.hitWasCardinal
     const moved = drag.moved
     this.drag = null
 
-    if (!moved && cardinal) {
-      const north = acapViewCubeNorthAngleRad(this.host.getDatabase?.())
-      const next = acapTwistAfterCardinalClick(
-        this.host.getViewTwistAngle(),
-        cardinal,
-        north
+    if (drag.mode === 'compass') {
+      if (!moved && drag.hitWasCardinal) {
+        const north = acapViewCubeNorthAngleRad(this.host.getDatabase?.())
+        const next = acapViewCubeOrientationForCardinal(
+          this.host.getViewOrientation(),
+          drag.hitWasCardinal,
+          north
+        )
+        this.animateOrientationTo(next)
+      } else if (moved) {
+        // Persist plan twist once at the end of the ring drag.
+        this.host.setViewOrientation(this.host.getViewOrientation(), {
+          persistVportTwist: true
+        })
+      }
+      return
+    }
+
+    if (!moved && drag.partId) {
+      const part = acapViewCubeAllParts().find(p => p.id === drag.partId)
+      if (part) {
+        this.animateOrientationTo(part.orientation)
+      }
+      return
+    }
+
+    if (moved) {
+      // Snap to the nearest preset when the free orbit ends near one.
+      const snapped = acapViewCubeSnapOrientation(
+        this.host.getViewOrientation()
       )
-      this.animateTwistTo(next)
+      this.host.setViewOrientation(snapped, { persistVportTwist: true })
+      this.sync()
     }
   }
 
@@ -275,6 +398,20 @@ export class AcApViewCubeCompassController {
       })
       menu.appendChild(row)
     }
+
+    // "Set Current View as Home" — AutoCAD ViewCube menu.
+    const homeRow = document.createElement('button')
+    homeRow.type = 'button'
+    homeRow.className = 'ml-viewcube-ucs-menu__item'
+    homeRow.setAttribute('role', 'menuitem')
+    homeRow.textContent = AcApI18n.t('main.viewCube.setHome')
+    homeRow.addEventListener('click', ev => {
+      ev.preventDefault()
+      ev.stopPropagation()
+      this.setHomeOrientation(this.host.getViewOrientation())
+      this.closeUcsMenu()
+    })
+    menu.appendChild(homeRow)
 
     const rect = this.overlay.getClientRect()
     menu.style.position = 'fixed'
@@ -359,30 +496,26 @@ export class AcApViewCubeCompassController {
     return name
   }
 
-  private animateTwistTo(target: number) {
+  private animateOrientationTo(target: AcApViewCubeOrientation) {
     this.cancelAnimation()
-    const from = this.host.getViewTwistAngle()
-    const delta = Math.abs(acapTwistDeltaFromDragAngles(from, target))
-    if (delta < 1e-4) {
-      this.host.setViewTwistAngle(target)
-      this.sync()
-      return
-    }
-
+    const from = this.host.getViewOrientation()
     this.animating = true
     const start = performance.now()
     const step = (now: number) => {
       if (this.disposed) return
       const t = Math.min(1, (now - start) / TRANSITION_MS)
       const eased = 1 - (1 - t) ** 3
-      this.host.setViewTwistAngle(acapLerpAngleRad(from, target, eased))
+      this.host.setViewOrientation(
+        acapViewCubeLerpOrientation(from, target, eased),
+        { continueGesture: true }
+      )
       this.sync()
       if (t < 1) {
         this.animFrame = requestAnimationFrame(step)
       } else {
         this.animating = false
         this.animFrame = 0
-        this.host.setViewTwistAngle(target)
+        this.host.setViewOrientation(target, { persistVportTwist: true })
         this.sync()
       }
     }

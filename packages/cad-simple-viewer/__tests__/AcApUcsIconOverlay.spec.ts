@@ -107,11 +107,18 @@ describe('AcApUcsIconOverlay', () => {
       })
     )
 
-    const lines = host.querySelectorAll('.ml-ucs-icon line')
-    const yLine = lines[1] as SVGLineElement
+    const yLine = host.querySelector(
+      '.ml-ucs-icon line[data-axis="y"]'
+    ) as SVGLineElement
     const y1 = Number(yLine.getAttribute('y1'))
     const y2 = Number(yLine.getAttribute('y2'))
     expect(y2).toBeLessThan(y1)
+    // Plan view: Z is edge-on and hidden.
+    const zLine = host.querySelector(
+      '.ml-ucs-icon line[data-axis="z"]'
+    ) as SVGLineElement
+    expect(zLine.style.display).toBe('none')
+    expect(overlay.geometry!.zTip).toBeNull()
     overlay.dispose()
     host.remove()
   })
@@ -246,11 +253,18 @@ describe('AcApUcsIconOverlay', () => {
     })
     overlay.update(view)
 
-    const lines = host.querySelectorAll('.ml-ucs-icon line')
-    const xLine = lines[0] as SVGLineElement
-    const yLine = lines[1] as SVGLineElement
+    const xLine = host.querySelector(
+      '.ml-ucs-icon line[data-axis="x"]'
+    ) as SVGLineElement
+    const yLine = host.querySelector(
+      '.ml-ucs-icon line[data-axis="y"]'
+    ) as SVGLineElement
+    const zLine = host.querySelector(
+      '.ml-ucs-icon line[data-axis="z"]'
+    ) as SVGLineElement
     expect(xLine.getAttribute('stroke')).toBe('#e53935')
     expect(yLine.getAttribute('stroke')).toBe('#43a047')
+    expect(zLine.getAttribute('stroke')).toBe('#1e88e5')
 
     overlay.setVisualState('hover')
     expect(overlay.element.classList.contains('ml-ucs-icon--hover')).toBe(true)
@@ -260,6 +274,7 @@ describe('AcApUcsIconOverlay', () => {
     expect(yLine.getAttribute('filter')).toBeNull()
     expect(xLine.getAttribute('stroke')).toBe('#c9c43a')
     expect(yLine.getAttribute('stroke')).toBe('#c9c43a')
+    expect(zLine.getAttribute('stroke')).toBe('#c9c43a')
 
     overlay.setVisualState('selected')
     expect(xLine.getAttribute('stroke')).toBe('#c9c43a')
@@ -267,6 +282,50 @@ describe('AcApUcsIconOverlay', () => {
     overlay.setVisualState('normal')
     expect(xLine.getAttribute('stroke')).toBe('#e53935')
     expect(yLine.getAttribute('stroke')).toBe('#43a047')
+    expect(zLine.getAttribute('stroke')).toBe('#1e88e5')
+
+    overlay.dispose()
+    host.remove()
+  })
+
+  test('draws blue Z when the layout camera is tilted (ViewCube)', () => {
+    mockDisplayFrame.xAxis = { x: 1, y: 0, z: 0 }
+    mockDisplayFrame.yAxis = { x: 0, y: 1, z: 0 }
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const overlay = new AcApUcsIconOverlay(host)
+
+    // SW isometric home: direction (−1,−1,1).
+    const len = Math.hypot(-1, -1, 1)
+    const view = {
+      width: 800,
+      height: 600,
+      activeLayoutView: {
+        getViewOrientation: () => ({
+          directionFromTarget: { x: -1 / len, y: -1 / len, z: 1 / len },
+          up: { x: 0, y: 0, z: 1 }
+        })
+      },
+      worldToScreen: (p: { x: number; y: number }) =>
+        new AcGePoint2d(400 + p.x, 300 - p.y),
+      screenToWorld: (p: { x: number; y: number }) =>
+        new AcGePoint2d(p.x - 400, 300 - p.y),
+      canvasToContainer: (p: { x: number; y: number }) =>
+        new AcGePoint2d(p.x, p.y)
+    } as unknown as AcEdBaseView
+
+    overlay.update(view)
+
+    const zLine = host.querySelector(
+      '.ml-ucs-icon line[data-axis="z"]'
+    ) as SVGLineElement
+    expect(zLine.style.display).not.toBe('none')
+    expect(overlay.geometry!.zTip).not.toBeNull()
+    const z = {
+      x: overlay.geometry!.zTip!.x - overlay.geometry!.origin.x,
+      y: overlay.geometry!.zTip!.y - overlay.geometry!.origin.y
+    }
+    expect(Math.hypot(z.x, z.y)).toBeGreaterThan(10)
 
     overlay.dispose()
     host.remove()

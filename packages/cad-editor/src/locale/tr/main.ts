@@ -423,7 +423,6 @@ export default {
       restoreView: 'Çizimde kayıtlı adlı bir görünümü geri yükler.',
       toolbar: 'Araç çubuklarını gösterir veya gizler.',
       commandLine: 'Komut satırını gösterir veya gizler.',
-      shortCutToolbar: 'Kayan kısayol araç çubuğunu gösterir veya gizler.',
       statusBar: 'Durum çubuğunu gösterir veya gizler (STATUSBAR).',
       layoutTabs:
         'Model ve yerleşim sekmelerini gösterir veya gizler (LAYOUTTAB).',
@@ -585,7 +584,6 @@ export default {
       restoreView: 'Görünümü\nGeri Yükle',
       toolbar: 'Araç Çubuğu',
       commandLine: 'Komut Satırı',
-      shortCutToolbar: 'Kısayol Araç Çubuğu',
       statusBar: 'Durum Çubuğu',
       layoutTabs: 'Yerleşim Sekmeleri',
       viewCubeCompass: 'Pusula'

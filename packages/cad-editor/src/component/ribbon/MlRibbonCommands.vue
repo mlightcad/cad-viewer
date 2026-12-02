@@ -31,7 +31,6 @@ import {
   acapSetCommandLineVisible,
   acapSetMeasurementDrawColor,
   acapSetMeasurementTextHeight,
-  acapSetShortCutToolbarVisible,
   AcApSettingManager,
   AcApUcsService,
   type AcEdCommandEventArgs,
@@ -202,7 +201,6 @@ import {
   revFreeDraw,
   scale,
   setting,
-  shortCutToolbar,
   splineFitPoints,
   statusBar,
   stretch,
@@ -1359,7 +1357,6 @@ const buildBaseTabs = (
   ucsIconVisible: boolean,
   toolbarVisible: boolean,
   commandLineVisible: boolean,
-  shortCutToolbarVisible: boolean,
   statusBarVisible: boolean,
   layoutTabVisible: boolean,
   viewCubeCompassVisible: boolean,
@@ -1454,7 +1451,6 @@ const buildBaseTabs = (
     restoreView: t('main.ribbon.tooltip.restoreView'),
     toolbar: t('main.ribbon.tooltip.toolbar'),
     commandLine: t('main.ribbon.tooltip.commandLine'),
-    shortCutToolbar: t('main.ribbon.tooltip.shortCutToolbar'),
     statusBar: t('main.ribbon.tooltip.statusBar'),
     layoutTabs: t('main.ribbon.tooltip.layoutTabs'),
     viewCubeCompass: t('main.ribbon.tooltip.viewCubeCompass'),
@@ -3439,22 +3435,6 @@ const buildBaseTabs = (
                 }
               },
               {
-                id: 'cmd-toggle-shortcut-toolbar',
-                type: 'toggle',
-                label: t('main.ribbon.command.shortCutToolbar'),
-                tooltip: ribbonTooltips.shortCutToolbar,
-                size: 'small',
-                props: {
-                  modelValue: shortCutToolbarVisible,
-                  activeIcon: shortCutToolbar,
-                  inactiveIcon: shortCutToolbar,
-                  activeLabel: t('main.ribbon.command.shortCutToolbar'),
-                  inactiveLabel: t('main.ribbon.command.shortCutToolbar'),
-                  activeValue: 'cmd-toggle-shortcut-toolbar',
-                  inactiveValue: 'cmd-toggle-shortcut-toolbar'
-                }
-              },
-              {
                 id: 'cmd-toggle-viewcube-compass',
                 type: 'toggle',
                 label: t('main.ribbon.command.viewCubeCompass'),
@@ -3503,7 +3483,6 @@ const ribbonData = computed(() => {
   const ucsIconVisible = isUcsIconVisible.value
   const toolbarVisible = features.isShowToolbar
   const commandLineVisible = features.isShowCommandLine
-  const shortCutToolbarVisible = features.isShowShortCutToolbar
   const viewCubeCompassVisible = features.isShowViewCubeCompass
   const statusBarVisible = isStatusBarVisible.value
   const layoutTabVisible = isLayoutTabVisible.value
@@ -3698,7 +3677,6 @@ const ribbonData = computed(() => {
     ucsIconVisible,
     toolbarVisible,
     commandLineVisible,
-    shortCutToolbarVisible,
     statusBarVisible,
     layoutTabVisible,
     viewCubeCompassVisible,
@@ -3837,12 +3815,6 @@ const handleRibbonItemClick = (payload: {
     const next = !features.isShowCommandLine
     features.isShowCommandLine = next
     acapSetCommandLineVisible(next)
-    return
-  }
-  if (payload.itemId === 'cmd-toggle-shortcut-toolbar') {
-    const next = !features.isShowShortCutToolbar
-    features.isShowShortCutToolbar = next
-    acapSetShortCutToolbarVisible(next)
     return
   }
   if (payload.itemId === 'cmd-toggle-viewcube-compass') {

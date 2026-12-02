@@ -413,7 +413,6 @@ export default {
       restoreView: 'Restores a named view saved in the drawing.',
       toolbar: 'Shows or hides the toolbars.',
       commandLine: 'Shows or hides the command line.',
-      shortCutToolbar: 'Shows or hides the floating shortcut toolbar.',
       statusBar: 'Shows or hides the status bar (STATUSBAR).',
       layoutTabs:
         'Shows or hides the Model and layout tabs (LAYOUTTAB).',
@@ -577,7 +576,6 @@ export default {
       restoreView: 'Restore\nView',
       toolbar: 'Toolbar',
       commandLine: 'Command Line',
-      shortCutToolbar: 'Shortcut Toolbar',
       statusBar: 'Status Bar',
       layoutTabs: 'Layout Tabs',
       viewCubeCompass: 'Compass'
