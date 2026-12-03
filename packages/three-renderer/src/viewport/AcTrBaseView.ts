@@ -3,6 +3,8 @@ import {
   AcGeBox2d,
   AcGePoint2d,
   AcGePoint2dLike,
+  AcGePoint3d,
+  AcGePoint3dLike,
   AcGeVector2d
 } from '@mlightcad/data-model'
 import * as THREE from 'three'
@@ -26,6 +28,8 @@ export interface AcTrViewOrientation {
   directionFromTarget: THREE.Vector3
   up: THREE.Vector3
 }
+
+const ORBIT_TOP_TILT_DEG = 0.001
 
 /**
  * The base class for all kinds of views.
@@ -56,10 +60,9 @@ export class AcTrBaseView {
   private readonly _tmpDir = new THREE.Vector3()
   private readonly _tmpUp = new THREE.Vector3()
   private readonly _tmpRight = new THREE.Vector3()
-  private readonly _tmpNdc = new THREE.Vector2()
-  private readonly _pickPlane = new THREE.Plane()
   private readonly _pickHit = new THREE.Vector3()
   private readonly _tmpCorner = new THREE.Vector3()
+  private _orbiting = false
 
   public readonly events = {
     viewChanged: new AcCmEventManager<AcTrBaseViewEventArgs>()
@@ -81,7 +84,19 @@ export class AcTrBaseView {
     this._cameraControls = this.createCameraControls()
 
     this._cameraControls.addEventListener('change', () => {
+      this.syncViewOrientation()
       this.events.viewChanged.dispatch({ view: this })
+    })
+    this._cameraControls.addEventListener('start', () => {
+      // OrbitControls' internal states distinguish rotation from pan and zoom.
+      const controls = this._cameraControls
+      if (
+        this._orbiting &&
+        'state' in controls &&
+        (controls.state === 0 || controls.state === 3 || controls.state === 6)
+      ) {
+        this.prepareOrbitAxis()
+      }
     })
     this._raycaster = new THREE.Raycaster()
   }
@@ -151,7 +166,7 @@ export class AcTrBaseView {
     const camera = this._camera.internalCamera
     return {
       directionFromTarget: this._viewDirFromTarget.clone(),
-      up: camera.up.clone()
+      up: new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion)
     }
   }
 
@@ -160,6 +175,20 @@ export class AcTrBaseView {
    */
   get orbitTarget(): THREE.Vector3 {
     return this._cameraControls.target
+  }
+
+  private syncViewOrientation(): void {
+    const camera = this._camera.internalCamera
+    this._tmpDir.copy(camera.position).sub(this._cameraControls.target)
+    if (this._tmpDir.lengthSq() < 1e-12) return
+    this._viewDirFromTarget.copy(this._tmpDir).normalize()
+    if (this._orbiting) return
+    if (this.isPlanView()) {
+      const sign = this._viewDirFromTarget.z >= 0 ? 1 : -1
+      this._viewTwistAngle = Math.atan2(-sign * camera.up.x, sign * camera.up.y)
+    } else {
+      this._viewTwistAngle = 0
+    }
   }
 
   /**
@@ -182,12 +211,20 @@ export class AcTrBaseView {
 
     const up = this._tmpUp.copy(orientation.up)
     if (up.lengthSq() < 1e-12) {
-      up.set(0, Math.abs(dir.z) > 0.999 ? 1 : 0, Math.abs(dir.z) > 0.999 ? 0 : 1)
+      up.set(
+        0,
+        Math.abs(dir.z) > 0.999 ? 1 : 0,
+        Math.abs(dir.z) > 0.999 ? 0 : 1
+      )
     }
     // Orthonormalize: right = up × dir, up = dir × right.
     this._tmpRight.crossVectors(up, dir)
     if (this._tmpRight.lengthSq() < 1e-12) {
-      up.set(0, Math.abs(dir.z) > 0.999 ? 1 : 0, Math.abs(dir.z) > 0.999 ? 0 : 1)
+      up.set(
+        0,
+        Math.abs(dir.z) > 0.999 ? 1 : 0,
+        Math.abs(dir.z) > 0.999 ? 0 : 1
+      )
       this._tmpRight.crossVectors(up, dir)
     }
     this._tmpRight.normalize()
@@ -201,7 +238,10 @@ export class AcTrBaseView {
     const camera = this._camera.internalCamera
     let distance = camera.position.distanceTo(target)
     if (!Number.isFinite(distance) || distance < 1) {
-      distance = Math.max(camera.position.z - target.z, AcTrCamera.DEFAULT_DEPTH_HALF)
+      distance = Math.max(
+        camera.position.z - target.z,
+        AcTrCamera.DEFAULT_DEPTH_HALF
+      )
     }
 
     this._viewDirFromTarget.copy(dir)
@@ -218,8 +258,7 @@ export class AcTrBaseView {
       this.applyViewTwist()
     } else {
       this._viewTwistAngle = 0
-      // Re-fit near/far to the scene AABB so a tilted view of a large flat
-      // drawing is not sliced by the plan-view depth band.
+      // Fit clipping without moving the camera away from the chosen pivot.
       this.applyClipVolume()
     }
 
@@ -265,22 +304,94 @@ export class AcTrBaseView {
     if (this.isPlanView()) {
       return this._camera.screenToWorld(point, this._width, this._height)
     }
-    // Intersect the pick ray with the WCS Z = target.z plane so 2D commands
-    // still resolve points when the camera is tilted (ViewCube / 3D).
-    this._tmpNdc.set(
-      (point.x / this._width) * 2 - 1,
-      -(point.y / this._height) * 2 + 1
-    )
-    this._raycaster.setFromCamera(
-      this._tmpNdc,
-      this._camera.internalCamera
-    )
-    const z = this._cameraControls.target.z
-    this._pickPlane.set(this._tmpDir.set(0, 0, 1), -z)
-    if (this._raycaster.ray.intersectPlane(this._pickPlane, this._pickHit)) {
-      return new AcGePoint2d(this._pickHit.x, this._pickHit.y)
-    }
+    const hit = this.screenToWorkPlane(point)
+    if (hit) return new AcGePoint2d(hit.x, hit.y)
     return this._camera.screenToWorld(point, this._width, this._height)
+  }
+
+  /**
+   * World-space hit under a canvas pixel on the active work plane.
+   *
+   * Uses an axis-aligned plane through the orbit target: Z for most tilts,
+   * X or Y for pure side elevations (where the ray is parallel to Z = const).
+   * Last resort is a camera-facing plane so commands never fall back to the
+   * plan-style unproject (near-plane garbage on elevations).
+   */
+  screenToWorkPlane(canvasPoint: AcGePoint2dLike): AcGePoint3d | undefined {
+    const target = this._cameraControls.target
+    const dir = this._viewDirFromTarget
+    if (Math.abs(dir.x) > 0.999) {
+      return this.screenToPlane(
+        canvasPoint,
+        target,
+        this._tmpDir.set(1, 0, 0)
+      )
+    }
+    if (Math.abs(dir.y) > 0.999) {
+      return this.screenToPlane(
+        canvasPoint,
+        target,
+        this._tmpDir.set(0, 1, 0)
+      )
+    }
+    return (
+      this.screenToPlane(canvasPoint, target, this._tmpDir.set(0, 0, 1)) ??
+      this.screenToPlane(canvasPoint, target)
+    )
+  }
+
+  /**
+   * Builds a ray through a canvas pixel and scales line/point hit tolerance
+   * from pixels into world units.
+   */
+  resetRaycasterFromScreen(
+    canvasPoint: AcGePoint2dLike,
+    hitRadiusPx: number
+  ): THREE.Raycaster {
+    const camera = this._camera.internalCamera
+    // lookAt / OrbitControls may leave matrixWorld dirty until the next
+    // render; setFromCamera reads matrixWorld for the ray direction.
+    camera.updateMatrixWorld(true)
+    this._raycaster.setFromCamera(
+      new THREE.Vector2(
+        (canvasPoint.x / this._width) * 2 - 1,
+        -(canvasPoint.y / this._height) * 2 + 1
+      ),
+      camera
+    )
+    this._raycaster.near = Math.min(0, camera.near)
+    this._raycaster.far = camera.far
+    const worldPerPixel =
+      (camera.top - camera.bottom) / camera.zoom / Math.max(this._height, 1)
+    const threshold = hitRadiusPx * worldPerPixel
+    this._raycaster.params.Line.threshold = threshold
+    this._raycaster.params.Points.threshold = threshold
+    return this._raycaster
+  }
+
+  /**
+   * Returns the world point under a canvas pixel on a plane through `through`.
+   * By default the plane faces the camera; pass a normal for a fixed work plane.
+   */
+  screenToPlane(
+    canvasPoint: AcGePoint2dLike,
+    through: AcGePoint3dLike,
+    normal?: THREE.Vector3
+  ): AcGePoint3d | undefined {
+    const ray = this.resetRaycasterFromScreen(canvasPoint, 0).ray
+    const cameraNormal =
+      normal ?? this._camera.internalCamera.getWorldDirection(this._tmpDir)
+    const denominator = ray.direction.dot(cameraNormal)
+    if (Math.abs(denominator) < 1e-10) return undefined
+    const planePoint = this._pickHit.set(
+      through.x,
+      through.y,
+      through.z ?? 0
+    )
+    const distance = planePoint.sub(ray.origin).dot(cameraNormal) / denominator
+    const hit = ray.at(distance, this._tmpCorner)
+    if (!Number.isFinite(hit.x + hit.y + hit.z)) return undefined
+    return new AcGePoint3d(hit.x, hit.y, hit.z)
   }
 
   /**
@@ -300,8 +411,10 @@ export class AcTrBaseView {
       typeof pointZ === 'number' && Number.isFinite(pointZ)
         ? pointZ
         : this._cameraControls.target.z
+    const camera = this._camera.internalCamera
+    camera.updateMatrixWorld(true)
     this._tmpCorner.set(point.x, point.y, z)
-    this._tmpCorner.project(this._camera.internalCamera)
+    this._tmpCorner.project(camera)
     return new AcGePoint2d(
       ((this._tmpCorner.x + 1) / 2) * this._width,
       ((-this._tmpCorner.y + 1) / 2) * this._height
@@ -452,10 +565,119 @@ export class AcTrBaseView {
   }
 
   /**
+   * Starts free orbit around the current target using world Z as the rotation
+   * axis, as expected by CAD navigation.
+   */
+  protected beginOrbitView() {
+    if (this._orbiting) return
+
+    const camera = this._camera.internalCamera
+    const controls = this._cameraControls
+    const target = controls.target
+    const direction = this._tmpDir.copy(camera.position).sub(target)
+    const distance = Math.max(direction.length(), AcTrCamera.NEAR)
+    const sign = direction.z >= 0 ? 1 : -1
+    const screenUp = this._tmpUp
+      .set(0, 1, 0)
+      .applyQuaternion(camera.quaternion)
+    screenUp.z = 0
+    if (screenUp.lengthSq() < 1e-12) screenUp.set(0, sign, 0)
+    screenUp.normalize()
+    if (Math.abs(direction.z / distance) > 0.999) {
+      const tilt = THREE.MathUtils.degToRad(ORBIT_TOP_TILT_DEG)
+      camera.position
+        .copy(target)
+        .addScaledVector(screenUp, -sign * Math.sin(tilt) * distance)
+        .addScaledVector(
+          this._tmpRight.set(0, 0, 1),
+          sign * Math.cos(tilt) * distance
+        )
+    }
+
+    this.setOrbitAxis(new THREE.Vector3(0, 0, 1))
+    camera.lookAt(target)
+    camera.updateProjectionMatrix()
+    this._orbiting = true
+    this._viewDirFromTarget.copy(camera.position).sub(target).normalize()
+    controls.update()
+  }
+
+  private prepareOrbitAxis() {
+    const camera = this._camera.internalCamera
+    if (camera.up.equals(new THREE.Vector3(0, 0, 1))) return
+
+    const target = this._cameraControls.target
+    const direction = this._tmpDir.copy(camera.position).sub(target)
+    const distance = direction.length()
+    if (distance > 0 && Math.abs(direction.z / distance) > 0.9999999999) {
+      const screenUp = this._tmpUp
+        .set(0, 1, 0)
+        .applyQuaternion(camera.quaternion)
+      screenUp.z = 0
+      if (screenUp.lengthSq() < 1e-12) screenUp.set(0, 1, 0)
+      screenUp.normalize()
+      const tilt = THREE.MathUtils.degToRad(ORBIT_TOP_TILT_DEG)
+      const sign = direction.z >= 0 ? 1 : -1
+      camera.position
+        .copy(target)
+        .addScaledVector(screenUp, -sign * Math.sin(tilt) * distance)
+        .addScaledVector(
+          this._tmpRight.set(0, 0, 1),
+          sign * Math.cos(tilt) * distance
+        )
+    }
+
+    this.setOrbitAxis(new THREE.Vector3(0, 0, 1))
+    camera.lookAt(target)
+    this._cameraControls.update()
+    this.syncViewOrientation()
+  }
+
+  /**
+   * Returns to the XY plane and restores OrbitControls' default Y-up axis.
+   */
+  protected endOrbitView() {
+    if (!this._orbiting) return
+
+    const camera = this._camera.internalCamera
+    const controls = this._cameraControls
+    const target = controls.target
+    const distance = Math.max(
+      camera.position.distanceTo(target),
+      AcTrCamera.NEAR
+    )
+
+    this._orbiting = false
+    target.z = 0
+    camera.position.set(target.x, target.y, distance)
+    this.setOrbitAxis(new THREE.Vector3(0, 1, 0))
+    this._viewDirFromTarget.set(0, 0, 1)
+    this.applyViewTwist()
+    controls.update()
+  }
+
+  private setOrbitAxis(axis: THREE.Vector3) {
+    const controls = this._cameraControls as unknown as {
+      _quat?: THREE.Quaternion
+      _quatInverse?: THREE.Quaternion
+    }
+    this._camera.internalCamera.up.copy(axis)
+    if (controls._quat && controls._quatInverse) {
+      controls._quat.setFromUnitVectors(axis, new THREE.Vector3(0, 1, 0))
+      controls._quatInverse.copy(controls._quat).invert()
+    }
+  }
+
+  /**
    * Applies {@link viewTwistAngle} to the orthographic camera (up + Z rotation)
    * when in plan view. Tilted ViewCube orientations keep their own basis.
    */
   protected applyViewTwist() {
+    if (this._orbiting) {
+      this._camera.lookAt(this._cameraControls.target)
+      this._camera.updateProjectionMatrix()
+      return
+    }
     if (!this.isPlanView()) {
       this._camera.lookAt(this._cameraControls.target)
       this._camera.updateProjectionMatrix()
@@ -485,8 +707,8 @@ export class AcTrBaseView {
    * Survey drawings put contour polylines at their real height (elevation
    * 1000+), which a fixed depth band hides. See {@link AcTrCamera.fitDepthRange}.
    *
-   * Tilted views project the stored scene AABB (see {@link fitSceneClipBox})
-   * onto the view axis so large flat drawings are not sliced by near/far.
+   * Tilted views and free orbit preserve camera position, fitting only the
+   * near/far planes to the stored scene AABB.
    *
    * @param minZ - Lowest WCS Z of the geometry to show.
    * @param maxZ - Highest WCS Z of the geometry to show.
@@ -530,11 +752,14 @@ export class AcTrBaseView {
   }
 
   /**
-   * Applies near/far (and camera distance on tilted views) from
+   * Applies near/far from
    * {@link _clipBox} or the legacy Z-only band in plan view.
    */
   private applyClipVolume() {
-    if (this._viewDirFromTarget.z > 0.999) {
+    if (
+      !this._cameraControls.enableRotate &&
+      this._viewDirFromTarget.z > 0.999
+    ) {
       if (this._clipBox.isEmpty()) {
         // Non-finite → AcTrCamera keeps the default ±DEFAULT_DEPTH_HALF band.
         this._camera.fitDepthRange(Infinity, -Infinity)
@@ -547,7 +772,7 @@ export class AcTrBaseView {
   }
 
   /**
-   * Places a tilted orthographic camera so every corner of {@link _clipBox}
+   * Fits clipping for a tilted orthographic camera so every corner of {@link _clipBox}
    * (falling back to the current frustum × Z band) stays inside near/far.
    *
    * Plan-view depth fitting only considers WCS Z. After a ViewCube tilt, a
@@ -613,17 +838,14 @@ export class AcTrBaseView {
       maxT = half
     }
 
-    // Camera must sit beyond the farthest corner on the +dir side.
-    const distance = Math.max(maxT + margin + half, half * 2, 1)
-    camera.position.copy(target).addScaledVector(dir, distance)
-    // Depth from camera along look (−dir): distance - t for each corner.
-    const nearDepth = Math.max(AcTrCamera.NEAR, distance - maxT - margin)
-    const farDepth = Math.max(nearDepth + 1, distance - minT + margin)
+    // Orthographic cameras support negative near planes. Moving the camera
+    // here would undo OrbitControls and make the drawing jump during a drag.
+    const distance = camera.position.distanceTo(target)
+    const nearDepth = distance - maxT - margin
+    const farDepth = distance - minT + margin
     camera.near = nearDepth
     camera.far = farDepth
-    camera.lookAt(target)
     camera.updateProjectionMatrix()
-    this._cameraControls.update()
   }
 
   private createCamera() {

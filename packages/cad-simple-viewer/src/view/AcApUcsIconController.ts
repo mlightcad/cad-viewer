@@ -77,8 +77,7 @@ export class AcApUcsIconController {
   private readonly onIconPointerLeave = () => this.setHovering(false)
   private readonly onIconPointerDown = (e: PointerEvent) =>
     this.handleIconPointerDown(e)
-  private readonly onIconWheel = (e: WheelEvent) =>
-    this.forwardWheelToCanvas(e)
+  private readonly onIconWheel = (e: WheelEvent) => this.forwardWheelToCanvas(e)
   private readonly onCanvasPointerMove = (e: PointerEvent) =>
     this.handleCanvasPointerMove(e)
   private readonly onCanvasPointerLeave = () => {
@@ -166,7 +165,10 @@ export class AcApUcsIconController {
     el.removeEventListener('pointerleave', this.onIconPointerLeave)
     el.removeEventListener('pointerdown', this.onIconPointerDown)
     el.removeEventListener('wheel', this.onIconWheel)
-    this.view.canvas.removeEventListener('pointermove', this.onCanvasPointerMove)
+    this.view.canvas.removeEventListener(
+      'pointermove',
+      this.onCanvasPointerMove
+    )
     this.view.canvas.removeEventListener(
       'pointerleave',
       this.onCanvasPointerLeave
@@ -320,7 +322,9 @@ export class AcApUcsIconController {
 
   private canInteract(): boolean {
     const icon = AcApUcsService.getIconSettings(this.tryDb())
-    if (!icon.on || !icon.allowSelectingIcon) return false
+    if (!icon.on || !icon.allowSelectingIcon) {
+      return false
+    }
     if (!(this.hostAccess.canWrite?.() ?? true)) return false
     if (this.view.editor.isActive) return false
     return this.overlay.geometry != null
@@ -665,8 +669,7 @@ export class AcApUcsIconController {
       z: (wcs.z ?? 0) - (origin.z ?? 0)
     })
     const z = normalize(cross(start.xAxis, start.yAxis))
-    const zUse =
-      Math.hypot(z.x, z.y, z.z) < 1e-8 ? new AcGePoint3d(0, 0, 1) : z
+    const zUse = Math.hypot(z.x, z.y, z.z) < 1e-8 ? new AcGePoint3d(0, 0, 1) : z
     const xDir = normalize(cross(yDir, zUse))
     return {
       origin: origin.clone(),

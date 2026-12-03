@@ -395,15 +395,15 @@ export default {
       zoomSmart: '주요 형상 클러스터로 줌합니다.',
       newView: '현재 화면 또는 윈도우에서 새 명명된 뷰를 작성합니다.',
       viewManager: '뷰 관리자를 열어 명명된 뷰를 작성, 복원, 삭제합니다.',
-      ucsIcon: 'UCS 아이콘의 가시성, 배치, 모양 및 선택 가능 여부를 제어합니다.',
+      ucsIcon:
+        'UCS 아이콘의 가시성, 배치, 모양 및 선택 가능 여부를 제어합니다.',
       ucs: '현재 사용자 좌표계의 원점과 방향을 설정합니다.',
       namedUcs: '명명된 UCS 정의와 UCS 아이콘 설정을 관리합니다.',
       restoreView: '도면에 저장된 명명된 뷰를 복원합니다.',
       toolbar: '도구 모음을 표시하거나 숨깁니다.',
       commandLine: '명령행을 표시하거나 숨깁니다.',
       statusBar: '상태 표시줄을 표시하거나 숨깁니다(STATUSBAR).',
-      layoutTabs:
-        '모형 및 배치 탭을 표시하거나 숨깁니다(LAYOUTTAB).',
+      layoutTabs: '모형 및 배치 탭을 표시하거나 숨깁니다(LAYOUTTAB).',
       viewCubeCompass: 'ViewCube 나침반을 표시하거나 숨깁니다.',
       propertyColor: '새로 작성할 객체 또는 선택한 객체의 색상을 설정합니다.',
       propertyLineType:
@@ -811,6 +811,21 @@ export default {
     }
   },
   statusBar: {
+    navigationQuality: {
+      title: '초점이동 및 궤도 품질',
+      rightClick: '마우스 오른쪽 버튼으로 초점이동 및 궤도 옵션 표시',
+      selected: '{level} (선택됨)',
+      performance: '성능 우선',
+      balanced: '균형',
+      quality: '품질 우선',
+      performanceHint: '탐색 중 6픽셀 미만의 객체 숨기기',
+      balancedHint: '탐색 중 3픽셀 미만의 객체 숨기기',
+      qualityHint: '탐색 중 모든 세부 사항 표시'
+    },
+    orbitMode: {
+      on: '3D 궤도 모드 종료',
+      off: '3D 궤도 모드 켜기'
+    },
     setting: {
       tooltip: '표시 설정',
       commandLine: '명령행',

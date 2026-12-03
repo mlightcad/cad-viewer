@@ -417,7 +417,8 @@ export default {
         'Geçerli görüntüden veya bir pencereden yeni bir adlı görünüm oluşturur.',
       viewManager:
         'Adlı görünümleri oluşturmak, geri yüklemek ve silmek için Görünüm Yöneticisi\'ni açar.',
-      ucsIcon: 'UCS simgesinin görünürlüğünü, konumunu, görünümünü ve seçilebilirliğini denetler.',
+      ucsIcon:
+        'UCS simgesinin görünürlüğünü, konumunu, görünümünü ve seçilebilirliğini denetler.',
       ucs: 'Geçerli kullanıcı koordinat sisteminin orijinini ve yönünü ayarlar.',
       namedUcs: 'Adlı UCS tanımlarını ve UCS simgesi ayarlarını yönetir.',
       restoreView: 'Çizimde kayıtlı adlı bir görünümü geri yükler.',
@@ -852,6 +853,21 @@ export default {
     }
   },
   statusBar: {
+    navigationQuality: {
+      title: 'Kaydırma ve yörünge kalitesi',
+      rightClick: 'Kaydırma ve yörünge seçenekleri için sağ tıklayın',
+      selected: '{level} (seçili)',
+      performance: 'Performans',
+      balanced: 'Dengeli',
+      quality: 'Kalite',
+      performanceHint: 'Gezinirken 6 pikselden küçük nesneleri gizle',
+      balancedHint: 'Gezinirken 3 pikselden küçük nesneleri gizle',
+      qualityHint: 'Gezinirken tüm ayrıntıları koru'
+    },
+    orbitMode: {
+      on: '3B yörünge modundan çık',
+      off: '3B yörünge modunu aç'
+    },
     setting: {
       tooltip: 'Görüntü Ayarları',
       commandLine: 'Komut Satırı',

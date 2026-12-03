@@ -9,7 +9,8 @@ import {
   AcGeBox3d,
   AcGeMatrix3d,
   AcGePoint2d,
-  AcGePoint2dLike
+  AcGePoint2dLike,
+  AcGePoint3dLike
 } from '@mlightcad/data-model'
 import { debounce } from 'lodash-es'
 
@@ -587,6 +588,31 @@ export abstract class AcEdBaseView {
    * ```
    */
   abstract worldToScreen(point: AcGePoint2dLike): AcGePoint2d
+
+  /** Whether the active camera is aligned to the XY plane. */
+  isPlanView(): boolean {
+    return true
+  }
+
+  /**
+   * Resolves the current cursor point in 3D when the view provides a
+   * meaningful work plane. Flat views return `undefined`.
+   */
+  cursorPosition3d(): AcGePoint3dLike | undefined {
+    return undefined
+  }
+
+  /**
+   * Resolves a canvas point on the plane through `through`.
+   * The flat-view fallback keeps the supplied elevation.
+   */
+  screenToPlane(
+    canvasPoint: AcGePoint2dLike,
+    through: AcGePoint3dLike
+  ): AcGePoint3dLike | undefined {
+    const point = this.screenToWorld(canvasPoint)
+    return { x: point.x, y: point.y, z: through.z ?? 0 }
+  }
 
   /**
    * Zooms the view to fit the specified bounding box with optional margin.

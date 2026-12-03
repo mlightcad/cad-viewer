@@ -414,8 +414,7 @@ export default {
       restoreView: '図面に保存された名前の付いたビューを復元します。',
       toolbar: 'ツールバーの表示/非表示を切り替えます。',
       commandLine: 'コマンドラインの表示/非表示を切り替えます。',
-      statusBar:
-        'ステータス バーの表示/非表示を切り替えます（STATUSBAR）。',
+      statusBar: 'ステータス バーの表示/非表示を切り替えます（STATUSBAR）。',
       layoutTabs:
         'モデルとレイアウトのタブの表示/非表示を切り替えます（LAYOUTTAB）。',
       viewCubeCompass: 'ViewCube コンパスの表示/非表示を切り替えます。',
@@ -829,6 +828,21 @@ export default {
     }
   },
   statusBar: {
+    navigationQuality: {
+      title: '画面移動とオービットの品質',
+      rightClick: '右クリックで画面移動とオービットの設定を表示',
+      selected: '{level}（選択中）',
+      performance: 'パフォーマンス優先',
+      balanced: 'バランス',
+      quality: '品質優先',
+      performanceHint: '操作中は 6 ピクセル未満のオブジェクトを非表示',
+      balancedHint: '操作中は 3 ピクセル未満のオブジェクトを非表示',
+      qualityHint: '操作中もすべての詳細を表示'
+    },
+    orbitMode: {
+      on: '3D オービット モードを終了',
+      off: '3D オービット モードに切替'
+    },
     setting: {
       tooltip: '表示設定',
       commandLine: 'コマンド ライン',

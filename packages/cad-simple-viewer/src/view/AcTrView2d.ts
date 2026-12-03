@@ -25,6 +25,7 @@ import {
   AcGePoint2d,
   AcGePoint2dLike,
   AcGePoint3d,
+  AcGePoint3dLike,
   acgiForegroundColorForBackground,
   AcGiMTextAttachmentPoint,
   AcGiViewport,
@@ -770,8 +771,12 @@ export class AcTrView2d extends AcEdBaseView {
     const sysVarManager = AcDbSysVarManager.instance()
     const modelBkVar = AcDbSystemVariables.MODELBKCOLOR.toLowerCase()
     const paperBkVar = AcDbSystemVariables.PAPERBKCOLOR.toLowerCase()
+    const ucsIconVar = AcDbSystemVariables.UCSICON.toLowerCase()
     this._onSysVarChanged = args => {
       const nameLower = args.name.toLowerCase()
+      if (nameLower === ucsIconVar && args.database) {
+        AcApUcsService.syncIconSettingsFromSysVar(args.database)
+      }
       if (nameLower === modelBkVar || nameLower === paperBkVar) {
         const database = args.database
         if (!database) return
@@ -910,7 +915,9 @@ export class AcTrView2d extends AcEdBaseView {
           this.selectionSet.clear()
           this.htmlTransientManager.deselectAll()
         } else if (this.entitySelectionEnabled) {
-          const picked = this.pick(endWcs)
+          const picked = this.is3dModelView()
+            ? this.pickFromScreen(endCanvas)
+            : this.pick(endWcs)
           if (picked.length > 0) {
             if (action === 'replace') {
               this.htmlTransientManager.deselectAll()
@@ -931,7 +938,16 @@ export class AcTrView2d extends AcEdBaseView {
           .expandByPoint(endWcs)
         const mode = this.getSelectionMode(selectionStartCanvas, endCanvas)
         if (this.entitySelectionEnabled) {
-          this.selectByBoxWithMode(box, mode, action)
+          if (this.is3dModelView()) {
+            this.selectByProjected3dBox(
+              selectionStartCanvas,
+              endCanvas,
+              mode,
+              action
+            )
+          } else {
+            this.selectByBoxWithMode(box, mode, action)
+          }
         }
         trySelectReviewOverlaysByBox(this, box, mode, action)
       }
@@ -1155,7 +1171,12 @@ export class AcTrView2d extends AcEdBaseView {
         getViewOrientation: () => this.getViewCubeOrientation(),
         setViewOrientation: (orientation, options) =>
           this.applyViewCubeOrientation(orientation, options),
+        endViewCubeGesture: () => {
+          this._viewCubeGesturePivot = null
+          this.activeLayoutView?.endNavigation()
+        },
         isModelSpace: () => this.isModelSpaceLayout(),
+        isFreeOrbitEnabled: () => this.isFreeOrbit,
         // Desktop-only chrome: hide on handheld devices even when preferred.
         // Uses device heuristics, not viewport width, so narrowing a desktop
         // window does not hide the compass.
@@ -1268,6 +1289,52 @@ export class AcTrView2d extends AcEdBaseView {
    */
   set mode(value: AcEdViewMode) {
     this.activeLayoutView.mode = value
+  }
+
+  /** Whether the active layout supports free-orbit navigation. */
+  get canOrbit(): boolean {
+    return this.isModelSpaceLayout()
+  }
+
+  /** Whether right-drag (or one-finger touch) rotates the active camera. */
+  get isFreeOrbit(): boolean {
+    return this.activeLayoutView?.freeOrbitEnabled ?? false
+  }
+
+  override isPlanView(): boolean {
+    return this.activeLayoutView?.isPlanView() ?? true
+  }
+
+  override cursorPosition3d(): AcGePoint3d | undefined {
+    const layoutView = this.activeLayoutView
+    if (!layoutView || layoutView.isPlanView() || !this.hasCursorPos) {
+      return undefined
+    }
+    // Same work plane as {@link AcTrBaseView.screenToWorld} so the status bar
+    // matches where 2D commands / grips resolve under free orbit.
+    return layoutView.screenToWorkPlane(this.curMousePos)
+  }
+
+  override screenToPlane(
+    canvasPoint: AcGePoint2dLike,
+    through: AcGePoint3dLike
+  ): AcGePoint3dLike | undefined {
+    if (!this.isPlanView()) {
+      return this.activeLayoutView?.screenToPlane(canvasPoint, through)
+    }
+    return super.screenToPlane(canvasPoint, through)
+  }
+
+  /** Enables 3D navigation, or returns to the XY plane when disabled. */
+  setFreeOrbitEnabled(enabled: boolean): void {
+    if (enabled && !this.canOrbit) return
+    const layoutView = this.activeLayoutView
+    if (layoutView.freeOrbitEnabled === enabled) return
+    const pivot = enabled ? this.getSelectionOrbitPivot() : undefined
+    layoutView.setFreeOrbitEnabled(enabled, pivot)
+    this._viewCubeGesturePivot = null
+    this._viewCubeCompassController?.sync()
+    this.events.viewChanged.dispatch()
   }
 
   /**
@@ -1748,53 +1815,29 @@ export class AcTrView2d extends AcEdBaseView {
   }
 
   /**
-   * Orbit pivot for ViewCube reorientation: selection extents center when
+   * Orbit pivot for ViewCube reorientation: rendered selection center when
    * something is selected, otherwise the current orbit target (view center).
    */
   private getViewCubeOrbitPivot(): { x: number; y: number; z: number } {
     const layoutView = this._layoutViewManager?.activeLayoutView
     const target = this.resolveOrbitTarget(layoutView)
-    const ids = this.selectionSet.ids
-    if (ids.length === 0) return target
-
-    const db = this._renderer.context.database
-    if (!db) return target
-
-    let minX = Infinity
-    let minY = Infinity
-    let minZ = Infinity
-    let maxX = -Infinity
-    let maxY = -Infinity
-    let maxZ = -Infinity
-    let any = false
-    for (const id of ids) {
-      const entity = db.tables.blockTable.getEntityById(id)
-      if (!entity) continue
-      try {
-        const box = entity.geometricExtents
-        if (!box || box.isEmpty()) continue
-        any = true
-        minX = Math.min(minX, box.min.x)
-        minY = Math.min(minY, box.min.y)
-        minZ = Math.min(minZ, box.min.z ?? 0)
-        maxX = Math.max(maxX, box.max.x)
-        maxY = Math.max(maxY, box.max.y)
-        maxZ = Math.max(maxZ, box.max.z ?? 0)
-      } catch {
-        // Some entity types may throw while extents are unavailable.
-      }
-    }
-    if (!any) return target
-    return {
-      x: (minX + maxX) / 2,
-      y: (minY + maxY) / 2,
-      z: (minZ + maxZ) / 2
-    }
+    return this.getSelectionOrbitPivot() ?? target
   }
 
-  private resolveOrbitTarget(
-    layoutView: AcTrLayoutView | null | undefined
-  ): { x: number; y: number; z: number } {
+  private getSelectionOrbitPivot(): THREE.Vector3 | undefined {
+    const ids = this.selectionSet.ids
+    if (ids.length === 0) return undefined
+
+    const box = this._scene.activeLayout?.computeEntityPreviewBoundsBox(ids)
+    if (!box || box.isEmpty()) return undefined
+    return box.getCenter(new THREE.Vector3())
+  }
+
+  private resolveOrbitTarget(layoutView: AcTrLayoutView | null | undefined): {
+    x: number
+    y: number
+    z: number
+  } {
     if (!layoutView) {
       return { x: 0, y: 0, z: 0 }
     }
@@ -1815,11 +1858,17 @@ export class AcTrView2d extends AcEdBaseView {
     },
     options?: AcApViewCubeSetOrientationOptions
   ) {
+    if (!this.canOrbit || (options?.freeOrbitGesture && !this.isFreeOrbit)) {
+      return
+    }
     const layoutView = this._layoutViewManager?.activeLayoutView
     if (!layoutView) return
 
     if (!options?.continueGesture || !this._viewCubeGesturePivot) {
       this._viewCubeGesturePivot = this.getViewCubeOrbitPivot()
+    }
+    if (options?.continueGesture) {
+      layoutView.beginNavigation()
     }
     const pivot = this._viewCubeGesturePivot
     layoutView.setViewOrientation(
@@ -1840,6 +1889,7 @@ export class AcTrView2d extends AcEdBaseView {
 
     if (!options?.continueGesture) {
       this._viewCubeGesturePivot = null
+      layoutView.endNavigation()
     }
 
     // Persist plan twist for UCS follow / PLAN round-trip — once per gesture.
@@ -2674,6 +2724,13 @@ export class AcTrView2d extends AcEdBaseView {
    */
   pick(point?: AcGePoint2dLike, hitRadius?: number, pickOneOnly?: boolean) {
     if (point == null) point = this.curPos
+    if (this.is3dModelView()) {
+      const layoutView = this.activeLayoutView
+      const screenPoint = layoutView.worldToScreen(
+        new THREE.Vector3(point.x, point.y, layoutView.orbitTarget.z)
+      )
+      return this.pickFromScreen(screenPoint, hitRadius, pickOneOnly)
+    }
     const results: AcEdSpatialQueryResultItemEx[] = []
     const activeLayout = this._scene.activeLayout
     if (!activeLayout) return results
@@ -2768,6 +2825,119 @@ export class AcTrView2d extends AcEdBaseView {
 
     const sortedResults = sortPickResults(results, point)
     return pickOneOnly ? sortedResults.slice(0, 1) : sortedResults
+  }
+
+  private is3dModelView(): boolean {
+    const layoutView = this.activeLayoutView
+    return (
+      layoutView != null &&
+      !layoutView.isPlanView() &&
+      layoutView.layoutBtrId === this._scene.modelSpaceBtrId
+    )
+  }
+
+  /**
+   * Picks model-space geometry with a camera ray instead of flattening the
+   * cursor onto the XY spatial index used by plan-view selection.
+   */
+  pickFromScreen(
+    screenPoint: AcGePoint2dLike,
+    hitRadius?: number,
+    pickOneOnly?: boolean
+  ): AcEdSpatialQueryResultItemEx[] {
+    if (!this.is3dModelView()) {
+      return this.pick(this.screenToWorld(screenPoint), hitRadius, pickOneOnly)
+    }
+    const layoutView = this.activeLayoutView
+    const layout = this._scene.activeLayout
+    if (!layoutView || !layout) return []
+
+    const radius = hitRadius ?? this.selectionBoxSize
+    const raycaster = layoutView.resetRaycasterFromScreen(screenPoint, radius)
+    const hits: Array<{
+      result: AcEdSpatialQueryResultItemEx
+      distance: number
+    }> = []
+    const hitPoint = new THREE.Vector3()
+    const pickBounds = new THREE.Box3()
+    const threshold = Math.max(
+      raycaster.params.Line.threshold ?? 0,
+      raycaster.params.Points.threshold ?? 0,
+      0
+    )
+    layout.forEachVisibleEntityBox3d((id, bounds) => {
+      if (bounds.isEmpty()) return
+      // Lines and points may be hit near, rather than inside, their bounds.
+      pickBounds.copy(bounds).expandByScalar(threshold)
+      if (!raycaster.ray.intersectBox(pickBounds, hitPoint)) return
+      const distance = raycaster.ray.origin.distanceTo(hitPoint)
+      if (!layout.isIntersectWith(id, raycaster)) return
+      hits.push({
+        result: {
+          id,
+          minX: bounds.min.x,
+          minY: bounds.min.y,
+          maxX: bounds.max.x,
+          maxY: bounds.max.y
+        },
+        distance
+      })
+    })
+    hits.sort((a, b) => a.distance - b.distance)
+    const results = hits.map(hit => hit.result)
+    return pickOneOnly ? results.slice(0, 1) : results
+  }
+
+  private selectByProjected3dBox(
+    start: AcGePoint2dLike,
+    end: AcGePoint2dLike,
+    mode: AcEdSelectionMode,
+    action: AcEdSelectionAction
+  ) {
+    const layout = this._scene.activeLayout
+    const layoutView = this.activeLayoutView
+    if (!layout || !layoutView) return
+
+    const selection = new AcGeBox2d()
+      .expandByPoint(start)
+      .expandByPoint(end)
+    const selected: AcDbObjectId[] = []
+    const corners = Array.from({ length: 8 }, () => new THREE.Vector3())
+    const ndc = new THREE.Vector3()
+    const camera = layoutView.internalCamera
+    camera.updateMatrixWorld(true)
+    layout.forEachVisibleEntityBox3d((id, bounds) => {
+      if (bounds.isEmpty()) return
+      const { min, max } = bounds
+      corners[0]!.set(min.x, min.y, min.z)
+      corners[1]!.set(max.x, min.y, min.z)
+      corners[2]!.set(min.x, max.y, min.z)
+      corners[3]!.set(max.x, max.y, min.z)
+      corners[4]!.set(min.x, min.y, max.z)
+      corners[5]!.set(max.x, min.y, max.z)
+      corners[6]!.set(min.x, max.y, max.z)
+      corners[7]!.set(max.x, max.y, max.z)
+
+      const projected = new AcGeBox2d()
+      let minDepth = Infinity
+      let maxDepth = -Infinity
+      for (const corner of corners) {
+        ndc.copy(corner).project(camera)
+        minDepth = Math.min(minDepth, ndc.z)
+        maxDepth = Math.max(maxDepth, ndc.z)
+        projected.expandByPoint({
+          x: ((ndc.x + 1) / 2) * layoutView.width,
+          y: ((-ndc.y + 1) / 2) * layoutView.height
+        })
+      }
+      if (minDepth > 1 || maxDepth < -1) return
+      const matches =
+        mode === 'window'
+          ? selection.containsBox(projected)
+          : selection.intersectsBox(projected)
+      if (matches) selected.push(id)
+    })
+    this.applySelection(selected, action)
   }
 
   /**

@@ -6,6 +6,14 @@ title: 'Upgrading cad-simple-viewer and cad-editor'
 
 This guide explains how to safely upgrade `@mlightcad/cad-simple-viewer` and`@mlightcad/cad-editor` — why they cannot be bumped in isolation, which related packages must move together, and two reliable ways to determine the correct compatible version set for any given release.
 
+## 1.9.0: Navigation and UCS preferences
+
+This release adds the `AcApSettings.navigationQuality` preference and host defaults through
+`AcApSettingManager.configure({ defaults })`. Existing hosts need no migration:
+built-in defaults apply automatically, user preferences override host defaults,
+and the new free-orbit methods on `AcTrView2d` are additive. Configure host
+defaults before first accessing `AcApSettingManager.instance`.
+
 ::: info Plugin UI comes from `AcApUiRegistry`
 Starting with the release that includes this change, ribbon groups, File → Export rows, simple-UI toolbar buttons, and palette tabs that belong to a plugin are declared by that plugin's `/register` module through **`AcApUiRegistry`**. The host draws whatever is registered. A package that is not installed contributes no UI.
 

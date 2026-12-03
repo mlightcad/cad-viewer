@@ -10,8 +10,8 @@
           </div>
           <div class="upload-hero-text">
             <h1 class="upload-title">
-            {{ t('example.fileUpload.title') }}
-          </h1>
+              {{ t('example.fileUpload.title') }}
+            </h1>
             <p class="upload-subtitle">
               {{ t('example.fileUpload.subtitle') }}
             </p>
@@ -41,7 +41,7 @@
           <h2 class="settings-title">
             {{ t('example.fileUpload.openOptions') }}
           </h2>
-          <span class="settings-chevron" aria-hidden="true">&#x25BC;</span>
+          <span class="settings-chevron" aria-hidden="true"></span>
         </button>
 
         <div
@@ -118,6 +118,31 @@
                 :aria-checked="selectedCircleSides === option.value"
                 :title="option.description"
                 @click="selectedCircleSides = option.value"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-block setting-block--full">
+            <h3 class="setting-label">
+              {{ t('example.fileUpload.navigationQuality') }}
+            </h3>
+            <div
+              class="pill-segment"
+              role="radiogroup"
+              :aria-label="t('example.fileUpload.navigationQuality')"
+            >
+              <button
+                v-for="option in navigationQualityOptions"
+                :key="option.value"
+                type="button"
+                class="pill-option"
+                :class="{ 'is-active': navigationQuality === option.value }"
+                role="radio"
+                :aria-checked="navigationQuality === option.value"
+                :title="option.description"
+                @click="navigationQuality = option.value"
               >
                 {{ option.label }}
               </button>
@@ -272,9 +297,14 @@
               <button
                 type="button"
                 class="pill-option"
-                :class="{ 'is-active': paperSpaceBackground === ACGI_PAPER_SPACE_BACKGROUND }"
+                :class="{
+                  'is-active':
+                    paperSpaceBackground === ACGI_PAPER_SPACE_BACKGROUND
+                }"
                 role="radio"
-                :aria-checked="paperSpaceBackground === ACGI_PAPER_SPACE_BACKGROUND"
+                :aria-checked="
+                  paperSpaceBackground === ACGI_PAPER_SPACE_BACKGROUND
+                "
                 :title="t('example.fileUpload.paperSpaceWhiteHint')"
                 @click="paperSpaceBackground = ACGI_PAPER_SPACE_BACKGROUND"
               >
@@ -283,9 +313,14 @@
               <button
                 type="button"
                 class="pill-option"
-                :class="{ 'is-active': paperSpaceBackground === ACGI_MODEL_SPACE_BACKGROUND }"
+                :class="{
+                  'is-active':
+                    paperSpaceBackground === ACGI_MODEL_SPACE_BACKGROUND
+                }"
                 role="radio"
-                :aria-checked="paperSpaceBackground === ACGI_MODEL_SPACE_BACKGROUND"
+                :aria-checked="
+                  paperSpaceBackground === ACGI_MODEL_SPACE_BACKGROUND
+                "
                 :title="t('example.fileUpload.paperSpaceBlackHint')"
                 @click="paperSpaceBackground = ACGI_MODEL_SPACE_BACKGROUND"
               >
@@ -301,6 +336,7 @@
 
 <script setup lang="ts">
 import { UploadFilled } from '@element-plus/icons-vue'
+import { AcApSettingManager } from '@mlightcad/cad-simple-viewer'
 import {
   AcApDataSourceManager,
   AcApOpenViewMode,
@@ -419,8 +455,7 @@ type OpenViewModeChoice = 'auto' | AcApOpenViewMode
 const MOBILE_MAX_WIDTH = '(max-width: 768px)'
 
 const getIsMobileLayout = () =>
-  typeof window !== 'undefined' &&
-  window.matchMedia(MOBILE_MAX_WIDTH).matches
+  typeof window !== 'undefined' && window.matchMedia(MOBILE_MAX_WIDTH).matches
 
 const isMobileLayout = ref(getIsMobileLayout())
 const settingsExpanded = ref(!getIsMobileLayout())
@@ -436,6 +471,13 @@ const drawNoPlotLayers = ref(false)
 const progressiveRendering = ref(false)
 const paperSpaceBackground = ref(ACGI_PAPER_SPACE_BACKGROUND)
 const disableExport = ref(false)
+const navigationQuality = ref(
+  AcApSettingManager.instance.get('navigationQuality')
+)
+
+watch(navigationQuality, value => {
+  AcApSettingManager.instance.set('navigationQuality', value)
+})
 
 let mobileMediaQuery: MediaQueryList | null = null
 
@@ -469,62 +511,89 @@ onUnmounted(() => {
   fileOpenLanding = null
 })
 
-const openViewModes = computed(() => [
+const openViewModes = computed(
+  () =>
+    [
+      {
+        value: 'auto' as const,
+        label: t('example.fileUpload.auto'),
+        description: t('example.fileUpload.autoHint')
+      },
+      {
+        value: AcApOpenViewMode.Extents,
+        label: t('example.fileUpload.extents'),
+        description: t('example.fileUpload.extentsHint')
+      },
+      {
+        value: AcApOpenViewMode.Saved,
+        label: t('example.fileUpload.saved'),
+        description: t('example.fileUpload.savedHint')
+      }
+    ] as const
+)
+
+const navigationQualityOptions = computed(() => [
   {
-    value: 'auto' as const,
-    label: t('example.fileUpload.auto'),
-    description: t('example.fileUpload.autoHint')
+    value: 'performance' as const,
+    label: t('example.fileUpload.navigationPerformance'),
+    description: t('example.fileUpload.navigationPerformanceHint')
   },
   {
-    value: AcApOpenViewMode.Extents,
-    label: t('example.fileUpload.extents'),
-    description: t('example.fileUpload.extentsHint')
+    value: 'balanced' as const,
+    label: t('example.fileUpload.navigationBalanced'),
+    description: t('example.fileUpload.navigationBalancedHint')
   },
   {
-    value: AcApOpenViewMode.Saved,
-    label: t('example.fileUpload.saved'),
-    description: t('example.fileUpload.savedHint')
+    value: 'quality' as const,
+    label: t('example.fileUpload.navigationFullDetail'),
+    description: t('example.fileUpload.navigationFullDetailHint')
   }
-] as const)
+])
 
 const resolveOpenViewMode = (): AcApOpenViewMode | undefined =>
   selectedOpenViewMode.value === 'auto' ? undefined : selectedOpenViewMode.value
 
-const curveQualityOptions = computed(() => [
-  {
-    value: ACDB_DRAW_CIRCLE_SIDES_DRAFT,
-    label: t('example.fileUpload.curveDraft'),
-    description: t('example.fileUpload.curveDraftHint')
-  },
-  {
-    value: ACDB_DRAW_CIRCLE_SIDES_STANDARD,
-    label: t('example.fileUpload.curveStandard'),
-    description: t('example.fileUpload.curveStandardHint')
-  },
-  {
-    value: ACDB_DRAW_CIRCLE_SIDES_HIGH,
-    label: t('example.fileUpload.curveHigh'),
-    description: t('example.fileUpload.curveHighHint')
-  }
-] as const)
+const curveQualityOptions = computed(
+  () =>
+    [
+      {
+        value: ACDB_DRAW_CIRCLE_SIDES_DRAFT,
+        label: t('example.fileUpload.curveDraft'),
+        description: t('example.fileUpload.curveDraftHint')
+      },
+      {
+        value: ACDB_DRAW_CIRCLE_SIDES_STANDARD,
+        label: t('example.fileUpload.curveStandard'),
+        description: t('example.fileUpload.curveStandardHint')
+      },
+      {
+        value: ACDB_DRAW_CIRCLE_SIDES_HIGH,
+        label: t('example.fileUpload.curveHigh'),
+        description: t('example.fileUpload.curveHighHint')
+      }
+    ] as const
+)
 
-const accessModes = computed(() => [
-  {
-    value: AcEdOpenMode.Read,
-    label: t('example.fileUpload.read'),
-    description: t('example.fileUpload.readHint')
-  },
-  {
-    value: AcEdOpenMode.Review,
-    label: t('example.fileUpload.review'),
-    description: t('example.fileUpload.reviewHint')
-  },
-  {
-    value: AcEdOpenMode.Write,
-    label: t('example.fileUpload.write'),
-    description: t('example.fileUpload.writeHint')
-  }
-] as const)
+const accessModes = computed(
+  () =>
+    [
+      {
+        value: AcEdOpenMode.Read,
+        label: t('example.fileUpload.read'),
+        description: t('example.fileUpload.readHint')
+      },
+      {
+        value: AcEdOpenMode.Review,
+        label: t('example.fileUpload.review'),
+        description: t('example.fileUpload.reviewHint')
+      },
+      {
+        value: AcEdOpenMode.Write,
+        label: t('example.fileUpload.write'),
+        description: t('example.fileUpload.writeHint')
+      }
+    ] as const
+)
 
 const isValidFile = (file: File): boolean => {
   const validExtensions = ['.dwg', '.dxf', '.svg']
@@ -609,7 +678,11 @@ const isValidFile = (file: File): boolean => {
   padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid
-    color-mix(in srgb, var(--ml-ui-accent, #409eff) 35%, var(--ml-ui-border, #4c4d4f));
+    color-mix(
+      in srgb,
+      var(--ml-ui-accent, #409eff) 35%,
+      var(--ml-ui-border, #4c4d4f)
+    );
   background: color-mix(
     in srgb,
     var(--ml-ui-accent, #409eff) 12%,
@@ -668,14 +741,17 @@ const isValidFile = (file: File): boolean => {
 .settings-chevron {
   display: none;
   flex-shrink: 0;
-  font-size: 0.65rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
   color: var(--ml-ui-text-muted, #cfd3dc);
-  line-height: 1;
   transition: transform 0.2s ease;
 }
 
 .settings-section.is-expanded .settings-chevron {
-  transform: rotate(180deg);
+  transform: rotate(225deg);
 }
 
 .settings-grid {
@@ -743,20 +819,12 @@ const isValidFile = (file: File): boolean => {
 }
 
 .pill-option:hover:not(.is-active) {
-  background: color-mix(
-    in srgb,
-    var(--ml-ui-accent, #409eff) 8%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--ml-ui-accent, #409eff) 8%, transparent);
   color: var(--ml-ui-text, #e5eaf3);
 }
 
 .pill-option.is-active {
-  background: color-mix(
-    in srgb,
-    var(--ml-ui-accent, #409eff) 18%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--ml-ui-accent, #409eff) 18%, transparent);
   color: var(--ml-ui-accent, #409eff);
 }
 

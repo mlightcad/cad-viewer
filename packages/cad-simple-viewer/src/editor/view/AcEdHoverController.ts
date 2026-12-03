@@ -27,6 +27,8 @@ export interface AcEdHoverHost {
    * @returns An array of pick results containing object ids
    */
   pick(point: { x: number; y: number }): { id: AcDbObjectId }[]
+  /** Optional camera-ray pick for views whose cursor cannot be flattened to XY. */
+  pickFromScreen?(point: { x: number; y: number }): { id: AcDbObjectId }[]
 
   /**
    * Called immediately when an entity becomes hovered.
@@ -166,7 +168,9 @@ export class AcEdHoverController {
    * @param y - Y coordinate in world space
    */
   private hoverAt(x: number, y: number) {
-    const results = this.host.pick({ x, y })
+    const results =
+      this.host.pickFromScreen?.(this.host.curMousePos) ??
+      this.host.pick({ x, y })
     if (results.length > 0) {
       this.setHoveredId(results[0].id)
     } else {

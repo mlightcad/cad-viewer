@@ -61,6 +61,14 @@ export default {
       showHint: 'Chování editoru AutoCAD',
 
       curveQuality: 'Kvalita křivek',
+      navigationQuality: 'Posun a orbit',
+      navigationPerformance: 'Výkon',
+      navigationBalanced: 'Vyvážené',
+      navigationFullDetail: 'Kvalita',
+      navigationPerformanceHint:
+        'Během navigace skryje drobné detaily a po zastavení je obnoví',
+      navigationBalancedHint: 'Během navigace skryje jen velmi malé detaily',
+      navigationFullDetailHint: 'Při posunu a orbitu zachová všechny detaily',
       curveDraft: 'Paměť',
       curveDraftHint: 'Méně vrcholů, menší soubory',
       curveStandard: 'Standardní',

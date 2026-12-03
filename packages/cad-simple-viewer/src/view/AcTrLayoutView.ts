@@ -1,6 +1,7 @@
-import { AcGeBox2d } from '@mlightcad/data-model'
+import { AcGeBox2d, type AcGePoint3dLike } from '@mlightcad/data-model'
 import {
   AcTrBaseView,
+  AcTrCamera,
   acTrCssRectToWcsBox,
   acTrIntersectCssRects,
   AcTrOverlayViewport,
@@ -10,6 +11,10 @@ import {
 } from '@mlightcad/three-renderer'
 import * as THREE from 'three'
 
+import {
+  type AcApNavigationQuality,
+  AcApSettingManager
+} from '../app/AcApSettingManager.js'
 import { AcEdViewMode } from '../editor/view/AcEdBaseView.js'
 import { AcTrScene } from './AcTrScene.js'
 
@@ -48,10 +53,27 @@ export class AcTrLayoutView extends AcTrBaseView {
   private _layoutBtrId: string
   /** The current view mode (selection, pan, etc.) */
   private _mode: AcEdViewMode
+  private _freeOrbitEnabled = false
+  private _orbitPivotPending = false
   /** Map of viewport views indexed by viewport ID */
   private _viewportViews: Map<string, AcTrViewportView>
   /** Screen-fixed overlay viewport (snap loupe, etc.). */
   private readonly _overlayViewport: AcTrOverlayViewport
+  private static readonly DRAG_LOD_MIN_PX: Record<
+    AcApNavigationQuality,
+    number
+  > = {
+    performance: 6,
+    balanced: 3,
+    quality: 0
+  }
+  private static readonly MIN_DRAWING_PX = 100
+  private static readonly _lodDirection = new THREE.Vector3()
+  private _dragging = false
+  private _lodScene: THREE.Scene | undefined
+  private _lodHidden: THREE.Object3D[] = []
+  private _lodZoom = 0
+  private _lodMinPixels = 0
 
   /**
    * Construct one instance of this class.
@@ -72,6 +94,8 @@ export class AcTrLayoutView extends AcTrBaseView {
     this._mode = AcEdViewMode.SELECTION
     this._viewportViews = new Map()
     this._overlayViewport = new AcTrOverlayViewport(renderer)
+    this._cameraControls.addEventListener('start', this.beginNavigation)
+    this._cameraControls.addEventListener('end', this.endNavigation)
   }
 
   /**
@@ -91,19 +115,65 @@ export class AcTrLayoutView extends AcTrBaseView {
     return this._mode
   }
   set mode(value: AcEdViewMode) {
-    if (value == AcEdViewMode.SELECTION) {
-      this._cameraControls.mouseButtons = {
-        MIDDLE: THREE.MOUSE.PAN
+    this._mode = value
+    this.updateCameraControls()
+  }
+
+  get freeOrbitEnabled(): boolean {
+    return this._freeOrbitEnabled
+  }
+
+  /**
+   * Enables free orbit around an optional selection center. Disabling it
+   * restores the XY plane while preserving the current XY center and zoom.
+   */
+  setFreeOrbitEnabled(enabled: boolean, pivot?: AcGePoint3dLike): void {
+    if (this._freeOrbitEnabled === enabled) return
+    this.endNavigation()
+    if (enabled) {
+      this.beginOrbitView()
+    } else {
+      this.endOrbitView()
+    }
+    this._freeOrbitEnabled = enabled
+    this.updateCameraControls()
+    this._orbitPivotPending = enabled && !pivot
+    const target = this.orbitTarget
+    if (enabled && pivot) {
+      const shift = new THREE.Vector3(pivot.x, pivot.y, pivot.z ?? 0).sub(
+        target
+      )
+      target.add(shift)
+      this.internalCamera.position.add(shift)
+      this._cameraControls.update()
+    }
+  }
+
+  private updateCameraControls(): void {
+    const controls = this._cameraControls
+    controls.enableRotate = this._freeOrbitEnabled
+    if (this._mode === AcEdViewMode.SELECTION) {
+      controls.mouseButtons = this._freeOrbitEnabled
+        ? { MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE }
+        : { MIDDLE: THREE.MOUSE.PAN }
+      controls.touches = {
+        ONE: this._freeOrbitEnabled ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN,
+        TWO: THREE.TOUCH.DOLLY_PAN
       }
-    } else if (value == AcEdViewMode.PAN) {
-      // Keep middle-button pan so it works regardless of the active mode.
-      this._cameraControls.mouseButtons = {
-        LEFT: THREE.MOUSE.PAN,
-        MIDDLE: THREE.MOUSE.PAN
+    } else {
+      controls.mouseButtons = this._freeOrbitEnabled
+        ? {
+            LEFT: THREE.MOUSE.PAN,
+            MIDDLE: THREE.MOUSE.PAN,
+            RIGHT: THREE.MOUSE.ROTATE
+          }
+        : { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.PAN }
+      controls.touches = {
+        ONE: this._freeOrbitEnabled ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN,
+        TWO: THREE.TOUCH.DOLLY_PAN
       }
     }
-    this._cameraControls.update()
-    this._mode = value
+    controls.update()
   }
 
   /**
@@ -204,6 +274,16 @@ export class AcTrLayoutView extends AcTrBaseView {
    */
   render(scene: AcTrScene) {
     this.fitDepthToScene(scene)
+    const quality = AcApSettingManager.instance.get('navigationQuality')
+    const minPixels = AcTrLayoutView.DRAG_LOD_MIN_PX[quality]
+    if (minPixels === undefined) {
+      throw new Error(`Invalid navigation quality: ${quality}`)
+    }
+    if (this._dragging && minPixels > 0) {
+      this.simplifyForNavigation(scene, minPixels)
+    } else if (this._lodScene) {
+      this.restoreAfterNavigation()
+    }
     this._renderer.clear()
     const needsRedraw = this._renderer.render(scene.internalScene, this._camera)
     const modelSpaceLayout = scene.modelSpaceLayout
@@ -212,6 +292,111 @@ export class AcTrLayoutView extends AcTrBaseView {
     }
     this.drawOverlay(scene)
     return needsRedraw
+  }
+
+  /** Marks a ViewCube-driven camera gesture as active. */
+  beginNavigation = () => {
+    this._dragging = true
+  }
+
+  /** Restores full scene detail after a camera gesture ends. */
+  endNavigation = () => {
+    if (!this._dragging && !this._lodScene) return
+    this._dragging = false
+    this.restoreAfterNavigation()
+    this.events.viewChanged.dispatch({ view: this })
+  }
+
+  private simplifyForNavigation(scene: AcTrScene, minPixels: number): void {
+    const root = scene.internalScene
+    const camera = this._camera.internalCamera
+    if (
+      this._lodScene === root &&
+      this._lodZoom === camera.zoom &&
+      this._lodMinPixels === minPixels
+    ) {
+      return
+    }
+    this.restoreAfterNavigation()
+
+    root.updateMatrixWorld(true)
+    root.matrixWorldAutoUpdate = false
+    this._lodScene = root
+    this._lodZoom = camera.zoom
+    this._lodMinPixels = minPixels
+
+    const worldPerPixel =
+      (camera.top - camera.bottom) / camera.zoom / Math.max(this._height, 1)
+    const box = scene.activeLayout?.box
+    const drawingPixels = box?.isEmpty()
+      ? 0
+      : (box?.getSize(AcTrLayoutView._lodDirection).length() ?? 0) /
+        worldPerPixel
+    const minDiameter =
+      drawingPixels < AcTrLayoutView.MIN_DRAWING_PX
+        ? 0
+        : minPixels * worldPerPixel
+    root.traverse(object => {
+      if (!object.visible || !(object as THREE.Mesh).geometry) return
+      const drawable = object as THREE.Mesh & {
+        isLine?: boolean
+        isInstancedMesh?: boolean
+        instanceMatrix?: THREE.InstancedBufferAttribute
+        count?: number
+      }
+      if (!(drawable.isMesh || drawable.isLine)) return
+      const geometry = drawable.geometry
+      if (!geometry.attributes.position) return
+      if (!geometry.boundingSphere) geometry.computeBoundingSphere()
+      const sphere = geometry.boundingSphere
+      if (!sphere || !Number.isFinite(sphere.radius)) return
+
+      let scale = drawable.matrixWorld.getMaxScaleOnAxis()
+      if (drawable.isInstancedMesh && drawable.instanceMatrix) {
+        scale *= AcTrLayoutView.maxInstanceScale(
+          drawable.instanceMatrix.array,
+          drawable.count ?? 0
+        )
+      }
+      if (sphere.radius * 2 * scale < minDiameter) {
+        drawable.visible = false
+        this._lodHidden.push(drawable)
+      }
+    })
+  }
+
+  private static maxInstanceScale(
+    matrices: ArrayLike<number>,
+    count: number
+  ): number {
+    let max = 0
+    for (let i = 0; i < count; i++) {
+      const offset = i * 16
+      const x = Math.hypot(
+        matrices[offset],
+        matrices[offset + 1],
+        matrices[offset + 2]
+      )
+      const y = Math.hypot(
+        matrices[offset + 4],
+        matrices[offset + 5],
+        matrices[offset + 6]
+      )
+      const z = Math.hypot(
+        matrices[offset + 8],
+        matrices[offset + 9],
+        matrices[offset + 10]
+      )
+      max = Math.max(max, x, y, z)
+    }
+    return max
+  }
+
+  private restoreAfterNavigation(): void {
+    for (const object of this._lodHidden) object.visible = true
+    this._lodHidden.length = 0
+    if (this._lodScene) this._lodScene.matrixWorldAutoUpdate = true
+    this._lodScene = undefined
   }
 
   /**
@@ -245,6 +430,18 @@ export class AcTrLayoutView extends AcTrBaseView {
       }
     }
     if (!clipBox.isEmpty()) {
+      if (
+        this._orbitPivotPending &&
+        AcTrCamera.isUsableDepthZ(clipBox.min.z) &&
+        AcTrCamera.isUsableDepthZ(clipBox.max.z)
+      ) {
+        this._orbitPivotPending = false
+        const centerZ = (clipBox.min.z + clipBox.max.z) / 2
+        const shiftZ = centerZ - this.orbitTarget.z
+        this.orbitTarget.z = centerZ
+        this.internalCamera.position.z += shiftZ
+        this._cameraControls.update()
+      }
       this.fitSceneClipBox(clipBox)
     } else {
       this.fitDepthRange(minZ, maxZ)

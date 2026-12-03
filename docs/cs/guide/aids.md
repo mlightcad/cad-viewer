@@ -43,3 +43,17 @@ Zobrazí plovoucí vstupní pole poblíž kurzoru. Během provádění příkazu
 ## Náhled pryžového vlákna
 
 Téměř všechny kresební příkazy při pohybu kurzoru zobrazují dočasné náhledové úsečce (pryžové vlákno) od „předchozího bodu" k „aktuálnímu kurzoru", což pomáhá odhadnout směr a délku.
+
+## 3D pohled a orbit
+
+V modelovém prostoru zapněte tlačítko **Orbit** ve stavovém řádku pro volnou 3D navigaci. ViewCube zůstává dostupný pro výběr standardních pohledů i při vypnutém Orbitu; tažení ViewCube, otočení pohledu a volné otáčení kamery tažením pravým tlačítkem na plátně však vyžadují zapnutý Orbit. Prostřední tlačítko posouvá pohled a kolečko přibližuje. Vypnutí **Orbit** vrátí pohled do roviny XY a zachová aktuální střed XY i přiblížení. V prostoru papíru orbit není dostupný.
+
+Domovský pohled ViewCube je ve výchozím stavu pohled shora; v nabídce lze jako domovský nastavit aktuální pohled.
+
+Kliknutím pravým tlačítkem na **Orbit** nebo sousední šipkou zvolíte úroveň detailů navigace. **Výkon** při navigaci dočasně skryje objekty menší než 6 pixelů, **Vyvážené** objekty menší než 3 pixely a **Kvalita** zachová všechny detaily. Skryté objekty se po skončení navigace obnoví.
+
+Ikona USS je ve výchozím stavu viditelná a připnutá do rohu. Přepnete ji na pásu karet v části **Pohled → Souřadnice → Ikona USS**; správce USS a příkaz `UCSICON` řídí její umístění a další vlastnosti.
+
+Připnutí do rohu udržuje všechny osy a popisky uvnitř výřezu i při orbitu. Při zobrazení v počátku USS se ikona přesune do levého dolního rohu, pokud by její část přesahovala okraj výřezu.
+
+Demo může nastavit výchozí kvalitu navigace pomocí `VITE_NAVIGATION_QUALITY=performance|balanced|quality`. Uložené uživatelské volby mají přednost.

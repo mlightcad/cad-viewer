@@ -61,6 +61,13 @@ export default {
       showHint: 'AutoCAD 编辑器语义',
 
       curveQuality: '曲线精度',
+      navigationQuality: '平移和三维动态观察',
+      navigationPerformance: '性能优先',
+      navigationBalanced: '均衡',
+      navigationFullDetail: '质量优先',
+      navigationPerformanceHint: '导航时隐藏微小细节，停止后恢复显示',
+      navigationBalancedHint: '导航时仅隐藏极小的细节',
+      navigationFullDetailHint: '平移和三维动态观察时保留完整细节',
       curveDraft: '省内存',
       curveDraftHint: '顶点更少，文件更小',
       curveStandard: '标准',

@@ -6,6 +6,10 @@ title: 'Upgrade cad-simple-viewer a cad-editor'
 
 Tato příručka vysvětluje, jak bezpečně upgradovat `@mlightcad/cad-simple-viewer` a `@mlightcad/cad-editor` — proč je nelze navyšovat izolovaně, které související balíčky se musí posunout společně a jaké existují dva spolehlivé způsoby, jak pro dané vydání určit správnou kompatibilní sadu verzí.
 
+## 1.9.0: Předvolby navigace a USS
+
+Toto vydání přidává předvolbu `AcApSettings.navigationQuality` a možnost zadat výchozí hodnoty hostitele pomocí `AcApSettingManager.configure({ defaults })`. Stávající hostitelé nemusí nic migrovat: automaticky se použijí vestavěné výchozí hodnoty, uživatelské předvolby mají přednost před výchozími hodnotami hostitele a nové metody volného orbitu v `AcTrView2d` jsou pouze doplňkové. Výchozí hodnoty hostitele nastavte před prvním přístupem k `AcApSettingManager.instance`.
+
 ::: info UI pluginů přichází z `AcApUiRegistry`
 Od vydání s touto změnou skupiny pásu karet, řádky Soubor → Export, tlačítka panelu jednoduchého UI a karty palety, které patří pluginu, deklaruje modul `/register` toho pluginu přes **`AcApUiRegistry`**. Hostitel kreslí jen to, co je zaregistrováno. Nenainstalovaný balíček nepřidá žádné UI.
 

@@ -243,15 +243,9 @@ export function acapViewCubeAllParts(): AcApViewCubePart[] {
   return parts
 }
 
-/** Default AutoCAD Home: southwest isometric. */
+/** Default Home orientation: top view. */
 export function acapViewCubeHomeOrientation(): AcApViewCubeOrientation {
-  // Camera from SW above: −X −Y +Z
-  return (
-    acapViewCubeOrientationFromDirection(acapViewCubeVec(-1, -1, 1)) ?? {
-      directionFromTarget: acapViewCubeNormalize(acapViewCubeVec(-1, -1, 1))!,
-      up: acapViewCubeVec(0, 0, 1)
-    }
-  )
+  return acapViewCubeFaceOrientation('top')
 }
 
 export function acapViewCubeFaceOrientation(

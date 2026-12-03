@@ -63,6 +63,15 @@ export default {
       showHint: 'AutoCAD エディタと同じ動作',
 
       curveQuality: '曲線の品質',
+      navigationQuality: '画面移動とオービット',
+      navigationPerformance: 'パフォーマンス優先',
+      navigationBalanced: 'バランス',
+      navigationFullDetail: '品質優先',
+      navigationPerformanceHint:
+        '操作中は細部を非表示にし、操作終了時に再表示します',
+      navigationBalancedHint: '操作中はごく小さな細部だけを非表示にします',
+      navigationFullDetailHint:
+        '画面移動とオービット中もすべての詳細を表示します',
       curveDraft: '省メモリ',
       curveDraftHint: '頂点数が少なく、ファイルが小さい',
       curveStandard: '標準',

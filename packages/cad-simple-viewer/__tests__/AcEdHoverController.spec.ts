@@ -11,6 +11,7 @@ class MockHoverHost implements AcEdHoverHost {
     ReturnType<AcEdHoverHost['pick']>,
     Parameters<AcEdHoverHost['pick']>
   >()
+  pickFromScreen?: jest.Mock
   onHover = jest.fn()
   onUnhover = jest.fn()
   curMousePos = new AcGePoint2d(20, 30)
@@ -70,6 +71,19 @@ describe('AcEdHoverController', () => {
 
     jest.advanceTimersByTime(500)
     expect(host.pick).toHaveBeenCalledTimes(2)
+  })
+
+  it('uses screen-ray picking when the host provides it', () => {
+    host.pickFromScreen = jest.fn().mockReturnValue([{ id: 'entity-1' }])
+
+    controller.handleMouseMove(1, 2)
+    jest.advanceTimersByTime(500)
+
+    expect(host.pickFromScreen).toHaveBeenCalledWith(
+      new AcGePoint2d(20, 30)
+    )
+    expect(host.pick).not.toHaveBeenCalled()
+    expect(host.onHover).toHaveBeenCalledWith('entity-1')
   })
 
   it('does not unhover and rehover when the pointer remains on the same entity', () => {

@@ -32,11 +32,13 @@
 </template>
 
 <script setup lang="ts">
+import { AcApSettingManager } from '@mlightcad/cad-simple-viewer'
 import {
   AcApDataSourceManager,
   AcApOpenViewMode,
   AcEdOpenMode,
-  acuiAttachDataSources} from '@mlightcad/cad-simple-viewer/file-open-panel'
+  acuiAttachDataSources
+} from '@mlightcad/cad-simple-viewer/file-open-panel'
 import {
   ACDB_DRAW_CIRCLE_SIDES_DRAFT,
   ACGI_PAPER_SPACE_BACKGROUND,
@@ -50,10 +52,7 @@ import {
   registerGoogleDriveFromEnv
 } from './googleDriveEnv'
 import { initializeLocale } from './locale'
-import {
-  getOneDriveEnvConfig,
-  registerOneDriveFromEnv
-} from './onedriveEnv'
+import { getOneDriveEnvConfig, registerOneDriveFromEnv } from './onedriveEnv'
 import { registerLibreDwgConverter } from './registerLibreDwg'
 import { store } from './store'
 
@@ -76,9 +75,8 @@ const landingDataSources = new AcApDataSourceManager()
 const setupLandingCloudSources = async () => {
   if (oneDriveEnv) {
     try {
-      const { AcApOneDriveDataSource } = await import(
-        '@mlightcad/cad-onedrive-plugin'
-      )
+      const { AcApOneDriveDataSource } =
+        await import('@mlightcad/cad-onedrive-plugin')
       if (!landingDataSources.get('onedrive')) {
         const source = new AcApOneDriveDataSource(
           oneDriveEnv,
@@ -94,9 +92,8 @@ const setupLandingCloudSources = async () => {
 
   if (googleDriveEnv) {
     try {
-      const { AcApGoogleDriveDataSource } = await import(
-        '@mlightcad/cad-google-drive-plugin'
-      )
+      const { AcApGoogleDriveDataSource } =
+        await import('@mlightcad/cad-google-drive-plugin')
       if (!landingDataSources.get('googledrive')) {
         const source = new AcApGoogleDriveDataSource(
           googleDriveEnv,
@@ -119,18 +116,39 @@ let viewerRuntimeReady = false
 
 const viewerPrepared = ref(false)
 
+const settingsDefaults: {
+  navigationQuality?: 'performance' | 'balanced' | 'quality'
+} = {}
+const navigationQuality = (
+  import.meta.env.VITE_NAVIGATION_QUALITY as string | undefined
+)
+  ?.trim()
+  .toLowerCase()
+if (
+  navigationQuality === 'performance' ||
+  navigationQuality === 'balanced' ||
+  navigationQuality === 'quality'
+) {
+  settingsDefaults.navigationQuality = navigationQuality
+} else if (navigationQuality) {
+  throw new Error(
+    'VITE_NAVIGATION_QUALITY must be performance, balanced, or quality.'
+  )
+}
+
+// Configure before FileUpload reads preferences for the opening screen.
+AcApSettingManager.configure({
+  storageKey: 'mlightcad.settings.cad-viewer',
+  defaults: settingsDefaults
+})
+
 const ensureViewerRuntime = async () => {
   if (viewerRuntimeReady) {
     viewerPrepared.value = true
     return
   }
-  const { AcApSettingManager, LIBREDWG_PARSER_WORKER_FILE } = await import(
-    '@mlightcad/cad-simple-viewer'
-  )
-  // Isolate this example's prefs from cad-simple-viewer-demo on localhost.
-  AcApSettingManager.configure({
-    storageKey: 'mlightcad.settings.cad-viewer'
-  })
+  const { LIBREDWG_PARSER_WORKER_FILE } =
+    await import('@mlightcad/cad-simple-viewer')
   registerLibreDwgConverter(`./assets/${LIBREDWG_PARSER_WORKER_FILE}`)
   viewerRuntimeReady = true
   viewerPrepared.value = true
@@ -167,10 +185,8 @@ const registerGoogleDriveIfConfigured = async (
 }
 
 const initialize = async () => {
-  const {
-    AcApDocManager,
-    AcEdCommandStack
-  } = await import('@mlightcad/cad-simple-viewer')
+  const { AcApDocManager, AcEdCommandStack } =
+    await import('@mlightcad/cad-simple-viewer')
   const { AcApQuitCmd } = await import('./commands')
   if (import.meta.env.DEV) {
     ;(
@@ -211,9 +227,8 @@ const paperSpaceBackground = ref(ACGI_PAPER_SPACE_BACKGROUND)
 const disableExport = ref(false)
 
 const createNewDrawing = async () => {
-  const { AcApDocManager, layoutBackgroundColorFromRgb } = await import(
-    '@mlightcad/cad-simple-viewer'
-  )
+  const { AcApDocManager, layoutBackgroundColorFromRgb } =
+    await import('@mlightcad/cad-simple-viewer')
   const success = await AcApDocManager.instance.newDocument({
     mode: selectedMode.value,
     drawNoPlotLayers: drawNoPlotLayers.value,

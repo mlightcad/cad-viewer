@@ -20,6 +20,9 @@ import {
  */
 export type AcApFontMapping = Record<string, string>
 
+/** Rendering detail retained while the view is moving. */
+export type AcApNavigationQuality = 'performance' | 'balanced' | 'quality'
+
 /**
  * Configuration settings for the CAD application.
  *
@@ -56,6 +59,8 @@ export interface AcApSettings {
   isShowViewCubeCompass: boolean
   /** Whether performance statistics are displayed */
   isShowStats: boolean
+  /** Detail retained while panning and orbiting. */
+  navigationQuality: AcApNavigationQuality
   /** Font mapping configuration for text rendering */
   fontMapping: AcApFontMapping
   /** Object snap modes */
@@ -93,6 +98,8 @@ export interface AcApSettingWriteOptions {
  * Options for {@link AcApSettingManager.configure}.
  */
 export interface AcApSettingManagerConfigureOptions {
+  /** Host-provided defaults, overridden by user and session settings. */
+  defaults?: Partial<AcApSettings>
   /**
    * localStorage key used for user preferences. Defaults to `'settings'`.
    * Call before the first settings read/write so products on the same origin
@@ -113,6 +120,7 @@ const DEFAULT_VALUES: AcApSettings = {
   isShowShortCutToolbar: true,
   isShowViewCubeCompass: true,
   isShowStats: false,
+  navigationQuality: 'performance',
   fontMapping: {},
   osnapModes: acdbOsnapModesToMask([
     AcDbOsnapMode.EndPoint,
@@ -142,9 +150,10 @@ const DEFAULT_SETTINGS_LS_KEY = 'settings'
  * @param stored - Parsed localStorage object; not mutated.
  * @returns A copy with `isShowRibbon` filled in and obsolete keys removed.
  */
-export function migrateStoredSettings(
-  stored: Record<string, unknown>
-): { settings: Record<string, unknown>; migrated: boolean } {
+export function migrateStoredSettings(stored: Record<string, unknown>): {
+  settings: Record<string, unknown>
+  migrated: boolean
+} {
   const next = { ...stored }
   let migrated = false
   if (!('isShowRibbon' in next) && typeof next.isShowMainMenu === 'boolean') {
@@ -158,6 +167,24 @@ export function migrateStoredSettings(
   if ('isShowFileName' in next) {
     delete next.isShowFileName
     migrated = true
+  }
+  if ('navigationPerformance' in next) {
+    if (
+      !('navigationQuality' in next) &&
+      typeof next.navigationPerformance === 'boolean'
+    ) {
+      next.navigationQuality = next.navigationPerformance
+        ? 'performance'
+        : 'quality'
+    }
+    delete next.navigationPerformance
+    migrated = true
+  }
+  for (const key of ['ucsIconVisible', 'ucsIconOpacity']) {
+    if (key in next) {
+      delete next[key]
+      migrated = true
+    }
   }
   return { settings: next, migrated }
 }
@@ -179,10 +206,11 @@ export interface AcApSettingManagerEventArgs<
 /**
  * Singleton settings manager for the CAD application.
  *
- * Settings resolve in three layers (later wins):
+ * Settings resolve in four layers (later wins):
  * 1. Built-in defaults
- * 2. User preferences from localStorage
- * 3. Session overrides (host layout; not persisted)
+ * 2. Host defaults supplied through `configure`
+ * 3. User preferences from localStorage
+ * 4. Session overrides (host layout; not persisted)
  *
  * Only the user layer is written to localStorage. Use
  * `{ persist: false }` for scene-specific layout so it does not leak into
@@ -213,6 +241,7 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
 
   /** localStorage key for the user preference layer */
   private static _storageKey = DEFAULT_SETTINGS_LS_KEY
+  private static _defaults: Partial<AcApSettings> = {}
 
   /** Events fired when settings are modified */
   public readonly events = {
@@ -236,6 +265,9 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
    * @param options - Configuration options
    */
   static configure(options: AcApSettingManagerConfigureOptions): void {
+    if (options.defaults != null) {
+      this._defaults = { ...options.defaults }
+    }
     if (options.storageKey != null && options.storageKey !== '') {
       this._storageKey = options.storageKey
     }
@@ -266,6 +298,7 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
   static resetInstanceForTesting(): void {
     this._instance = undefined
     this._storageKey = DEFAULT_SETTINGS_LS_KEY
+    this._defaults = {}
   }
 
   private constructor() {
@@ -287,6 +320,9 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
    * @returns Partial user settings (may be empty)
    */
   private readUserFromStorage(): Partial<T> {
+    if (typeof localStorage === 'undefined') {
+      return {}
+    }
     const raw = localStorage.getItem(AcApSettingManager._storageKey)
     if (raw == null) {
       return {}
@@ -312,6 +348,9 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
    * Writes only the user preference layer to localStorage.
    */
   private persistUser(): void {
+    if (typeof localStorage === 'undefined') {
+      return
+    }
     localStorage.setItem(
       AcApSettingManager._storageKey,
       JSON.stringify(this._user)
@@ -326,6 +365,7 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
   private computeEffective(): T {
     return {
       ...DEFAULT_VALUES,
+      ...AcApSettingManager._defaults,
       ...this._user,
       ...this._session
     } as T
@@ -630,6 +670,24 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
    */
   set isShowStats(value: boolean) {
     this.set('isShowStats', value)
+  }
+
+  /**
+   * Gets the retained rendering detail during pan and orbit.
+   *
+   * @returns The selected navigation quality
+   */
+  get navigationQuality() {
+    return this.get('navigationQuality')
+  }
+
+  /**
+   * Sets the retained rendering detail during pan and orbit.
+   *
+   * @param value - The selected navigation quality
+   */
+  set navigationQuality(value: AcApNavigationQuality) {
+    this.set('navigationQuality', value)
   }
 
   /**

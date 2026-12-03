@@ -182,12 +182,15 @@ describe('AcTrLayout bounding box', () => {
 
     expect(added).toBe(true)
     expect(mockAppendLineGeometry).toHaveBeenCalled()
+    expect(layout.getEntityBox3d('direct-line-1')?.min.x).toBe(0)
+    expect(layout.getEntityBox3d('direct-line-1')?.max.x).toBe(10)
     const query = new AcGeBox2d().set({ x: -1, y: -2 }, { x: 11, y: 2 })
     const hits = layout.search(query)
     expect(hits.some(hit => hit.id === 'direct-line-1')).toBe(true)
 
     mockRemoveEntity.mockReturnValue(true)
     expect(layout.removeEntity('direct-line-1')).toBe(true)
+    expect(layout.getEntityBox3d('direct-line-1')).toBeUndefined()
     const afterRemove = layout.search(query)
     expect(afterRemove.some(hit => hit.id === 'direct-line-1')).toBe(false)
     geometry.dispose()
@@ -295,6 +298,20 @@ describe('AcTrLayout bounding box', () => {
     expect(mockComputeBoundingBox).toHaveBeenCalledTimes(2)
     expect(mockRemoveEntity).toHaveBeenCalledWith('line-1')
     expect(mockAddEntity).toHaveBeenCalled()
+  })
+
+  it('clears cached 3D bounds when an updated entity becomes empty', () => {
+    const layout = new AcTrLayout()
+    layout.addLayer(createLayerInfo())
+    layout.addEntity(createEntity('line-1'))
+    expect(layout.getEntityBox3d('line-1')).toBeDefined()
+
+    mockRemoveEntity.mockReturnValue(true)
+    const entity = createEntity('line-1')
+    entity.wcsBbox.makeEmpty()
+
+    expect(layout.updateEntity(entity)).toBe(true)
+    expect(layout.getEntityBox3d('line-1')).toBeUndefined()
   })
 
   it('does not recompute layout box when entity update fails', () => {
