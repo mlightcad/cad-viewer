@@ -74,6 +74,13 @@ On the upload screen, choose **Sign in to OneDrive**. After the viewer opens, us
 
 On the upload screen, choose **Sign in to Google Drive**, then **Open from Google Drive** (two separate clicks).
 
+### Initial view
+
+With **Auto** in Write mode, the saved model view is restored unless it lies
+entirely outside the drawing extents, in which case the drawing is fitted.
+Choose **Saved** to keep an off-screen saved view, or **Extents** to fit the
+drawing.
+
 ### Navigation defaults
 
 The opening screen's **Open options** includes a **Pan and orbit** quality

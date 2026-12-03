@@ -122,7 +122,9 @@ export interface AcApOpenDatabaseOptions extends Omit<
    *   real viewports, otherwise the viewport box).
    *
    * When omitted, Read and Review modes use {@link AcApOpenViewMode.Extents};
-   * Write mode uses {@link AcApOpenViewMode.Saved}.
+   * Write mode uses the saved view, falling back to converted model extents
+   * when the saved view is entirely outside them. Explicit Saved retains the
+   * saved view, including off-screen views.
    */
   openViewMode?: AcApOpenViewMode
 

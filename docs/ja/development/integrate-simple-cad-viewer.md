@@ -139,7 +139,7 @@ const success = await docManager.openDocument(
 | --- | --- | --- | --- |
 | `mode` | `AcEdOpenMode` | – | アクセス モード：`Read`（0、閲覧のみ）、`Review`（4、レビュー、Read と互換）、`Write`（8、完全な読み書き、他と互換）。大きい値のモードは小さい値のモードと互換します。デフォルトの `openViewMode` もこの値で決まります（下記参照）。 |
 | `progressiveRendering` | `boolean` | `false` | 変換中の図面を徐々に描画するかどうかを制御します。`false`：すべてのエンティティの変換が完了するまでキャンバスは再描画されず、遅延テキスト/INSERT グリフ ジョブが終わるまでオープン オーバーレイが表示されたままになります。`true`：エンティティ変換がイベント ループをまたいで譲り合い、バッチ単位で描画が進みます。解析と変換の進捗表示が完了すればパン/ズームが可能になり、残りのジオメトリはバックグラウンドで変換が続きます。大きな図面の対話表示では `true`、スクリーンショットや決定的な初回フレームが必要な場合は `false` を使用します。 |
-| `openViewMode` | `AcApOpenViewMode` | Read/Review は `Extents`、Write は `Saved` | ユーザーがまだ操作していないレイアウトの初期表示方法。`Extents`（`'extents'`）は変換済みジオメトリにズームします。`Saved`（`'saved'`）は AutoCAD が保存したビューを復元します（モデル空間は VPORT `*ACTIVE`、ペーパー空間は実ビューポートがあればレイアウト限界、なければビューポート枠）。 |
+| `openViewMode` | `AcApOpenViewMode` | Read/Review は `Extents`、Write は保存ビュー | ユーザーがまだ操作していないレイアウトの初期表示方法。`Extents`（`'extents'`）は変換済みジオメトリにズームします。`Saved`（`'saved'`）は AutoCAD が保存したビューを復元します（モデル空間は VPORT `*ACTIVE`、ペーパー空間は実ビューポートがあればレイアウト限界、なければビューポート枠）。Write モードで省略した場合、保存されたモデルビューが図面範囲の外にあるときは変換済みジオメトリに合わせます。`Saved` を明示した場合はそのビューを保持します。 |
 | `sysVars` | `AcApOpenSysVars` | – | データベースを開く際に上書きするシステム変数。キーはシステム変数名（大文字小文字を区別しない）、値は `number`、`boolean`、`string`、`AcCmColor`。よくある例：`lwdisplay: false` で線の太さを非表示、`paperbkcolor` でペーパー空間の背景色を設定。 |
 | `convertInvisibleLayers` | `boolean` | `false` | `true` の場合、オフ/凍結レイヤーのエンティティもオープン時に変換するため、オフライン HTML/PDF エクスポートで二次変換が不要になります。対話表示では `false` のままにします（レイヤーをオンにした時点で変換されます）。 |
 | `convertAllLayouts` | `boolean` | `false` | `true` の場合、オープン中/直後にすべてのペーパー空間レイアウトを登録・変換するため、エクスポート時にユーザーが各レイアウト タブを巡回するのを待つ必要がありません。 |

@@ -110,7 +110,8 @@ import type { AcTrLazySpatialChildren } from '../spatialIndex/index.js'
 import { acapRunDatabaseEdit } from '../util/AcApDatabaseEdit.js'
 import {
   acapResolveContentFrameBox,
-  acapResolveLayoutFrameBox
+  acapResolveLayoutFrameBox,
+  acapResolveSavedModelViewFallback
 } from '../util/AcApLayoutViewFraming.js'
 import {
   collectTextStyleFontNames,
@@ -301,6 +302,7 @@ export class AcTrView2d extends AcEdBaseView {
    * **first visit** to every other layout the user has not framed yet.
    */
   private _openViewMode: AcApOpenViewMode = AcApOpenViewMode.Extents
+  private _autoSavedViewFallback = false
   /**
    * Layout cameras captured by {@link clearForRegen}. Each entry is applied
    * (and dropped) when the regen recreates that layout's view.
@@ -3696,8 +3698,49 @@ export class AcTrView2d extends AcEdBaseView {
    * Used by {@link applyInitialZoom} on the first visit to any layout that
    * was not already framed at open time.
    */
-  setOpenViewMode(mode: AcApOpenViewMode) {
+  setOpenViewMode(mode: AcApOpenViewMode, autoSavedViewFallback = false) {
     this._openViewMode = mode
+    this._autoSavedViewFallback = autoSavedViewFallback
+  }
+
+  /**
+   * Validates Auto's saved model view once the converted geometry is ready.
+   * Manual camera changes and document/layout switches cancel the pending fit.
+   */
+  validateAutoSavedModelView(savedView: AcGeBox2d) {
+    const scene = this._scene
+    const layoutView = this.activeLayoutView
+    const layoutId = this.activeLayoutBtrId
+    let viewChanged = false
+    const onViewChanged = () => {
+      viewChanged = true
+    }
+    layoutView.events.viewChanged.addEventListener(onViewChanged)
+    const cancelled = () =>
+      viewChanged ||
+      this._scene !== scene ||
+      this.activeLayoutBtrId !== layoutId ||
+      this.activeLayoutView !== layoutView
+    const waiter = new AcEdConditionWaiter(
+      () =>
+        cancelled() ||
+        (!this.isProcessingEntities && this.getDrawingExtents() != null),
+      () => {
+        layoutView.events.viewChanged.removeEventListener(onViewChanged)
+        if (cancelled() || this.isProcessingEntities) return
+        const box = acapResolveSavedModelViewFallback(
+          savedView,
+          this.getDrawingExtents()
+        )
+        if (box) {
+          this.zoomTo(box)
+          AcApZoomCmd.rememberOriginalView(this, layoutId)
+        }
+      },
+      300,
+      120_000
+    )
+    waiter.start()
   }
 
   /**
@@ -3778,7 +3821,16 @@ export class AcTrView2d extends AcEdBaseView {
       const db = AcApDocManager.instance.curDocument.database
       const aspect = this.width / Math.max(this.height, 1)
       const savedBox = db.tables.viewportTable.getActiveVportBox(aspect)
-      if (savedBox) return savedBox
+      if (savedBox) {
+        return (
+          (this._autoSavedViewFallback &&
+            acapResolveSavedModelViewFallback(
+              savedBox,
+              this.getDrawingExtents()
+            )) ||
+          savedBox
+        )
+      }
     }
 
     const layoutView = this._layoutViewManager.getAt(btrId)
@@ -3863,9 +3915,11 @@ export class AcTrView2d extends AcEdBaseView {
     })
     const initializedLayouts = new Set(this._initializedLayouts)
     const openViewMode = this._openViewMode
+    const autoSavedViewFallback = this._autoSavedViewFallback
     this.resetScene()
     this._initializedLayouts = initializedLayouts
     this._openViewMode = openViewMode
+    this._autoSavedViewFallback = autoSavedViewFallback
   }
 
   /**
@@ -3899,6 +3953,7 @@ export class AcTrView2d extends AcEdBaseView {
     this._initializedLayouts.clear()
     this._externallyFramedLayouts.clear()
     this._openViewMode = AcApOpenViewMode.Extents
+    this._autoSavedViewFallback = false
     this._loadingLayouts.clear()
     this._renderer.dispose()
     // Drop block templates when the scene is torn down (next open / close).
@@ -3919,6 +3974,7 @@ export class AcTrView2d extends AcEdBaseView {
       initializedLayouts: this._initializedLayouts,
       externallyFramedLayouts: this._externallyFramedLayouts,
       openViewMode: this._openViewMode,
+      autoSavedViewFallback: this._autoSavedViewFallback,
       loadingLayouts: this._loadingLayouts,
       missedImages: this._missedImages,
       missedFonts: this._renderer.snapshotMissedFonts(),
@@ -3952,6 +4008,7 @@ export class AcTrView2d extends AcEdBaseView {
     this._initializedLayouts = state.initializedLayouts
     this._externallyFramedLayouts = state.externallyFramedLayouts
     this._openViewMode = state.openViewMode ?? AcApOpenViewMode.Extents
+    this._autoSavedViewFallback = state.autoSavedViewFallback ?? false
     this._loadingLayouts = state.loadingLayouts
     this._missedImages = state.missedImages
     this._lineWeightGeometryReady = state.lineWeightGeometryReady ?? false
@@ -3991,6 +4048,7 @@ export class AcTrView2d extends AcEdBaseView {
     this._initializedLayouts = new Set()
     this._externallyFramedLayouts = new Set()
     this._openViewMode = AcApOpenViewMode.Extents
+    this._autoSavedViewFallback = false
     this._loadingLayouts = new Set()
     this._missedImages = new Map()
     this._renderer.clearMissedFonts()
