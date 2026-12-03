@@ -64,7 +64,7 @@ async function worldToClient(page: Page, x: number, y: number) {
 }
 
 async function lineMidpoint(page: Page) {
-  const point = await page.evaluate(() => {
+  await page.evaluate(() => {
     const view = (window as ViewerWindow).AcApDocManager.instance.curView
     view.zoomTo({
       getSize: (target: { x: number; y: number }) =>
@@ -72,9 +72,6 @@ async function lineMidpoint(page: Page) {
       getCenter: (target: { x: number; y: number }) =>
         Object.assign(target, { x: 50, y: 0 })
     })
-    const point = view.worldToScreen({ x: 50, y: 0 })
-    const rect = view.canvas.getBoundingClientRect()
-    return { x: rect.left + point.x, y: rect.top + point.y }
   })
   await expect
     .poll(
@@ -89,7 +86,12 @@ async function lineMidpoint(page: Page) {
       { timeout: 30_000 }
     )
     .toBeGreaterThan(0)
-  return point
+  return page.evaluate(() => {
+    const view = (window as ViewerWindow).AcApDocManager.instance.curView
+    const point = view.worldToScreen({ x: 50, y: 0 })
+    const rect = view.canvas.getBoundingClientRect()
+    return { x: rect.left + point.x, y: rect.top + point.y }
+  })
 }
 
 async function openSettings(page: Page) {

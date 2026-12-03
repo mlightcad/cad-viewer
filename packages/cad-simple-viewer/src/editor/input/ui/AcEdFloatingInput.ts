@@ -457,9 +457,9 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
    * @param e - Touch, mouse or pen pointer event.
    */
   private handlePointerDown(e: PointerEvent) {
-    if (!this.visible) return
     if (!this.allowPickCommit) return
     if (e.pointerType !== 'touch') {
+      if (!this.visible) return
       // Long-press (and finger move while the loupe is open) must not arm a
       // mouse click. Compatibility `pointerdown` after touch `pointerup` also
       // must not clear the click sink — that was committing a second nearby
@@ -512,7 +512,7 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
       this.cancelTouchPreciseSchedule()
       return
     }
-    if (!this.visible || !this.touchSession.isLoupe) return
+    if (!this.touchSession.isLoupe) return
     this.scheduleTouchPreciseSample(e.clientX, e.clientY)
   }
 
@@ -557,7 +557,6 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
    * @param e - Touch start; one-finger picks only.
    */
   private handleTouchStart(e: TouchEvent) {
-    if (!this.visible) return
     if (e.touches.length !== 1) return
     e.preventDefault()
   }
@@ -579,7 +578,6 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
     }
     if (!this.touchSession.isLoupe) return
     e.preventDefault()
-    if (!this.visible) return
     this.scheduleTouchPreciseSample(touch.clientX, touch.clientY)
   }
 
@@ -603,7 +601,6 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
    * @param e - Context-menu event on the canvas.
    */
   private handleContextMenu(e: MouseEvent) {
-    if (!this.visible) return
     if (
       !acedIsTouchLongPressContextMenu(e) &&
       !acedInteractionStrategy().point.swallowsPromptContextMenu
@@ -632,7 +629,7 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
     this.hideTouchPreciseHud()
     // Finger-up coords must not seed the next prompt's jig preview.
     this.view.clearCursorPos()
-    if (!this.visible || action !== 'commit') return
+    if (action !== 'commit') return
     if (wasPrecise) {
       this.applyTouchPreciseSample(clientX, clientY)
     } else {
@@ -695,7 +692,7 @@ export class AcEdFloatingInput<T> extends AcEdFloatingMessage {
       this.touchPreciseRafId = null
       const finger = this.pendingTouchPreciseFinger
       this.pendingTouchPreciseFinger = null
-      if (!finger || this.disposed || !this.visible) return
+      if (!finger || this.disposed) return
       if (!this.touchSession.isLoupe) return
       this.applyTouchPreciseSample(finger.x, finger.y)
       this.refreshTouchPreciseHud()
