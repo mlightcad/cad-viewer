@@ -17,49 +17,93 @@ export const ACEX_MAX_BINARY_STRING_BYTES = 512 * 1024 * 1024
 export const ACEX_MAX_BINARY_ARRAY_BYTES = 512 * 1024 * 1024
 
 /**
+ * Size of the scalar staging block used by {@link AcExHtmlBinaryWriter}.
+ *
+ * Large enough that a typical snapshot flushes a few thousand times instead of
+ * allocating per scalar, small enough to keep the retained tail small.
+ */
+const ACEX_BINARY_WRITE_BLOCK_BYTES = 256 * 1024
+
+/**
  * Little-endian binary writer used by ACEX snapshot and ACEC chunk codecs.
  * Geometry buffers are length-prefixed and 4-byte aligned.
+ *
+ * Scalars are staged in a reusable byte buffer and flushed to `chunks` in
+ * bulk blocks. Allocating a `Uint8Array` and a `DataView` per scalar made the
+ * writer the hottest part of large exports (millions of tiny allocations, and
+ * the GC work that follows).
  */
 export class AcExHtmlBinaryWriter {
   private readonly chunks: Uint8Array[] = []
   private length = 0
+  private buffer = new Uint8Array(ACEX_BINARY_WRITE_BLOCK_BYTES)
+  private view = new DataView(this.buffer.buffer)
+  private offset = 0
 
+  /** Reserves `size` bytes in the staging buffer and returns their index. */
+  private reserve(size: number): number {
+    if (this.offset + size > this.buffer.length) {
+      this.flushBuffer(size)
+    }
+    const at = this.offset
+    this.offset += size
+    this.length += size
+    return at
+  }
+
+  /**
+   * Moves staged scalars into `chunks`.
+   *
+   * Copies only the staged bytes and keeps the block buffer: codecs interleave
+   * scalar headers with byte-array payloads, so flushing often re-allocated (and
+   * zero-filled) a full block for a handful of bytes.
+   */
+  private flushBuffer(minSize = 0): void {
+    if (this.offset > 0) {
+      this.chunks.push(this.buffer.slice(0, this.offset))
+      this.offset = 0
+    }
+    if (minSize > this.buffer.length) {
+      this.buffer = new Uint8Array(minSize)
+      this.view = new DataView(this.buffer.buffer)
+    }
+  }
+
+  // Reserve first, then index: `reserve` may flush and, for oversized writes,
+  // replace both `buffer` and `view`.
   writeU8(value: number): void {
-    const chunk = new Uint8Array(1)
-    chunk[0] = value & 0xff
-    this.chunks.push(chunk)
-    this.length += 1
+    const at = this.reserve(1)
+    this.buffer[at] = value & 0xff
   }
 
   writeU32(value: number): void {
-    const chunk = new Uint8Array(4)
-    new DataView(chunk.buffer).setUint32(0, value >>> 0, true)
-    this.chunks.push(chunk)
-    this.length += 4
+    const at = this.reserve(4)
+    this.view.setUint32(at, value >>> 0, true)
   }
 
   writeI32(value: number): void {
-    const chunk = new Uint8Array(4)
-    new DataView(chunk.buffer).setInt32(0, value | 0, true)
-    this.chunks.push(chunk)
-    this.length += 4
+    const at = this.reserve(4)
+    this.view.setInt32(at, value | 0, true)
   }
 
   writeF32(value: number): void {
-    const chunk = new Uint8Array(4)
-    new DataView(chunk.buffer).setFloat32(0, value, true)
-    this.chunks.push(chunk)
-    this.length += 4
+    const at = this.reserve(4)
+    this.view.setFloat32(at, value, true)
   }
 
   writeF64(value: number): void {
-    const chunk = new Uint8Array(8)
-    new DataView(chunk.buffer).setFloat64(0, value, true)
-    this.chunks.push(chunk)
-    this.length += 8
+    const at = this.reserve(8)
+    this.view.setFloat64(at, value, true)
   }
 
   writeBytes(bytes: Uint8Array): void {
+    if (bytes.length === 0) {
+      return
+    }
+    // Keep byte order: staged scalars must land before these bytes.
+    if (this.offset > 0) {
+      this.flushBuffer()
+    }
     this.chunks.push(bytes)
     this.length += bytes.length
   }
@@ -102,12 +146,18 @@ export class AcExHtmlBinaryWriter {
       return
     }
     const pad = alignment - remainder
-    for (let i = 0; i < pad; i++) {
-      this.writeU8(0)
+    if (pad > this.buffer.length) {
+      for (let i = 0; i < pad; i++) {
+        this.writeU8(0)
+      }
+      return
     }
+    const at = this.reserve(pad)
+    this.buffer.fill(0, at, at + pad)
   }
 
   toUint8Array(): Uint8Array {
+    this.flushBuffer()
     const result = new Uint8Array(this.length)
     let offset = 0
     for (const chunk of this.chunks) {
