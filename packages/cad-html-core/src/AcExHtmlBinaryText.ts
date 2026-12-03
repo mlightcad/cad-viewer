@@ -10,9 +10,37 @@
 const BASE85_ALPHABET =
   '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%()*+,-.;=?@[]^_{|}~'
 
+const BASE85_CODES = new Uint8Array(85)
+for (let i = 0; i < BASE85_ALPHABET.length; i++) {
+  BASE85_CODES[i] = BASE85_ALPHABET.charCodeAt(i)
+}
+
 const BASE85_DECODE = new Int16Array(128).fill(-1)
 for (let i = 0; i < BASE85_ALPHABET.length; i++) {
   BASE85_DECODE[BASE85_ALPHABET.charCodeAt(i)!] = i
+}
+
+/** Decodes the ASCII-only base85 output without per-character string work. */
+const ASCII_DECODER =
+  typeof TextDecoder === 'undefined' ? null : new TextDecoder('utf-8')
+
+function asciiBytesToString(bytes: Uint8Array): string {
+  if (ASCII_DECODER) {
+    return ASCII_DECODER.decode(bytes)
+  }
+  const parts: string[] = []
+  for (let i = 0; i < bytes.length; i += 8192) {
+    parts.push(
+      String.fromCharCode.apply(
+        null,
+        bytes.subarray(
+          i,
+          Math.min(i + 8192, bytes.length)
+        ) as unknown as number[]
+      )
+    )
+  }
+  return parts.join('')
 }
 
 /** Text encoding used inside offline HTML `<script>` payload bodies. */
@@ -59,32 +87,47 @@ export function acexHtmlTextToBytes(
 
 /**
  * Encodes bytes as HTML-safe base85 (pad to 4-byte groups, emit ceil(n·5/4) chars).
+ *
+ * Writes the ASCII character codes into one byte array and decodes that array
+ * once, instead of allocating a digit array and pushing a string per character
+ * — the per-group allocation dominated large embedded exports.
  */
 export function acexHtmlBytesToBase85(bytes: Uint8Array): string {
   const length = bytes.length
   if (length === 0) return ''
 
-  const pad = (4 - (length % 4)) % 4
-  const paddedLen = length + pad
-  const chars: string[] = []
-  for (let i = 0; i < paddedLen; i += 4) {
-    const b0 = bytes[i] ?? 0
-    const b1 = i + 1 < length ? bytes[i + 1]! : 0
-    const b2 = i + 2 < length ? bytes[i + 2]! : 0
-    const b3 = i + 3 < length ? bytes[i + 3]! : 0
-    let value = ((b0 << 24) >>> 0) + (b1 << 16) + (b2 << 8) + b3
-    const digits = new Array<number>(5)
-    for (let k = 4; k >= 0; k--) {
-      digits[k] = value % 85
-      value = (value / 85) | 0
+  const groups = Math.ceil(length / 4)
+  const out = new Uint8Array(groups * 5)
+  let offset = 0
+  for (let at = 0; at < length; at += 4) {
+    let value: number
+    if (at + 4 <= length) {
+      value =
+        ((bytes[at]! << 24) |
+          (bytes[at + 1]! << 16) |
+          (bytes[at + 2]! << 8) |
+          bytes[at + 3]!) >>>
+        0
+    } else {
+      const b0 = bytes[at] ?? 0
+      const b1 = at + 1 < length ? bytes[at + 1]! : 0
+      const b2 = at + 2 < length ? bytes[at + 2]! : 0
+      value = ((b0 << 24) >>> 0) + (b1 << 16) + (b2 << 8)
     }
-    for (let k = 0; k < 5; k++) {
-      chars.push(BASE85_ALPHABET[digits[k]!]!)
-    }
+    out[offset + 4] = BASE85_CODES[value % 85]!
+    value = (value / 85) | 0
+    out[offset + 3] = BASE85_CODES[value % 85]!
+    value = (value / 85) | 0
+    out[offset + 2] = BASE85_CODES[value % 85]!
+    value = (value / 85) | 0
+    out[offset + 1] = BASE85_CODES[value % 85]!
+    value = (value / 85) | 0
+    out[offset] = BASE85_CODES[value]!
+    offset += 5
   }
 
   const outLen = Math.ceil((length * 5) / 4)
-  return chars.slice(0, outLen).join('')
+  return asciiBytesToString(out.subarray(0, outLen))
 }
 
 /**
@@ -109,9 +152,7 @@ export function acexHtmlBase85ToBytes(text: string): Uint8Array {
     let value = 0
     for (let k = 0; k < 5; k++) {
       const digit =
-        i + k < length
-          ? decodeBase85Char(input.charCodeAt(i + k))
-          : padDigit
+        i + k < length ? decodeBase85Char(input.charCodeAt(i + k)) : padDigit
       value = value * 85 + digit
     }
     out[o++] = (value >>> 24) & 0xff
