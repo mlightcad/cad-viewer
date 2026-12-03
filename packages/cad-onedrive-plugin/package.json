@@ -1,6 +1,6 @@
 {
   "name": "@mlightcad/cad-onedrive-plugin",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -47,10 +47,10 @@
   },
   "devDependencies": {
     "@mlightcad/cad-simple-viewer": "workspace:*",
-    "@mlightcad/data-model": "1.16.9"
+    "@mlightcad/data-model": "1.16.11"
   },
   "peerDependencies": {
     "@mlightcad/cad-simple-viewer": "workspace:^",
-    "@mlightcad/data-model": "1.16.9"
+    "@mlightcad/data-model": "1.16.11"
   }
 }

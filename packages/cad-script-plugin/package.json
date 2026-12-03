@@ -1,6 +1,6 @@
 {
   "name": "@mlightcad/cad-script-plugin",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -51,14 +51,14 @@
     "@mlightcad/cad-agent-core": "workspace:*",
     "@mlightcad/cad-script-core": "workspace:*",
     "@mlightcad/cad-simple-viewer": "workspace:*",
-    "@mlightcad/data-model": "1.16.9",
+    "@mlightcad/data-model": "1.16.11",
     "vite": "^6.4.3"
   },
   "peerDependencies": {
     "@mlightcad/cad-agent-core": "workspace:^",
     "@mlightcad/cad-script-core": "workspace:^",
     "@mlightcad/cad-simple-viewer": "workspace:^",
-    "@mlightcad/data-model": "1.16.9"
+    "@mlightcad/data-model": "1.16.11"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.3",

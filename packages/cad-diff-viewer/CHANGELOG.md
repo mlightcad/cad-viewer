@@ -1,5 +1,17 @@
 # @mlightcad/cad-diff-viewer
 
+## 1.8.2
+
+### Patch Changes
+
+- feat: adds AutoCAD-style ViewCube 3D navigation with compass overlay, UCS Z-axis when tilted, and smoother orbit/UCS interactions. Floating chrome is device-gated (shortcut toolbar on handhelds, ViewCube on desktop), with command-line, ribbon, and visibility commands plus per-viewer shortcut toolbars including the diff viewer. Speeds up ACEX HTML export encoding and adds ja/ko locales for the diff viewer.
+- 0be046e: Install the floating shortcut toolbar on the split (second) view too, so side-by-side hosts such as the diff viewer show and hide it together in both panes via the shared `isShowShortCutToolbar` setting — consistent with how the command line behaves.
+- Updated dependencies [ad2e577]
+- Updated dependencies
+- Updated dependencies [0be046e]
+- Updated dependencies [ad2e577]
+  - @mlightcad/cad-simple-viewer@1.8.2
+
 ## 1.8.1
 
 ### Patch Changes

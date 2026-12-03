@@ -1,6 +1,6 @@
 {
   "name": "@mlightcad/cad-mcp-server",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "description": "stdio MCP server for CAD drawings: open_drawing + execute_cad_script (cad-agent-core)",
   "license": "MIT",
   "type": "module",
@@ -54,8 +54,8 @@
     "@mlightcad/cad-pdf-core": "workspace:*",
     "@mlightcad/cad-script-core": "workspace:*",
     "@mlightcad/cad-simple-viewer": "workspace:*",
-    "@mlightcad/data-model": "1.16.9",
-    "@mlightcad/libredwg-converter": "3.16.9",
+    "@mlightcad/data-model": "1.16.11",
+    "@mlightcad/libredwg-converter": "3.16.11",
     "@mlightcad/mtext-parser": "1.5.7",
     "@mlightcad/mtext-renderer": "0.13.10",
     "@mlightcad/pdf-renderer": "workspace:*",

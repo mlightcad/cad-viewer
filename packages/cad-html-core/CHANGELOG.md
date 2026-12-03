@@ -1,5 +1,29 @@
 # @mlightcad/cad-html-core
 
+## 1.8.2
+
+### Patch Changes
+
+- 846e6cf: Speed up ACEX binary encoding and base85 embedding.
+
+  `AcExHtmlBinaryWriter` now stages scalars in a reusable block buffer instead of
+  allocating a `Uint8Array` and a `DataView` per value, and base85 embedding
+  writes character codes into one byte array instead of pushing per-character
+  strings. Encoded bytes are unchanged, so existing exports and their readers are
+  unaffected.
+
+  Both consumers go through this codec in `cad-html-core`, so
+  `@mlightcad/cad-html-exporter` (headless Node export) and
+  `@mlightcad/cad-html-plugin` (browser export) both get the speedup without any
+  API change.
+
+  On a 160 MB single-file export, packing dropped from ~22 s to ~7 s.
+
+- feat: adds AutoCAD-style ViewCube 3D navigation with compass overlay, UCS Z-axis when tilted, and smoother orbit/UCS interactions. Floating chrome is device-gated (shortcut toolbar on handhelds, ViewCube on desktop), with command-line, ribbon, and visibility commands plus per-viewer shortcut toolbars including the diff viewer. Speeds up ACEX HTML export encoding and adds ja/ko locales for the diff viewer.
+- Updated dependencies
+- Updated dependencies [ad2e577]
+  - @mlightcad/three-renderer@1.8.2
+
 ## 1.8.1
 
 ### Patch Changes

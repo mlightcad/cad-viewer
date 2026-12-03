@@ -1,5 +1,12 @@
 # @mlightcad/three-renderer
 
+## 1.8.2
+
+### Patch Changes
+
+- feat: adds AutoCAD-style ViewCube 3D navigation with compass overlay, UCS Z-axis when tilted, and smoother orbit/UCS interactions. Floating chrome is device-gated (shortcut toolbar on handhelds, ViewCube on desktop), with command-line, ribbon, and visibility commands plus per-viewer shortcut toolbars including the diff viewer. Speeds up ACEX HTML export encoding and adds ja/ko locales for the diff viewer.
+- ad2e577: Add AutoCAD-style ViewCube 3D navigation: 26 clickable faces/edges/corners, drag orbit, home SW isometric, face roll and adjacent-face switches, with orthographic camera orientation support in the view layer. Show the UCS icon Z axis (blue) when the view is tilted.
+
 ## 1.8.1
 
 ### Patch Changes
