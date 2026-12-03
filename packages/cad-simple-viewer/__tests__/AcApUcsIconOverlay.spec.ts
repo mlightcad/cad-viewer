@@ -50,7 +50,11 @@ jest.mock('../src/service/AcApUcsService', () => ({
 
 function createView(options: {
   hasLayoutView: boolean
-  worldToScreen?: (p: { x: number; y: number }) => AcGePoint2d
+  worldToScreen?: (p: {
+    x: number
+    y: number
+    z?: number
+  }) => AcGePoint2d
 }): AcEdBaseView {
   const worldToScreen =
     options.worldToScreen ??
@@ -73,6 +77,7 @@ describe('AcApUcsIconOverlay', () => {
   beforeEach(() => {
     mockIconOn = true
     mockIconAtOrigin = true
+    mockDisplayFrame.origin = { x: 0, y: 0, z: 0 }
     mockDisplayFrame.xAxis = { x: 1, y: 0, z: 0 }
     mockDisplayFrame.yAxis = { x: 0, y: 1, z: 0 }
   })
@@ -124,6 +129,28 @@ describe('AcApUcsIconOverlay', () => {
     const el = host.querySelector('.ml-ucs-icon') as HTMLElement
 
     expect(el.style.zIndex).toBe(String(ML_UI_Z_CANVAS_HTML_OVERLAY))
+    overlay.dispose()
+    host.remove()
+  })
+
+  test('projects the UCS origin with its WCS elevation', () => {
+    mockIconAtOrigin = true
+    mockDisplayFrame.origin = { x: 10, y: 20, z: 350 }
+    const projected: Array<{ x: number; y: number; z?: number }> = []
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const overlay = new AcApUcsIconOverlay(host)
+    const view = createView({
+      hasLayoutView: true,
+      worldToScreen: p => {
+        projected.push({ x: p.x, y: p.y, z: p.z })
+        return new AcGePoint2d(400 + p.x, 300 - p.y)
+      }
+    })
+
+    overlay.update(view)
+
+    expect(projected.some(p => p.z === 350)).toBe(true)
     overlay.dispose()
     host.remove()
   })

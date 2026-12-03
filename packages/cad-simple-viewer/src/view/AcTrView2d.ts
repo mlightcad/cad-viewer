@@ -1171,6 +1171,10 @@ export class AcTrView2d extends AcEdBaseView {
         getViewOrientation: () => this.getViewCubeOrientation(),
         setViewOrientation: (orientation, options) =>
           this.applyViewCubeOrientation(orientation, options),
+        endViewCubeGesture: () => {
+          this._viewCubeGesturePivot = null
+          this.activeLayoutView?.endNavigation()
+        },
         isModelSpace: () => this.isModelSpaceLayout(),
         isFreeOrbitEnabled: () => this.isFreeOrbit,
         // Desktop-only chrome: hide on handheld devices even when preferred.
@@ -1306,15 +1310,9 @@ export class AcTrView2d extends AcEdBaseView {
     if (!layoutView || layoutView.isPlanView() || !this.hasCursorPos) {
       return undefined
     }
-    const direction = layoutView.getViewOrientation().directionFromTarget
-    const normal = new THREE.Vector3(0, 0, 1)
-    if (Math.abs(direction.x) > 0.999) normal.set(1, 0, 0)
-    else if (Math.abs(direction.y) > 0.999) normal.set(0, 1, 0)
-    return layoutView.screenToPlane(
-      this.curMousePos,
-      { x: 0, y: 0, z: 0 },
-      normal
-    )
+    // Same work plane as {@link AcTrBaseView.screenToWorld} so the status bar
+    // matches where 2D commands / grips resolve under free orbit.
+    return layoutView.screenToWorkPlane(this.curMousePos)
   }
 
   override screenToPlane(

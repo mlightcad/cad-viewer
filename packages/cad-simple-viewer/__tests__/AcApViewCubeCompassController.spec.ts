@@ -223,4 +223,39 @@ describe('ViewCube navigation gate', () => {
       container.remove()
     }
   })
+
+  it('ends the ViewCube gesture when an in-flight animation is aborted', () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const overlay = new AcApViewCubeCompassOverlay(container)
+    const endViewCubeGesture = jest.fn()
+    const host: AcApViewCubeCompassHost = {
+      getViewOrientation: () => orientation,
+      setViewOrientation: jest.fn(),
+      endViewCubeGesture,
+      isModelSpace: () => true,
+      isFreeOrbitEnabled: () => true,
+      isCompassEnabled: () => true,
+      getWidth: () => 800,
+      getCanvas: () => document.createElement('canvas')
+    }
+    const controller = new AcApViewCubeCompassController(overlay, host)
+    jest.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 1)
+    jest.spyOn(window, 'cancelAnimationFrame')
+    const home = overlay.element.querySelector('[data-action="home"]')!
+
+    try {
+      dispatchPointer(home, 'pointerdown', 0, 0)
+      expect(window.requestAnimationFrame).toHaveBeenCalled()
+      // Hiding the compass mid-animation must restore navigation LOD.
+      host.isCompassEnabled = () => false
+      controller.sync()
+      expect(window.cancelAnimationFrame).toHaveBeenCalled()
+      expect(endViewCubeGesture).toHaveBeenCalledTimes(1)
+    } finally {
+      controller.dispose()
+      overlay.dispose()
+      container.remove()
+    }
+  })
 })

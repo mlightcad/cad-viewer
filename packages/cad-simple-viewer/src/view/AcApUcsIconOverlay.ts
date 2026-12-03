@@ -469,8 +469,10 @@ export class AcApUcsIconOverlay {
       new AcGePoint2d(margin, Math.max(margin, view.height - margin))
     if (!atOrigin) return corner()
 
+    // Include origin.z so tilted views place the triad at the real UCS
+    // elevation instead of the orbit-target pick plane.
     const screen = view.worldToScreen(
-      new AcGePoint2d(frame.origin.x, frame.origin.y)
+      new AcGePoint3d(frame.origin.x, frame.origin.y, frame.origin.z)
     )
     if (
       !Number.isFinite(screen.x) ||

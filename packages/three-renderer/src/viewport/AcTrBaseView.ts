@@ -60,8 +60,6 @@ export class AcTrBaseView {
   private readonly _tmpDir = new THREE.Vector3()
   private readonly _tmpUp = new THREE.Vector3()
   private readonly _tmpRight = new THREE.Vector3()
-  private readonly _tmpNdc = new THREE.Vector2()
-  private readonly _pickPlane = new THREE.Plane()
   private readonly _pickHit = new THREE.Vector3()
   private readonly _tmpCorner = new THREE.Vector3()
   private _orbiting = false
@@ -306,19 +304,40 @@ export class AcTrBaseView {
     if (this.isPlanView()) {
       return this._camera.screenToWorld(point, this._width, this._height)
     }
-    // Intersect the pick ray with the WCS Z = target.z plane so 2D commands
-    // still resolve points when the camera is tilted (ViewCube / 3D).
-    this._tmpNdc.set(
-      (point.x / this._width) * 2 - 1,
-      -(point.y / this._height) * 2 + 1
-    )
-    this._raycaster.setFromCamera(this._tmpNdc, this._camera.internalCamera)
-    const z = this._cameraControls.target.z
-    this._pickPlane.set(this._tmpDir.set(0, 0, 1), -z)
-    if (this._raycaster.ray.intersectPlane(this._pickPlane, this._pickHit)) {
-      return new AcGePoint2d(this._pickHit.x, this._pickHit.y)
-    }
+    const hit = this.screenToWorkPlane(point)
+    if (hit) return new AcGePoint2d(hit.x, hit.y)
     return this._camera.screenToWorld(point, this._width, this._height)
+  }
+
+  /**
+   * World-space hit under a canvas pixel on the active work plane.
+   *
+   * Uses an axis-aligned plane through the orbit target: Z for most tilts,
+   * X or Y for pure side elevations (where the ray is parallel to Z = const).
+   * Last resort is a camera-facing plane so commands never fall back to the
+   * plan-style unproject (near-plane garbage on elevations).
+   */
+  screenToWorkPlane(canvasPoint: AcGePoint2dLike): AcGePoint3d | undefined {
+    const target = this._cameraControls.target
+    const dir = this._viewDirFromTarget
+    if (Math.abs(dir.x) > 0.999) {
+      return this.screenToPlane(
+        canvasPoint,
+        target,
+        this._tmpDir.set(1, 0, 0)
+      )
+    }
+    if (Math.abs(dir.y) > 0.999) {
+      return this.screenToPlane(
+        canvasPoint,
+        target,
+        this._tmpDir.set(0, 1, 0)
+      )
+    }
+    return (
+      this.screenToPlane(canvasPoint, target, this._tmpDir.set(0, 0, 1)) ??
+      this.screenToPlane(canvasPoint, target)
+    )
   }
 
   /**
@@ -330,6 +349,9 @@ export class AcTrBaseView {
     hitRadiusPx: number
   ): THREE.Raycaster {
     const camera = this._camera.internalCamera
+    // lookAt / OrbitControls may leave matrixWorld dirty until the next
+    // render; setFromCamera reads matrixWorld for the ray direction.
+    camera.updateMatrixWorld(true)
     this._raycaster.setFromCamera(
       new THREE.Vector2(
         (canvasPoint.x / this._width) * 2 - 1,
@@ -389,8 +411,10 @@ export class AcTrBaseView {
       typeof pointZ === 'number' && Number.isFinite(pointZ)
         ? pointZ
         : this._cameraControls.target.z
+    const camera = this._camera.internalCamera
+    camera.updateMatrixWorld(true)
     this._tmpCorner.set(point.x, point.y, z)
-    this._tmpCorner.project(this._camera.internalCamera)
+    this._tmpCorner.project(camera)
     return new AcGePoint2d(
       ((this._tmpCorner.x + 1) / 2) * this._width,
       ((-this._tmpCorner.y + 1) / 2) * this._height

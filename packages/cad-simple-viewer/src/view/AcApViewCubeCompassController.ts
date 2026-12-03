@@ -61,6 +61,12 @@ export interface AcApViewCubeCompassHost {
     orientation: AcApViewCubeOrientation,
     options?: AcApViewCubeSetOrientationOptions
   ) => void
+  /**
+   * Ends a ViewCube drag/animation that used `continueGesture` without
+   * applying another orientation — clears the locked pivot and restores
+   * full navigation detail (LOD).
+   */
+  endViewCubeGesture?: () => void
   /** True while the active layout is model space (compass is model-only). */
   isModelSpace: () => boolean
   /** Whether free-orbit gestures are enabled; preset view selection still works. */
@@ -491,12 +497,16 @@ export class AcApViewCubeCompassController {
 
   /** Tears down drag, animation, and UCS menu (hide / dispose). */
   private abortInteraction() {
+    // Capture before cancelAnimation clears `animating` — mid-gesture abort
+    // must still restore navigation LOD via endViewCubeGesture.
+    const needsEndGesture = this.animating || this.drag != null
     this.cancelAnimation()
     this.closeUcsMenu()
     if (!this.drag) {
       window.removeEventListener('pointermove', this.onPointerMove)
       window.removeEventListener('pointerup', this.onPointerUp)
       window.removeEventListener('pointercancel', this.onPointerUp)
+      if (needsEndGesture) this.host.endViewCubeGesture?.()
       return
     }
     const pointerId = this.drag.pointerId
@@ -509,6 +519,7 @@ export class AcApViewCubeCompassController {
     } catch {
       // ignore
     }
+    if (needsEndGesture) this.host.endViewCubeGesture?.()
   }
 
   private displayUcsName(name: string, item?: AcApUcsListItem): string {
@@ -536,6 +547,7 @@ export class AcApViewCubeCompassController {
         !this.host.isModelSpace() ||
         this.host.isCompassEnabled?.() === false
       ) {
+        // sync() → abortInteraction ends the continueGesture LOD session.
         this.sync()
         return
       }

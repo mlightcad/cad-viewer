@@ -527,4 +527,27 @@ describe('AcTrBaseView orientation', () => {
     expect(back.x).toBeCloseTo(world.x, 5)
     expect(back.y).toBeCloseTo(world.y, 5)
   })
+
+  it('screenToWorld stays finite on FRONT (ray parallel to Z pick plane)', () => {
+    const view = new TestView(createMockRenderer(), 800, 600)
+    view.flyTo({ x: 10, y: 20 }, 1)
+    view.orbitTarget.z = 50
+    view.setViewOrientation({
+      directionFromTarget: new THREE.Vector3(0, -1, 0),
+      up: new THREE.Vector3(0, 0, 1)
+    })
+
+    const center = view.screenToWorld({ x: 400, y: 300 })
+    expect(Number.isFinite(center.x)).toBe(true)
+    expect(Number.isFinite(center.y)).toBe(true)
+    expect(Math.abs(center.x)).toBeLessThan(1e4)
+    expect(Math.abs(center.y)).toBeLessThan(1e4)
+    // Camera faces −Y through the elevated target — X stays near the pivot.
+    expect(center.x).toBeCloseTo(10, 1)
+
+    const work = view.screenToWorkPlane({ x: 400, y: 300 })
+    expect(work).toBeDefined()
+    expect(work!.y).toBeCloseTo(20, 1)
+    expect(work!.z).toBeCloseTo(50, 1)
+  })
 })
