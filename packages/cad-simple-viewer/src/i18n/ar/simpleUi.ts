@@ -15,6 +15,7 @@ export default {
     layerShort: 'الطبقات',
     layout: 'المخطط',
     settings: 'الإعدادات',
+    mouseBindings: 'تعيينات الماوس',
     simulatedMouseOn: 'ماوس',
     simulatedMouseOff: 'عدسة',
     measure: 'القياس',

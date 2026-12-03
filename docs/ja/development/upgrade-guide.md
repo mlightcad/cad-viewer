@@ -10,6 +10,8 @@ title: 'cad-simple-viewer と cad-editor のアップグレード'
 
 このリリースでは、設定 `AcApSettings.navigationQuality` と、`AcApSettingManager.configure({ defaults })` によるホスト既定値を追加します。既存のホストで移行は不要です。組み込みの既定値が自動的に適用され、ユーザー設定はホスト既定値より優先されます。`AcTrView2d` の新しいフリー オービット メソッドも追加 API です。`AcApSettingManager.instance` に初めてアクセスする前にホスト既定値を設定してください。
 
+このリリースでは `AcApSettings.mouseBindings` も追加します。組み込みの操作は従来どおりです。完全な `AcApSettings` オブジェクトを作成するコードには、たとえば `mouseBindings: acapDefaultMouseBindings()` のように `mouseBindings` を追加してください。`Partial<AcApSettings>` を使う場合は変更不要です。ホストは `acapResolveMouseBindings` で部分的な既定値を検証してから `configure` に渡せます。保存済みのマウス設定はホストの既定値より優先され、ダイアログで組み込みの既定値に戻して保存すると、その値がユーザー設定になります。
+
 ::: info プラグイン UI は `AcApUiRegistry` から提供
 この変更を含むリリース以降、プラグインに属するリボン グループ、ファイル → 書き出し、シンプル UI のツールバー ボタン、パレット タブは、そのプラグインの `/register` モジュールが **`AcApUiRegistry`** に宣言します。ホストは登録されたものだけを描画します。インストールされていないパッケージの UI は出ません。
 

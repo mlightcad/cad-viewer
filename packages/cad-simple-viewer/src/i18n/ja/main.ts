@@ -134,6 +134,25 @@ export default {
     copyright: '© {year} mlightcad. 無断転載を禁じます。',
     ok: 'OK'
   },
+  mouseBindings: {
+    title: 'マウスの割り当て',
+    close: '閉じる',
+    mode2d: '2D ビュー',
+    mode3d: '3D オービット モード',
+    select: '選択 / 点を指定',
+    pan: '画面移動',
+    orbit: 'オービット',
+    confirm: 'コマンドを確定',
+    button: 'マウス ボタン',
+    left: '左ボタン',
+    middle: '中ボタン',
+    right: '右ボタン',
+    hint: 'マウス ホイールは常にズームに使用します。クリックで確定し、ドラッグで画面移動またはオービットします。',
+    conflict: 'これらの操作には同じマウス ボタンを割り当てられません:',
+    reset: '組み込みの既定値に戻す',
+    cancel: 'キャンセル',
+    save: '保存'
+  },
   ucsIconDlg: {
     title: 'UCS アイコン',
     close: '閉じる',

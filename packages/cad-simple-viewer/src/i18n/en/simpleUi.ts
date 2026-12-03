@@ -15,6 +15,7 @@ export default {
     layerShort: 'Layers',
     layout: 'Layout',
     settings: 'Settings',
+    mouseBindings: 'Mouse bindings',
     simulatedMouseOn: 'Mouse',
     simulatedMouseOff: 'Loupe',
     measure: 'Measure',

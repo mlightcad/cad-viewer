@@ -14,6 +14,7 @@ import type { AcTrRenderer } from '@mlightcad/three-renderer'
 import * as THREE from 'three'
 
 import { AcApSettingManager } from '../src/app/AcApSettingManager'
+import { acapResolveMouseBindings } from '../src/app/AcApMouseBindings'
 import { AcEdViewMode } from '../src/editor/view/AcEdViewMode'
 import { AcTrLayoutView } from '../src/view/AcTrLayoutView'
 import type { AcTrScene } from '../src/view/AcTrScene'
@@ -198,6 +199,39 @@ describe('AcTrLayoutView.mode', () => {
       ONE: THREE.TOUCH.PAN,
       TWO: THREE.TOUCH.DOLLY_PAN
     })
+  })
+
+  it('applies custom navigation buttons while preserving modifier behavior', () => {
+    const { view, controls } = createBareLayoutView()
+    const settings = AcApSettingManager.instance
+    settings.set(
+      'mouseBindings',
+      acapResolveMouseBindings({
+        '2d': { select: 'right', pan: 'left', confirm: 'middle' }
+      }),
+      { persist: false }
+    )
+    try {
+      view.configureMouseDown({
+        button: 0,
+        shiftKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false
+      } as MouseEvent)
+      expect(controls.mouseButtons).toEqual({ LEFT: THREE.MOUSE.PAN })
+
+      view.configureMouseDown({
+        button: 0,
+        shiftKey: true,
+        ctrlKey: false,
+        metaKey: false,
+        altKey: false
+      } as MouseEvent)
+      expect(controls.mouseButtons).toEqual({})
+    } finally {
+      settings.clearSessionOverride('mouseBindings')
+    }
   })
 
   it.each([

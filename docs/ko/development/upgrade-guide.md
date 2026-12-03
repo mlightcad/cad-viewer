@@ -10,6 +10,8 @@ title: 'cad-simple-viewer 및 cad-editor 업그레이드'
 
 이번 릴리스에는 `AcApSettings.navigationQuality` 설정과 `AcApSettingManager.configure({ defaults })`를 통한 호스트 기본값이 추가됩니다. 기존 호스트는 마이그레이션할 필요가 없습니다. 내장 기본값이 자동 적용되고 사용자 설정이 호스트 기본값보다 우선하며 `AcTrView2d`의 새 자유 궤도 메서드는 추가 API입니다. `AcApSettingManager.instance`에 처음 접근하기 전에 호스트 기본값을 구성하세요.
 
+이 릴리스에는 `AcApSettings.mouseBindings`도 추가됩니다. 내장 제스처는 기존 조작을 유지합니다. 완전한 `AcApSettings` 객체를 만드는 코드에는 예를 들어 `mouseBindings: acapDefaultMouseBindings()`처럼 `mouseBindings`를 추가해야 합니다. `Partial<AcApSettings>`를 사용하는 코드는 변경할 필요가 없습니다. 호스트는 `acapResolveMouseBindings`로 일부 기본값을 검증한 다음 `configure`에 전달할 수 있습니다. 저장된 마우스 설정이 호스트 기본값보다 우선하며, 대화 상자에서 내장 기본값을 복원하고 저장하면 해당 값이 사용자 설정이 됩니다.
+
 ::: info 플러그인 UI는 `AcApUiRegistry`에서 제공
 이 변경이 포함된 릴리스부터, 플러그인에 속한 리본 그룹, 파일 → 내보내기 항목, 심플 UI 도구 모음 버튼, 팔레트 탭은 해당 플러그인의 `/register` 모듈이 **`AcApUiRegistry`**에 선언합니다. 호스트는 등록된 항목만 그립니다. 설치되지 않은 패키지의 UI는 나타나지 않습니다.
 

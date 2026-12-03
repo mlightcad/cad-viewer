@@ -10,6 +10,8 @@ Tato příručka vysvětluje, jak bezpečně upgradovat `@mlightcad/cad-simple-v
 
 Toto vydání přidává předvolbu `AcApSettings.navigationQuality` a možnost zadat výchozí hodnoty hostitele pomocí `AcApSettingManager.configure({ defaults })`. Stávající hostitelé nemusí nic migrovat: automaticky se použijí vestavěné výchozí hodnoty, uživatelské předvolby mají přednost před výchozími hodnotami hostitele a nové metody volného orbitu v `AcTrView2d` jsou pouze doplňkové. Výchozí hodnoty hostitele nastavte před prvním přístupem k `AcApSettingManager.instance`.
 
+Vydání přidává také `AcApSettings.mouseBindings`. Vestavěná gesta zachovávají dosavadní ovládání. Kód vytvářející úplný objekt `AcApSettings` musí přidat `mouseBindings`, například `mouseBindings: acapDefaultMouseBindings()`; při použití `Partial<AcApSettings>` není změna nutná. Hostitel může částečné výchozí hodnoty před předáním do `configure` ověřit pomocí `acapResolveMouseBindings`. Uložené nastavení myši má přednost před hodnotami hostitele; obnovením vestavěných hodnot a uložením dialogu se tyto hodnoty stanou uživatelskou předvolbou.
+
 ::: info UI pluginů přichází z `AcApUiRegistry`
 Od vydání s touto změnou skupiny pásu karet, řádky Soubor → Export, tlačítka panelu jednoduchého UI a karty palety, které patří pluginu, deklaruje modul `/register` toho pluginu přes **`AcApUiRegistry`**. Hostitel kreslí jen to, co je zaregistrováno. Nenainstalovaný balíček nepřidá žádné UI.
 

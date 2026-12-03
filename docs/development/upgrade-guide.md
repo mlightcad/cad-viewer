@@ -14,6 +14,15 @@ built-in defaults apply automatically, user preferences override host defaults,
 and the new free-orbit methods on `AcTrView2d` are additive. Configure host
 defaults before first accessing `AcApSettingManager.instance`.
 
+The release also adds `AcApSettings.mouseBindings`. The built-in gestures
+preserve the previous controls. Code constructing a complete `AcApSettings`
+object must add `mouseBindings`, for example `mouseBindings:
+acapDefaultMouseBindings()`; callers using `Partial<AcApSettings>` need no
+change. Hosts can use `acapResolveMouseBindings` to validate partial defaults
+before passing them to `configure`. Saved mouse preferences override host
+defaults; restoring built-in defaults in the dialog saves those defaults as
+the user's preference.
+
 ::: info Plugin UI comes from `AcApUiRegistry`
 Starting with the release that includes this change, ribbon groups, File → Export rows, simple-UI toolbar buttons, and palette tabs that belong to a plugin are declared by that plugin's `/register` module through **`AcApUiRegistry`**. The host draws whatever is registered. A package that is not installed contributes no UI.
 

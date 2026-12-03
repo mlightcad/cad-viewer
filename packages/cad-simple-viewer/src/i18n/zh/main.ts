@@ -128,6 +128,25 @@ export default {
     copyright: '© {year} mlightcad。保留所有权利。',
     ok: '确定'
   },
+  mouseBindings: {
+    title: '鼠标绑定',
+    close: '关闭',
+    mode2d: '二维视图',
+    mode3d: '三维动态观察模式',
+    select: '选择 / 指定点',
+    pan: '平移',
+    orbit: '三维动态观察',
+    confirm: '确认命令',
+    button: '鼠标按钮',
+    left: '鼠标左键',
+    middle: '鼠标中键',
+    right: '鼠标右键',
+    hint: '鼠标滚轮始终用于缩放。单击用于确认，拖动用于平移或三维动态观察。',
+    conflict: '这些操作不能使用同一个鼠标按钮：',
+    reset: '恢复内置默认值',
+    cancel: '取消',
+    save: '保存'
+  },
   ucsIconDlg: {
     title: 'UCS 图标',
     close: '关闭',

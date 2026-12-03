@@ -133,6 +133,25 @@ export default {
     copyright: '© {year} mlightcad. 모든 권리 보유.',
     ok: '확인'
   },
+  mouseBindings: {
+    title: '마우스 동작 지정',
+    close: '닫기',
+    mode2d: '2D 뷰',
+    mode3d: '3D 궤도 모드',
+    select: '선택 / 점 지정',
+    pan: '초점이동',
+    orbit: '궤도 회전',
+    confirm: '명령 확인',
+    button: '마우스 버튼',
+    left: '왼쪽 버튼',
+    middle: '가운데 버튼',
+    right: '오른쪽 버튼',
+    hint: '마우스 휠은 항상 줌에 사용됩니다. 클릭하면 확인하고 드래그하면 초점이동 또는 궤도 회전합니다.',
+    conflict: '다음 동작에는 같은 마우스 버튼을 지정할 수 없습니다:',
+    reset: '내장 기본값 복원',
+    cancel: '취소',
+    save: '저장'
+  },
   ucsIconDlg: {
     title: 'UCS 아이콘',
     close: '닫기',

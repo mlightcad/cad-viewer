@@ -35,6 +35,7 @@ export class AcEdGripEditSession {
   private readonly _jig: AcEdGripPreviewJig
   private readonly _onEnd: () => void
   private readonly _osnapMarkerManager: AcEdMarkerManager
+  private readonly _mouseButton: number
 
   private _boundMouseMove = (e: MouseEvent) => this.onMouseMove(e)
   private _boundMouseUp = (e: MouseEvent) => this.onMouseUp(e)
@@ -44,12 +45,14 @@ export class AcEdGripEditSession {
     view: AcEdBaseView,
     entity: AcDbEntity,
     target: AcEdGripEditTarget,
-    onEnd: () => void
+    onEnd: () => void,
+    mouseButton = 0
   ) {
     this._view = view
     this._entity = entity
     this._target = target
     this._onEnd = onEnd
+    this._mouseButton = mouseButton
     this._osnapMarkerManager = new AcEdMarkerManager(view)
     this._jig = new AcEdGripPreviewJig(
       view,
@@ -74,7 +77,7 @@ export class AcEdGripEditSession {
   }
 
   private onMouseUp(e: MouseEvent) {
-    if (e.button !== 0) return
+    if (e.button !== this._mouseButton) return
     const wcs = this.resolveWcs(e)
     const offset = this._jig.computeOffset(wcs)
     const db = this._entity.database

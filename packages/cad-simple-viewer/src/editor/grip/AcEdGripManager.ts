@@ -9,6 +9,7 @@ import {
 import { AcApDocManager } from '../../app/index.js'
 import { isEntityOnLockedLayer } from '../../service/AcApLockedLayer.js'
 import { AcEdMTextEditor } from '../input/ui/AcEdMTextEditor.js'
+import { acedIsTouchDerivedMouseEvent } from '../input/ui/AcEdTouchPointSession.js'
 import { AcEdBaseView } from '../view/AcEdBaseView.js'
 import {
   applyGripAppearanceToHost,
@@ -353,7 +354,7 @@ export class AcEdGripManager {
    *
    * - **mouseenter**: Sets hover state unless a drag is active
    * - **mouseleave**: Reverts to normal unless this entry is the hot grip
-   * - **mousedown** (left button): Marks hot, prevents default propagation,
+   * - **mousedown** (selection gesture): Marks hot, prevents default propagation,
    *   and starts a grip edit session when grips are allowed
    *
    * @param entry - The grip entry whose handle receives the listeners
@@ -372,7 +373,12 @@ export class AcEdGripManager {
     })
 
     element.addEventListener('mousedown', e => {
-      if (e.button !== 0) return
+      if (
+        !this._view.isMouseSelectionGesture(e) &&
+        !(e.button === 0 && acedIsTouchDerivedMouseEvent(e))
+      ) {
+        return
+      }
       if (!this.canShowGrips()) return
 
       e.preventDefault()
@@ -380,7 +386,7 @@ export class AcEdGripManager {
 
       this._hotEntry = entry
       entry.handle.setState('hot')
-      this.startEdit(entry)
+      this.startEdit(entry, e.button)
     })
   }
 
@@ -395,9 +401,9 @@ export class AcEdGripManager {
    *
    * @param entry - The grip entry that was activated by the user
    */
-  private startEdit(entry: AcEdGripEntry) {
+  private startEdit(entry: AcEdGripEntry, mouseButton: number) {
     if (entry.isGroupCenter) {
-      this.startGroupCenterEdit(entry)
+      this.startGroupCenterEdit(entry, mouseButton)
       return
     }
 
@@ -423,11 +429,12 @@ export class AcEdGripManager {
       this._view,
       entity,
       target,
-      () => this.endEdit()
+      () => this.endEdit(),
+      mouseButton
     )
   }
 
-  private startGroupCenterEdit(entry: AcEdGripEntry) {
+  private startGroupCenterEdit(entry: AcEdGripEntry, mouseButton: number) {
     const doc = AcApDocManager.instance.curDocument
     const blockTable = doc.database.tables.blockTable
     const memberIds = entry.groupMemberIds ?? this._view.selectionSet.ids
@@ -449,7 +456,8 @@ export class AcEdGripManager {
       entities,
       entry.wcsPoint,
       () => this.endEdit(),
-      entry.viewportId
+      entry.viewportId,
+      mouseButton
     )
   }
 

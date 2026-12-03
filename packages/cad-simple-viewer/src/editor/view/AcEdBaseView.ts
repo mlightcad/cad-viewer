@@ -14,7 +14,14 @@ import {
 } from '@mlightcad/data-model'
 import { debounce } from 'lodash-es'
 
-import { AcApDocManager } from '../../app/index.js'
+import {
+  AcApDocManager,
+  acapMatchesMouseConfirm,
+  acapMatchesMouseSelection,
+  type AcApMouseBindingMode,
+  acapResolveMouseNavigation,
+  AcApSettingManager
+} from '../../app/index.js'
 import { AcApI18n } from '../../i18n/index.js'
 import {
   acapExpandSelectionByAssociativeHatches,
@@ -592,6 +599,40 @@ export abstract class AcEdBaseView {
   /** Whether the active camera is aligned to the XY plane. */
   isPlanView(): boolean {
     return true
+  }
+
+  /** Mouse bindings used by the active view. */
+  get mouseBindingMode(): AcApMouseBindingMode {
+    return '2d'
+  }
+
+  /** Whether an event starts the configured selection gesture. */
+  isMouseSelectionGesture(event: MouseEvent): boolean {
+    return acapMatchesMouseSelection(
+      AcApSettingManager.instance.get('mouseBindings'),
+      this.mouseBindingMode,
+      event
+    )
+  }
+
+  /** Whether an event matches the configured command confirmation gesture. */
+  isMouseConfirmGesture(event: MouseEvent): boolean {
+    return acapMatchesMouseConfirm(
+      AcApSettingManager.instance.get('mouseBindings'),
+      this.mouseBindingMode,
+      event
+    )
+  }
+
+  /** Whether an event starts a configured pan or orbit gesture. */
+  isMouseNavigationGesture(event: MouseEvent): boolean {
+    return (
+      acapResolveMouseNavigation(
+        AcApSettingManager.instance.get('mouseBindings'),
+        this.mouseBindingMode,
+        event
+      ) !== undefined
+    )
   }
 
   /**

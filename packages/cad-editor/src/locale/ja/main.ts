@@ -845,6 +845,7 @@ export default {
     },
     setting: {
       tooltip: '表示設定',
+      mouseBindings: 'マウスの割り当て',
       commandLine: 'コマンド ライン',
       coordinate: '座標',
       entityInfo: 'オブジェクト情報',

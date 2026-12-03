@@ -18,6 +18,7 @@ export class AcEdGroupGripEditSession {
   private readonly _baseWcs: AcGePoint3dLike
   private readonly _onEnd: () => void
   private readonly _viewportId?: AcDbObjectId
+  private readonly _mouseButton: number
 
   private _boundMouseMove = (e: MouseEvent) => this.onMouseMove(e)
   private _boundMouseUp = (e: MouseEvent) => this.onMouseUp(e)
@@ -28,13 +29,15 @@ export class AcEdGroupGripEditSession {
     entities: AcDbEntity[],
     baseWcs: AcGePoint3dLike,
     onEnd: () => void,
-    viewportId?: AcDbObjectId
+    viewportId?: AcDbObjectId,
+    mouseButton = 0
   ) {
     this._view = view
     this._entities = entities
     this._baseWcs = { x: baseWcs.x, y: baseWcs.y, z: baseWcs.z ?? 0 }
     this._onEnd = onEnd
     this._viewportId = viewportId
+    this._mouseButton = mouseButton
 
     document.addEventListener('mousemove', this._boundMouseMove)
     document.addEventListener('mouseup', this._boundMouseUp)
@@ -66,7 +69,7 @@ export class AcEdGroupGripEditSession {
   }
 
   private onMouseUp(e: MouseEvent) {
-    if (e.button !== 0) return
+    if (e.button !== this._mouseButton) return
     const wcs = this.resolveWcs(e)
     const displacement = new AcGePoint3d(
       wcs.x - this._baseWcs.x,

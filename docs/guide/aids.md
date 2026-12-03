@@ -46,7 +46,7 @@ Almost all drawing commands show a real-time temporary preview line segment ("ru
 
 ## 3D View and Orbit
 
-In model space, turn on the status-bar **Orbit** button to enable free 3D navigation. The ViewCube remains available to choose standard views when Orbit is off; dragging it, rolling the view, and right-dragging on the canvas to freely rotate the camera require Orbit to be on. The middle button pans and the wheel zooms. Turning **Orbit** off returns to the XY plane and preserves the current XY center and zoom. Orbit is unavailable in paper space.
+In model space, turn on the status-bar **Orbit** button to enable free 3D navigation. The ViewCube remains available to choose standard views when Orbit is off; dragging it, rolling the view, and freely rotating the camera require Orbit to be on. By default, right-drag rotates, middle-drag pans, and the wheel zooms. Turning **Orbit** off returns to the XY plane and preserves the current XY center and zoom. Orbit is unavailable in paper space.
 
 ViewCube Home defaults to the top view; its menu can set the current view as Home.
 
@@ -57,3 +57,11 @@ The UCS icon is visible and pinned to the corner by default. Use **View → Coor
 Corner placement keeps all axes and labels inside the viewport during orbit. When displaying the icon at the UCS origin, it falls back to the lower-left corner if the complete icon would cross a viewport edge.
 
 The demo can set the default navigation quality with `VITE_NAVIGATION_QUALITY=performance|balanced|quality`. Saved user preferences take precedence.
+
+## Mouse bindings
+
+Open **Settings → Mouse bindings** from the editor's status bar or the simple UI toolbar. Assign mouse buttons to selection and point picking, pan, command confirmation, and (in orbit mode) orbit independently for 2D and 3D.
+
+Selection cannot share a button with another action, and pan and orbit cannot share a button. Confirmation can share a button with pan or orbit: a click confirms, while a drag navigates. Right-click confirmation still respects `SHORTCUTMENU`. Existing keyboard shortcuts and touch controls are unchanged; the mouse wheel still zooms.
+
+Saving stores the preference locally and overrides host defaults. **Restore built-in defaults** restores the original controls; save to keep them.

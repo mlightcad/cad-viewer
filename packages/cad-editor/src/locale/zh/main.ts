@@ -801,6 +801,7 @@ export default {
     },
     setting: {
       tooltip: '显示设置',
+      mouseBindings: '鼠标绑定',
       commandLine: '命令行',
       coordinate: '坐标',
       entityInfo: '图元信息',
