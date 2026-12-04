@@ -82,6 +82,7 @@ export default {
     exportMenu: 'Exportovat',
     export: 'Exportovat do DXF',
     exportImage: 'Exportovat do obrázku',
+    options: 'Možnosti',
     about: 'O aplikaci'
   },
   ribbon: {

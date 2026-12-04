@@ -6,6 +6,7 @@ export default {
     exportMenu: '書き出し',
     export: 'DXF に書き出し',
     exportImage: 'イメージに書き出し',
+    options: 'オプション',
     about: 'バージョン情報'
   },
   ribbon: {

@@ -10,6 +10,9 @@ export default {
     about: {
       description: 'Displays information about mlightcad'
     },
+    options: {
+      description: 'Customizes the settings for the program'
+    },
     acadver: {
       description: 'Stores the drawing database version identifier (read-only)'
     },
@@ -173,6 +176,9 @@ export default {
     copyclip: {
       description: 'Copies selected objects to the clipboard',
       prompt: 'Select entities'
+    },
+    cursorsize: {
+      description: 'Determines the size of the crosshairs as a percentage of the screen size'
     },
     cutclip: {
       description:

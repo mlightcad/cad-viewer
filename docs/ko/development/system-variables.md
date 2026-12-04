@@ -207,7 +207,7 @@ AcDbSysVarManager.instance().events.sysVarChanged.addEventListener(args => {
 
 ## 예제: `PICKBOX`
 
-`PICKBOX`는 픽박스의 절반 크기를 픽셀 단위로 나타냅니다. 비데이터베이스 변수이지만 사용자 상호 작용 동작에 직접 영향을 줍니다.
+`PICKBOX`는 객체 선택 대상의 높이(픽셀, AutoCAD에서는 장치 독립 픽셀)를 설정합니다. AutoCAD 초기값은 **3**이며 유효 범위는 **0–50**입니다. 비데이터베이스 변수이지만 사용자 상호 작용 동작에 직접 영향을 줍니다.
 
 `cad-viewer`에서 `AcEdCursorManager`는 `PICKBOX` 변경을 수신합니다. 값이 변경되면 십자 커서의 사각형 부분을 다시 만들고 활성 커서를 즉시 다시 적용합니다. 이는 시스템 변수가 단순히 저장된 구성 데이터가 아니라 실시간 UI 동작을 구동하는 요소가 될 수 있음을 보여 줍니다.
 

@@ -6,6 +6,10 @@ title: 'cad-simple-viewer と cad-editor のアップグレード'
 
 このガイドでは、`@mlightcad/cad-simple-viewer` と`@mlightcad/cad-editor` を安全にアップグレードする方法を説明します。単独でバージョンを上げられない理由、一緒に更新する必要がある関連パッケージ、および任意のリリースに対して正しい互換バージョンのセットを判断する 2 つの信頼できる方法について説明します。
 
+::: info `PICKBOX` は AutoCAD の高さ意味に合わせます
+この変更を含むリリース以降（対応する `@mlightcad/data-model` も必要）、`PICKBOX` はオブジェクト選択ターゲットの**全高**（ピクセル）を表し、AutoCAD と同じ意味です（半分サイズではありません）。既定値は **10** から AutoCAD の **3** に変わります（範囲 **0–50**）。オプションダイアログのプレビュー、十字カーソルのピックボックス、ピックヒット半径（`selectionBoxSize` = `PICKBOX / 2`）はすべてこの値に従います。以前の半分サイズ解釈で大きな `PICKBOX` を保存していた場合は、アップグレード後に再調整してください。
+:::
+
 ## 1.9.0: ナビゲーションと UCS の設定
 
 このリリースでは、設定 `AcApSettings.navigationQuality` と、`AcApSettingManager.configure({ defaults })` によるホスト既定値を追加します。既存のホストで移行は不要です。組み込みの既定値が自動的に適用され、ユーザー設定はホスト既定値より優先されます。`AcTrView2d` の新しいフリー オービット メソッドも追加 API です。`AcApSettingManager.instance` に初めてアクセスする前にホスト既定値を設定してください。

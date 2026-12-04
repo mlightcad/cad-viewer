@@ -58,6 +58,7 @@ import { isMarkupHtmlTextEditing } from '../command/markup/AcApMarkupTextEdit.js
 import { notifyMeasurementLayoutChanged } from '../command/measure/AcApMeasurementStore.js'
 import {
   ACGI_MODEL_SPACE_BACKGROUND,
+  applySelectionEffectColor,
   isModelSpaceDatabase,
   readLayoutBackgroundColor
 } from '../editor/global/AcEdUiColor.js'
@@ -768,14 +769,20 @@ export class AcTrView2d extends AcEdBaseView {
     // inversion (`MODELBKCOLOR` for model space, `PAPERBKCOLOR` for the
     // active layout). `COLORTHEME` only affects UI chrome — see
     // `useDark` / `AcEdUiTheme`, not the renderer foreground.
+    // `SELECTIONEFFECTCOLOR` drives selection highlight paint.
     const sysVarManager = AcDbSysVarManager.instance()
     const modelBkVar = AcDbSystemVariables.MODELBKCOLOR.toLowerCase()
     const paperBkVar = AcDbSystemVariables.PAPERBKCOLOR.toLowerCase()
     const ucsIconVar = AcDbSystemVariables.UCSICON.toLowerCase()
+    const selectionEffectColorVar =
+      AcDbSystemVariables.SELECTIONEFFECTCOLOR.toLowerCase()
     this._onSysVarChanged = args => {
       const nameLower = args.name.toLowerCase()
       if (nameLower === ucsIconVar && args.database) {
         AcApUcsService.syncIconSettingsFromSysVar(args.database)
+      }
+      if (nameLower === selectionEffectColorVar && args.database) {
+        this.applySelectionEffectColorFromDatabase(args.database)
       }
       if (nameLower === modelBkVar || nameLower === paperBkVar) {
         const database = args.database
@@ -1931,7 +1938,24 @@ export class AcTrView2d extends AcEdBaseView {
     this.applyCanvasBackground(
       readLayoutBackgroundColor(database, this.isModelSpaceLayout(database))
     )
+    this.applySelectionEffectColorFromDatabase(database)
+    this.editor.syncCursorFromDatabase(database)
     this._readingMode.reapplyIfEnabled()
+  }
+
+  /**
+   * Applies `SELECTIONEFFECTCOLOR` and refreshes currently selected entities
+   * so unbatched / glyph overlays pick up the new tint immediately.
+   */
+  private applySelectionEffectColorFromDatabase(database: AcDbDatabase) {
+    applySelectionEffectColor(database)
+    const ids = this.selectionSet.ids
+    if (ids.length === 0) {
+      this._isDirty = true
+      return
+    }
+    this.unhighlight(ids)
+    this.highlight(ids)
   }
 
   /** Whether transient reading mode is active on this view. */

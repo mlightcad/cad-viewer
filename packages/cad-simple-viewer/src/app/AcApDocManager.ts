@@ -94,6 +94,7 @@ import {
   AcApObjectScaleCmd,
   AcApOffsetCmd,
   AcApOpenCmd,
+  AcApOptionsCmd,
   AcApPanCmd,
   AcApPasteBlockCmd,
   AcApPasteClipCmd,
@@ -266,6 +267,7 @@ const DEFAULT_COMMAND_ALIASES: Record<string, string[]> = {
   SCALE: ['SC'],
   STRETCH: ['S'],
   // OPEN has no acad.pgp alias (Ctrl+O); OP is OPTIONS in AutoCAD.
+  OPTIONS: ['OP'],
   PAN: ['P'],
   POINT: ['PO'],
   POLYGON: ['POL'],
@@ -2211,6 +2213,7 @@ export class AcApDocManager {
     addSystemCommand('mirror', 'mirror', new AcApMirrorCmd())
     addSystemCommand('move', 'move', new AcApMoveCmd())
     addSystemCommand('offset', 'offset', new AcApOffsetCmd())
+    addSystemCommand('options', 'options', new AcApOptionsCmd())
     addSystemCommand('rotate', 'rotate', new AcApRotateCmd())
     addSystemCommand('scale', 'scale', new AcApScaleCmd())
     // Leaf import (not command barrel): avoids a CJS cycle that left

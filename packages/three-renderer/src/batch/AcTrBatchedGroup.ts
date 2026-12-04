@@ -2331,6 +2331,11 @@ export class AcTrBatchedGroup extends THREE.Group {
 
     const cached = cache.get(kind)
     if (cached) {
+      // Re-tint select clones when SELECTIONEFFECTCOLOR changes without
+      // clearing the WeakMap (entries cannot be enumerated).
+      if (kind === 'select') {
+        AcTrMaterialUtil.setMaterialColor(cached, HIGHLIGHT_SELECT_COLOR)
+      }
       return cached
     }
 
