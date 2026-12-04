@@ -6,7 +6,7 @@ title: 'Release Upgrade Notes'
 
 This page records public API and module-level upgrade changes for `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor`, and related packages, organized by release. For how to move the whole package set to a target version, see the [Synchronized Upgrade Guide](./upgrade-guide).
 
-## 1.9.0: Options, PICKBOX, and default navigation quality
+## Latest: Options, PICKBOX, and default navigation quality
 
 ::: info `PICKBOX` matches AutoCAD height semantics
 Starting with the release that includes this change (and a matching `@mlightcad/data-model`), `PICKBOX` is the **full** object-selection target height in pixels — the same meaning as AutoCAD — not a half-size. The default changes from **10** to AutoCAD’s **3** (range **0–50**). The Options dialog preview, crosshair pickbox, and pick hit radius (`selectionBoxSize` = `PICKBOX / 2`) all follow that value. If you previously stored a large `PICKBOX` under the old half-size interpretation, re-tune it after upgrading.

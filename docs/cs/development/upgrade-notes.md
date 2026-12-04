@@ -6,7 +6,7 @@ title: 'Poznámky k upgradu podle verzí'
 
 Tato stránka zaznamenává změny veřejného API a modulů pro `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` a související balíčky, uspořádané podle vydání. Postup, jak upgradovat celou sadu balíčků na cílovou verzi, najdete v [průvodci synchronizovaným upgradem](./upgrade-guide).
 
-## 1.9.0: Možnosti, PICKBOX a výchozí kvalita navigace
+## Nejnovější verze: Možnosti, PICKBOX a výchozí kvalita navigace
 
 ::: info `PICKBOX` odpovídá významu výšky v AutoCADu
 Od vydání s touto změnou (a odpovídajícího `@mlightcad/data-model`) je `PICKBOX` **plná** výška cíle výběru objektů v pixelech — stejný význam jako v AutoCADu, nikoli poloviční velikost. Výchozí hodnota se mění z **10** na AutoCADovských **3** (rozsah **0–50**). Náhled v dialogu Možnosti, pickbox křížového kurzoru i poloměr zásahu výběru (`selectionBoxSize` = `PICKBOX / 2`) se řídí touto hodnotou. Pokud jste dříve uložili velké `PICKBOX` podle starého významu poloviční velikosti, po upgradu jej znovu nastavte.

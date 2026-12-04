@@ -6,7 +6,7 @@ title: 'Sürüme Göre Yükseltme Değişiklikleri'
 
 Bu sayfa `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` ve ilgili paketlerin genel API ve modül yükseltme değişikliklerini sürümlere göre kaydeder. Paket grubunun tamamını hedef sürüme yükseltme adımları için [Senkron Yükseltme Kılavuzu](./upgrade-guide) sayfasına bakın.
 
-## 1.9.0: Seçenekler, PICKBOX ve varsayılan gezinme kalitesi
+## En son sürüm: Seçenekler, PICKBOX ve varsayılan gezinme kalitesi
 
 ::: info `PICKBOX` AutoCAD yükseklik anlamıyla hizalanır
 Bu değişikliği içeren sürümden itibaren (eşleşen `@mlightcad/data-model` gerekir) `PICKBOX`, AutoCAD ile aynı anlamda nesne seçim hedefinin **tam yüksekliğidir** (piksel); yarı boyut değildir. Varsayılan **10**’dan AutoCAD’in **3**’üne değişir (aralık **0–50**). Seçenekler iletişim kutusu önizlemesi, artı imleç seçim kutusu ve seçim isabet yarıçapı (`selectionBoxSize` = `PICKBOX / 2`) bu değeri izler. Eski yarı boyut yorumuyla büyük bir `PICKBOX` kaydettiyseniz yükseltmeden sonra yeniden ayarlayın.

@@ -6,7 +6,7 @@ title: '版本升级变更记录'
 
 本文按发布版本记录 `@mlightcad/cad-simple-viewer`、`@mlightcad/cad-editor` 及相关包的公开 API 与模块升级变更。如何把整组包一起升级到目标版本，见[同步升级指南](./upgrade-guide)。
 
-## 1.9.0：选项、PICKBOX 与默认导航质量
+## 最新版本：选项、PICKBOX 与默认导航质量
 
 ::: info `PICKBOX` 与 AutoCAD 的高度语义对齐
 从包含此变更的版本开始（并需匹配的 `@mlightcad/data-model`），`PICKBOX` 表示对象选择目标框的**完整高度**（像素），与 AutoCAD 含义一致，不再是半尺寸。默认值由 **10** 改为 AutoCAD 的 **3**（范围 **0–50**）。选项对话框预览、十字光标拾取框以及拾取命中半径（`selectionBoxSize` = `PICKBOX / 2`）均按该值生效。若你此前按旧的半尺寸语义保存了较大的 `PICKBOX`，升级后请重新调整。
