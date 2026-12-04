@@ -10,9 +10,18 @@ title: 'cad-simple-viewer と cad-editor のアップグレード'
 この変更を含むリリース以降（対応する `@mlightcad/data-model` も必要）、`PICKBOX` はオブジェクト選択ターゲットの**全高**（ピクセル）を表し、AutoCAD と同じ意味です（半分サイズではありません）。既定値は **10** から AutoCAD の **3** に変わります（範囲 **0–50**）。オプションダイアログのプレビュー、十字カーソルのピックボックス、ピックヒット半径（`selectionBoxSize` = `PICKBOX / 2`）はすべてこの値に従います。以前の半分サイズ解釈で大きな `PICKBOX` を保存していた場合は、アップグレード後に再調整してください。
 :::
 
+::: info 画面移動／オービットの既定は全詳細表示
+この変更を含むリリース以降、**`AcApSettings.navigationQuality`** の既定値は **`quality`** です（以前は `performance`）。中ボタンドラッグ中も全詳細を保持します。パフォーマンス／バランスは操作中にそれぞれ 6 / 3 ピクセル未満のオブジェクトを非表示にします。オプション → 表示 とステータスバーの Orbit メニューは同じ三段階制御を共有します。
+
+以前の常時間引き既定に依存していたホスト:
+
+- `AcApSettingManager.instance` に初めてアクセスする前に `configure({ defaults: { navigationQuality: 'performance' } })` を呼び出してください。
+- プレビュー版の `isNavigationLodEnabled` を使っていた場合は削除してください。保存済みの値は読み込み時に除去されます。
+:::
+
 ## 1.9.0: ナビゲーションと UCS の設定
 
-このリリースでは、設定 `AcApSettings.navigationQuality` と、`AcApSettingManager.configure({ defaults })` によるホスト既定値を追加します。既存のホストで移行は不要です。組み込みの既定値が自動的に適用され、ユーザー設定はホスト既定値より優先されます。`AcTrView2d` の新しいフリー オービット メソッドも追加 API です。`AcApSettingManager.instance` に初めてアクセスする前にホスト既定値を設定してください。
+このリリースでは、設定 `AcApSettings.navigationQuality` と、`AcApSettingManager.configure({ defaults })` によるホスト既定値を追加します。既存のホストで移行は不要です。組み込みの既定値が自動的に適用され、ユーザー設定はホスト既定値より優先されます。`AcTrView2d` の新しいフリー オービット メソッドも追加 API です。`AcApSettingManager.instance` に初めてアクセスする前にホスト既定値を設定してください。後続の既定値変更については、上記の **画面移動／オービットの既定は全詳細表示** も参照してください。
 
 ::: info プラグイン UI は `AcApUiRegistry` から提供
 この変更を含むリリース以降、プラグインに属するリボン グループ、ファイル → 書き出し、シンプル UI のツールバー ボタン、パレット タブは、そのプラグインの `/register` モジュールが **`AcApUiRegistry`** に宣言します。ホストは登録されたものだけを描画します。インストールされていないパッケージの UI は出ません。

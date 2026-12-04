@@ -26,6 +26,10 @@ import {
 } from '@mlightcad/data-model'
 import { BUILTIN_HIGHLIGHT_SELECT_COLOR } from '@mlightcad/three-renderer'
 
+import {
+  type AcApNavigationQuality,
+  AcApSettingManager
+} from '../app/AcApSettingManager.js'
 import { resolveSelectionEffectColor } from '../editor/global/AcEdSelectionEffectColor.js'
 import { isLightColorTheme } from '../editor/global/AcEdUiColor.js'
 import { AcApI18n } from '../i18n/index.js'
@@ -109,6 +113,7 @@ interface OptionsDraft {
   colorTheme: ThemeValue
   layoutTab: boolean
   cursorSize: number
+  navigationQuality: AcApNavigationQuality
   pickbox: number
   gripSize: number
   selectionEffectColor: number
@@ -146,6 +151,7 @@ function readDraft(database: AcDbDatabase): OptionsDraft {
       AcDbSystemVariables.CURSORSIZE,
       ACDB_CURSORSIZE_DEFAULT
     ),
+    navigationQuality: AcApSettingManager.instance.get('navigationQuality'),
     pickbox: readNumber(
       database,
       AcDbSystemVariables.PICKBOX,
@@ -314,10 +320,35 @@ export class AcUiOptionsDialog extends AcUiDialog {
     })
     crosshairSection.body.append(crosshair.root)
 
+    const navigationSection = acuiFormSection(t('navigationPerformance'))
+    const navigationQuality = acuiFormSelect<AcApNavigationQuality>({
+      label: t('navigationQuality'),
+      value: this.draft.navigationQuality,
+      options: [
+        {
+          value: 'performance',
+          label: t('navigationQualityPerformance')
+        },
+        {
+          value: 'balanced',
+          label: t('navigationQualityBalanced')
+        },
+        {
+          value: 'quality',
+          label: t('navigationQualityQuality')
+        }
+      ],
+      onChange: value => {
+        this.draft.navigationQuality = value
+      }
+    })
+    navigationSection.body.append(navigationQuality.root)
+
     return acuiFormStack(
       windowSection.root,
       layoutSection.root,
-      crosshairSection.root
+      crosshairSection.root,
+      navigationSection.root
     )
   }
 
@@ -469,6 +500,12 @@ export class AcUiOptionsDialog extends AcUiDialog {
     }
     if (next.cursorSize !== this.appliedSnapshot.cursorSize) {
       manager.setVar(AcDbSystemVariables.CURSORSIZE, next.cursorSize, db)
+    }
+    if (next.navigationQuality !== this.appliedSnapshot.navigationQuality) {
+      AcApSettingManager.instance.set(
+        'navigationQuality',
+        next.navigationQuality
+      )
     }
     if (next.pickbox !== this.appliedSnapshot.pickbox) {
       manager.setVar(AcDbSystemVariables.PICKBOX, next.pickbox, db)
