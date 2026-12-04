@@ -31,4 +31,5 @@ Bu bölüm, kullanıcıların MLightCAD'ı kendi web uygulamanıza nasıl gömec
 - [Birden Fazla Depo Değişikliğiyle Hata Ayıklama](./debugging-with-multiple-repo-changes)
 - [Tianzheng DWG Çizimlerini Destekleme](./supporting-tianzheng-dwg-drawings)
 - [Bulut DWG Web Görüntüleyici Oluşturma (Ön İşleme + Statik Barındırma)](./cloud-dwg-web-viewer)
-- [cad-simple-viewer ve cad-editor Yükseltme](./upgrade-guide)
+- [Sürüme Göre Yükseltme Değişiklikleri](./upgrade-notes)
+- [cad-simple-viewer ve cad-editor senkron yükseltme](./upgrade-guide)

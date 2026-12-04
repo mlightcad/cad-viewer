@@ -39,7 +39,7 @@ title: "الإضافات المدمجة"
 
 جميع العناصر مستقلة عن إطار العمل (DOM عادي). تطبيق Vue الكامل `cad-editor` لديه واجهة Element Plus خاصة به ولا يحتاج هذه الإضافة؛ استخدم `cad-simple-ui-plugin` عندما تبني على `cad-simple-viewer` مباشرة.
 
-→ **الاستخدام والترحيل منذ 1.8.0:** [دليل الترقية](./upgrade-guide)
+→ **الاستخدام والترحيل منذ 1.8.0:** [دليل الترقية](./upgrade-notes)
 
 ::: tip منذ 1.8.0 — دُمج في `cad-simple-viewer`
 بدءًا من **1.8.0**، أُزيلت حزمة npm المنفصلة **`@mlightcad/cad-simple-ui-plugin`**. شريط الأدوات وعلامات الإرساء ومضيف اللوحة نفسها موجودة الآن داخل **`@mlightcad/cad-simple-viewer`** (بدون مسار فرعي `/simple-ui`).
@@ -58,7 +58,7 @@ AcApDocManager.createInstance({
 // للتعطيل: simpleUi: false
 ```
 
-راجع [دليل الترقية](./upgrade-guide) للترحيل الكامل.
+راجع [دليل الترقية](./upgrade-notes) للترحيل الكامل.
 :::
 
 ### `@mlightcad/cad-agent-plugin` — مساعد الرسم بالذكاء الاصطناعي
@@ -101,7 +101,7 @@ AcApDocManager.createInstance({
 |------|-------|
 | الأمر | `chtml` (نافذة حوار في `cad-editor`)، `-chtml` (سطر الأوامر عبر `cad-simple-viewer-cli`) |
 | إعداد إضافي | `htmlViewerRuntimeUrl` على `AcApDocManager.createInstance()` — عنوان URL إلى `viewer-runtime.iife.js` (انسخه من `dist/` في الحزمة) |
-| واجهة عامة | `registerLazyHtmlPlugin`، `createHtmlPlugin`، `AcApHtmlConvertor`، `acexHtmlPackHtml`، أنواع اللقطات (`acexHtml*` / `AcExHtml*` من **1.8.0**؛ انظر [دليل الترقية](./upgrade-guide.md)) |
+| واجهة عامة | `registerLazyHtmlPlugin`، `createHtmlPlugin`، `AcApHtmlConvertor`، `acexHtmlPackHtml`، أنواع اللقطات (`acexHtml*` / `AcExHtml*` من **1.8.0**؛ انظر [دليل الترقية](./upgrade-notes.md)) |
 
 → **مخرجات البناء والتكامل:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin/README.md)
 → **واجهة سطر أوامر headless تستخدم خط المعالجة نفسه:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli/README.md)
@@ -117,7 +117,7 @@ AcApDocManager.createInstance({
 
 → **مخرجات البناء والتكامل:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin/README.md)
 → **مصدّر Node بلا واجهة (نفس النواة):** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter/README.md)
-→ **ملاحظات ترقية 1.8.0:** [دليل الترقية](./upgrade-guide.md)
+→ **ملاحظات ترقية 1.8.0:** [دليل الترقية](./upgrade-notes.md)
 
 ### SVG (`@mlightcad/cad-svg-plugin`)
 

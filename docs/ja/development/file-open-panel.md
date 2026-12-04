@@ -166,4 +166,4 @@ session と landing の両方が `AcUiFileOpenPanel` をマウントします:
 - [Vue コンポーネントの統合](./integrate-cad-viewer-component) — `MlCadViewer`
 - [組み込みプラグイン](./built-in-plugins) — OneDrive / Google Drive パッケージ
 - [ローカライゼーション](./localization) — `main.dataSource.*` 文字列
-- [アップグレード](./upgrade-guide) — 1.8.0 の `/file-open-panel` と `/locale` サブパス
+- [アップグレード](./upgrade-notes) — 1.8.0 の `/file-open-panel` と `/locale` サブパス

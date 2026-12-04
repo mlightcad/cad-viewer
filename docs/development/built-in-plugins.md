@@ -58,7 +58,7 @@ AcApDocManager.createInstance({
 // Opt out: simpleUi: false
 ```
 
-See the [upgrade guide](./upgrade-guide) for the full migration from `@mlightcad/cad-simple-ui-plugin`.
+See the [upgrade guide](./upgrade-notes) for the full migration from `@mlightcad/cad-simple-ui-plugin`.
 :::
 
 ### `@mlightcad/cad-agent-plugin` — AI drawing assistant
@@ -101,7 +101,7 @@ One-file **offline viewer** for sharing and archiving — the exported HTML embe
 |------|-------|
 | Command | `chtml` (dialog in `cad-editor`), `-chtml` (command-line via `cad-simple-viewer-cli`) |
 | Extra config | `htmlViewerRuntimeUrl` on `AcApDocManager.createInstance()` — URL to `viewer-runtime.iife.js` (copy from package `dist/`) |
-| Public API | `registerLazyHtmlPlugin`, `createHtmlPlugin`, `AcApHtmlConvertor`, `acexHtmlPackHtml`, snapshot types (`acexHtml*` / `AcExHtml*` from **1.8.0**; see [upgrade guide](./upgrade-guide.md)) |
+| Public API | `registerLazyHtmlPlugin`, `createHtmlPlugin`, `AcApHtmlConvertor`, `acexHtmlPackHtml`, snapshot types (`acexHtml*` / `AcExHtml*` from **1.8.0**; see [upgrade guide](./upgrade-notes.md)) |
 
 → **Build output and integration:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin/README.md)
 → **Headless CLI using the same pipeline:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli/README.md)
@@ -117,7 +117,7 @@ One-file **offline viewer** for sharing and archiving — the exported HTML embe
 
 → **Build output and integration:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin/README.md)
 → **Headless Node exporter (same core):** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter/README.md)
-→ **1.8.0 upgrade notes:** [upgrade guide](./upgrade-guide.md)
+→ **1.8.0 upgrade notes:** [upgrade guide](./upgrade-notes.md)
 
 ### SVG (`@mlightcad/cad-svg-plugin`)
 
@@ -141,7 +141,7 @@ One-file **offline viewer** for sharing and archiving — the exported HTML embe
 | Supported subset | `line`, `polyline`/`polygon`/`rect`, `circle`, `ellipse` (approx), `path`, `text`, `g` + transforms |
 
 → **Build output and integration:** [packages/cad-svg-converter/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-svg-converter/README.md)
-→ **1.8.0 upgrade notes:** [upgrade guide](./upgrade-guide.md)
+→ **1.8.0 upgrade notes:** [upgrade guide](./upgrade-notes.md)
 
 ---
 

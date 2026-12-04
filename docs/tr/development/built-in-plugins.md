@@ -39,7 +39,7 @@ Komutla tetiklenen tüm eklentiler **tembel yüklenir**: başlangıçta küçük
 
 Tüm bileşenler çerçeveden bağımsızdır (saf DOM). Tam Vue `cad-editor` uygulamasının kendi Element Plus arayüzü vardır ve bu eklentiyi gerektirmez; doğrudan `cad-simple-viewer` üzerine geliştirme yapıyorsanız `cad-simple-ui-plugin` kullanın.
 
-→ **1.8.0 sonrası kullanım ve geçiş:** [yükseltme kılavuzu](./upgrade-guide)
+→ **1.8.0 sonrası kullanım ve geçiş:** [yükseltme kılavuzu](./upgrade-notes)
 
 ::: tip 1.8.0’dan itibaren — `cad-simple-viewer` içine alındı
 **1.8.0**’dan itibaren ayrı npm paketi **`@mlightcad/cad-simple-ui-plugin` kaldırıldı**. Aynı araç çubuğu / dock sekmeleri / palet host’u artık **`@mlightcad/cad-simple-viewer`** içinde `@mlightcad/cad-simple-viewer` (`/simple-ui` alt yolu yok) olarak bulunur.
@@ -58,7 +58,7 @@ AcApDocManager.createInstance({
 // Kapatmak için: simpleUi: false
 ```
 
-Tam geçiş için [yükseltme kılavuzuna](./upgrade-guide) bakın.
+Tam geçiş için [yükseltme kılavuzuna](./upgrade-notes) bakın.
 :::
 
 ### `@mlightcad/cad-agent-plugin` — Yapay zekâ çizim asistanı
@@ -101,7 +101,7 @@ Paylaşım ve arşivleme için tek dosyalık **çevrimdışı görüntüleyici**
 |------|-------|
 | Komut | `chtml` (`cad-editor` içinde iletişim kutusu), `-chtml` (`cad-simple-viewer-cli` üzerinden komut satırı) |
 | Ek yapılandırma | `AcApDocManager.createInstance()` üzerinde `htmlViewerRuntimeUrl` — `viewer-runtime.iife.js` dosyasının URL'si (paketin `dist/` dizininden kopyalayın) |
-| Genel API | `registerLazyHtmlPlugin`, `createHtmlPlugin`, `AcApHtmlConvertor`, `acexHtmlPackHtml`, anlık görüntü tipleri (`acexHtml*` / `AcExHtml*` **1.8.0**’dan itibaren; [yükseltme kılavuzuna](./upgrade-guide.md) bakın) |
+| Genel API | `registerLazyHtmlPlugin`, `createHtmlPlugin`, `AcApHtmlConvertor`, `acexHtmlPackHtml`, anlık görüntü tipleri (`acexHtml*` / `AcExHtml*` **1.8.0**’dan itibaren; [yükseltme kılavuzuna](./upgrade-notes.md) bakın) |
 
 → **Derleme çıktısı ve entegrasyon:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin/README.md)
 → **Aynı hattı kullanan headless CLI:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli/README.md)
@@ -117,7 +117,7 @@ Paylaşım ve arşivleme için tek dosyalık **çevrimdışı görüntüleyici**
 
 → **Derleme çıktısı ve entegrasyon:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin/README.md)
 → **Başsız Node dışa aktarıcı (aynı çekirdek):** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter/README.md)
-→ **1.8.0 yükseltme notları:** [yükseltme kılavuzu](./upgrade-guide.md)
+→ **1.8.0 yükseltme notları:** [yükseltme kılavuzu](./upgrade-notes.md)
 
 ### SVG (`@mlightcad/cad-svg-plugin`)
 

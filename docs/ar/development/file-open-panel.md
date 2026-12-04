@@ -166,4 +166,4 @@ session وlanding يثبتان `AcUiFileOpenPanel`:
 - [دمج مكوّن Vue](./integrate-cad-viewer-component) — `MlCadViewer`
 - [الإضافات المدمجة](./built-in-plugins) — حزم OneDrive / Google Drive
 - [الترجمة](./localization) — سلاسل `main.dataSource.*`
-- [الترقية](./upgrade-guide) — المسارات الفرعية `/file-open-panel` و`/locale` في 1.8.0
+- [الترقية](./upgrade-notes) — المسارات الفرعية `/file-open-panel` و`/locale` في 1.8.0

@@ -39,7 +39,7 @@ MLightCAD 随附一组官方插件。每个插件专注于一项职责 —— UI
 
 所有组件都是框架无关的（纯 DOM）。完整 Vue 版 `cad-editor` 应用有自己的 Element Plus UI，不需要此插件；当你直接基于 `cad-simple-viewer` 构建时使用 `cad-simple-ui-plugin`。
 
-→ **1.8.0 起的用法与迁移：** [升级指南](./upgrade-guide)
+→ **1.8.0 起的用法与迁移：** [版本升级变更记录](./upgrade-notes)
 
 ::: tip 自 1.8.0 起 — 已并入 `cad-simple-viewer`
 从 **1.8.0** 起，独立 npm 包 **`@mlightcad/cad-simple-ui-plugin` 已移除**。相同的工具栏 / 停靠标签 / 选项板宿主现位于 **`@mlightcad/cad-simple-viewer`** （无 `/simple-ui` 子路径）。
@@ -58,7 +58,7 @@ AcApDocManager.createInstance({
 // 关闭：simpleUi: false
 ```
 
-完整迁移说明见[升级指南](./upgrade-guide)。
+完整迁移说明见[版本升级变更记录](./upgrade-notes)。
 :::
 
 ### `@mlightcad/cad-agent-plugin` — AI 绘图助手
@@ -101,7 +101,7 @@ AcApDocManager.createInstance({
 |------|-------|
 | 命令 | `chtml`（`cad-editor` 中为对话框）、`-chtml`（通过 `cad-simple-viewer-cli` 的命令行） |
 | 额外配置 | `AcApDocManager.createInstance()` 上的 `htmlViewerRuntimeUrl` — `viewer-runtime.iife.js` 的 URL（从包的 `dist/` 复制） |
-| 公开 API | `registerLazyHtmlPlugin`、`createHtmlPlugin`、`AcApHtmlConvertor`、`acexHtmlPackHtml`、快照类型（`acexHtml*` / `AcExHtml*` 自 **1.8.0**；见[升级指南](./upgrade-guide.md)） |
+| 公开 API | `registerLazyHtmlPlugin`、`createHtmlPlugin`、`AcApHtmlConvertor`、`acexHtmlPackHtml`、快照类型（`acexHtml*` / `AcExHtml*` 自 **1.8.0**；见[版本升级变更记录](./upgrade-notes.md)） |
 
 → **构建产物与集成：** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin/README.md)
 → **使用相同管线的无头 CLI：** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli/README.md)
@@ -117,7 +117,7 @@ AcApDocManager.createInstance({
 
 → **构建产物与集成：** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin/README.md)
 → **无头 Node 导出器（同一核心）：** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter/README.md)
-→ **1.8.0 升级说明：** [升级指南](./upgrade-guide.md)
+→ **1.8.0 升级说明：** [版本升级变更记录](./upgrade-notes.md)
 
 ### SVG（`@mlightcad/cad-svg-plugin`）
 

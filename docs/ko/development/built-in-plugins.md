@@ -39,7 +39,7 @@ MLightCAD는 일련의 공식 플러그인을 제공합니다. 각 플러그인�
 
 모든 위젯은 프레임워크에 종속되지 않습니다(순수 DOM). 완전한 Vue `cad-editor` 앱은 자체 Element Plus UI를 갖고 있어 이 플러그인이 필요하지 않습니다. `cad-simple-viewer`를 직접 기반으로 빌드할 때 `cad-simple-ui-plugin`을 사용하십시오.
 
-→ **1.8.0 이후 사용법과 마이그레이션:** [업그레이드 가이드](./upgrade-guide)
+→ **1.8.0 이후 사용법과 마이그레이션:** [업그레이드 가이드](./upgrade-notes)
 
 ::: tip 1.8.0부터 — `cad-simple-viewer`로 통합
 **1.8.0**부터 별도 npm 패키지 **`@mlightcad/cad-simple-ui-plugin`이 제거**됩니다. 동일한 툴바 / 도크 탭 / 팔레트 호스트는 **`@mlightcad/cad-simple-viewer`**의 `@mlightcad/cad-simple-viewer`에 있습니다.
@@ -58,7 +58,7 @@ AcApDocManager.createInstance({
 // 끄기: simpleUi: false
 ```
 
-전체 마이그레이션은 [업그레이드 가이드](./upgrade-guide)를 참고하세요.
+전체 마이그레이션은 [업그레이드 가이드](./upgrade-notes)를 참고하세요.
 :::
 
 ### `@mlightcad/cad-agent-plugin` — AI 도면 어시스턴트
@@ -101,7 +101,7 @@ AcApDocManager.createInstance({
 |------|-------|
 | 명령 | `chtml`(`cad-editor`의 대화상자), `-chtml`(`cad-simple-viewer-cli`를 통한 명령줄) |
 | 추가 구성 | `AcApDocManager.createInstance()`의 `htmlViewerRuntimeUrl` — `viewer-runtime.iife.js` URL(패키지 `dist/`에서 복사) |
-| 공개 API | `registerLazyHtmlPlugin`, `createHtmlPlugin`, `AcApHtmlConvertor`, `acexHtmlPackHtml`, 스냅샷 타입(`acexHtml*` / `AcExHtml*`는 **1.8.0**부터; [업그레이드 가이드](./upgrade-guide.md) 참조) |
+| 공개 API | `registerLazyHtmlPlugin`, `createHtmlPlugin`, `AcApHtmlConvertor`, `acexHtmlPackHtml`, 스냅샷 타입(`acexHtml*` / `AcExHtml*`는 **1.8.0**부터; [업그레이드 가이드](./upgrade-notes.md) 참조) |
 
 → **빌드 출력 및 통합:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin/README.md)
 → **동일한 파이프라인을 사용하는 헤드리스 CLI:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli/README.md)
@@ -117,7 +117,7 @@ AcApDocManager.createInstance({
 
 → **빌드 출력 및 통합:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin/README.md)
 → **헤드리스 Node 내보내기(동일 코어):** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter/README.md)
-→ **1.8.0 업그레이드 참고:** [업그레이드 가이드](./upgrade-guide.md)
+→ **1.8.0 업그레이드 참고:** [업그레이드 가이드](./upgrade-notes.md)
 
 ### SVG(`@mlightcad/cad-svg-plugin`)
 

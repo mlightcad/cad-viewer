@@ -31,4 +31,5 @@ title: "دليل التطوير"
 - [تصحيح الأخطاء مع تغييرات متعددة للمستودعات](./debugging-with-multiple-repo-changes)
 - [دعم رسومات Tianzheng DWG](./supporting-tianzheng-dwg-drawings)
 - [إنشاء عارض ويب سحابي لملفات DWG (العرض المسبق + الاستضافة الثابتة)](./cloud-dwg-web-viewer)
-- [ترقية cad-simple-viewer و cad-editor](./upgrade-guide)
+- [سجل تغييرات الترقية حسب الإصدار](./upgrade-notes)
+- [ترقية cad-simple-viewer و cad-editor بشكل متزامن](./upgrade-guide)

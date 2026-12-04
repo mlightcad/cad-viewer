@@ -194,6 +194,14 @@ function developmentSidebar(prefix: string, labels: Record<string, string>) {
           text: labels.cloudViewer,
           link: `${prefix}/development/cloud-dwg-web-viewer`
         },
+        ...(labels.upgradeNotes
+          ? [
+              {
+                text: labels.upgradeNotes,
+                link: `${prefix}/development/upgrade-notes`
+              }
+            ]
+          : []),
         { text: labels.upgrade, link: `${prefix}/development/upgrade-guide` }
       ]
     }
@@ -424,7 +432,8 @@ export default withMermaid({
               debugging: '多仓库联合调试',
               tianzheng: '支持天正 DWG 图纸',
               cloudViewer: '构建云端 DWG Web 查看器',
-              upgrade: '升级 cad-simple-viewer 和 cad-editor'
+              upgradeNotes: '版本升级变更记录',
+              upgrade: '同步升级 cad-simple-viewer 和 cad-editor'
             })
           }
         }
@@ -511,7 +520,8 @@ export default withMermaid({
               debugging: 'Debugging with Multiple Repo Changes',
               tianzheng: 'Supporting Tianzheng DWG Drawings',
               cloudViewer: 'Build a Cloud DWG Web Viewer',
-              upgrade: 'Upgrading cad-simple-viewer and cad-editor'
+              upgradeNotes: 'Release Upgrade Notes',
+              upgrade: 'Upgrading cad-simple-viewer and cad-editor in sync'
             })
           }
         }
@@ -598,7 +608,8 @@ export default withMermaid({
               debugging: '複数リポジトリでのデバッグ',
               tianzheng: '天正 DWG 図面のサポート',
               cloudViewer: 'クラウド DWG Web ビューアの構築',
-              upgrade: 'cad-simple-viewer と cad-editor のアップグレード'
+              upgradeNotes: 'リリース別アップグレード変更履歴',
+              upgrade: 'cad-simple-viewer と cad-editor の同期アップグレード'
             })
           }
         }
@@ -685,7 +696,8 @@ export default withMermaid({
               debugging: '다중 저장소 디버깅',
               tianzheng: '톈정(Tianzheng) DWG 도면 지원',
               cloudViewer: '클라우드 DWG 웹 뷰어 구축',
-              upgrade: 'cad-simple-viewer 및 cad-editor 업그레이드'
+              upgradeNotes: '릴리스별 업그레이드 변경 기록',
+              upgrade: 'cad-simple-viewer와 cad-editor 동기화 업그레이드'
             })
           }
         }
@@ -773,7 +785,8 @@ export default withMermaid({
               debugging: 'تصحيح الأخطاء مع تغييرات متعددة للمستودعات',
               tianzheng: 'دعم رسومات Tianzheng DWG',
               cloudViewer: 'إنشاء عارض ويب سحابي لملفات DWG',
-              upgrade: 'ترقية cad-simple-viewer و cad-editor'
+              upgradeNotes: 'سجل تغييرات الترقية حسب الإصدار',
+              upgrade: 'ترقية cad-simple-viewer و cad-editor بشكل متزامن'
             })
           }
         }
@@ -861,7 +874,8 @@ export default withMermaid({
               debugging: 'Ladění se změnami ve více repozitářích',
               tianzheng: 'Podpora výkresů Tianzheng DWG',
               cloudViewer: 'Vytvoření cloudového webového prohlížeče DWG',
-              upgrade: 'Upgrade cad-simple-viewer a cad-editor'
+              upgradeNotes: 'Poznámky k upgradu podle verzí',
+              upgrade: 'Synchronizovaný upgrade cad-simple-viewer a cad-editor'
             })
           }
         }
@@ -950,7 +964,8 @@ export default withMermaid({
               debugging: 'Birden Fazla Depo Değişikliğiyle Hata Ayıklama',
               tianzheng: 'Tianzheng DWG Çizimlerini Destekleme',
               cloudViewer: 'Bulut DWG Web Görüntüleyici Oluşturma',
-              upgrade: 'cad-simple-viewer ve cad-editor Yükseltme'
+              upgradeNotes: 'Sürüme Göre Yükseltme Değişiklikleri',
+              upgrade: 'cad-simple-viewer ve cad-editor senkron yükseltme'
             })
           }
         }

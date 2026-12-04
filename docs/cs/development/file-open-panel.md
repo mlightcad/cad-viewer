@@ -166,4 +166,4 @@ Pokročilí hostitelé s vlastním zapojením `onDataSourceAction` / `onResult` 
 - [Integrace Vue komponenty](./integrate-cad-viewer-component) — `MlCadViewer`
 - [Vestavěné pluginy](./built-in-plugins) — balíčky OneDrive / Google Drive
 - [Lokalizace](./localization) — řetězce `main.dataSource.*`
-- [Upgrade](./upgrade-guide) — podcesty `/file-open-panel` a `/locale` v 1.8.0
+- [Upgrade](./upgrade-notes) — podcesty `/file-open-panel` a `/locale` v 1.8.0
