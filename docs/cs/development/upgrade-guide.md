@@ -6,9 +6,22 @@ title: 'Upgrade cad-simple-viewer a cad-editor'
 
 Tato příručka vysvětluje, jak bezpečně upgradovat `@mlightcad/cad-simple-viewer` a `@mlightcad/cad-editor` — proč je nelze navyšovat izolovaně, které související balíčky se musí posunout společně a jaké existují dva spolehlivé způsoby, jak pro dané vydání určit správnou kompatibilní sadu verzí.
 
+::: info `PICKBOX` odpovídá významu výšky v AutoCADu
+Od vydání s touto změnou (a odpovídajícího `@mlightcad/data-model`) je `PICKBOX` **plná** výška cíle výběru objektů v pixelech — stejný význam jako v AutoCADu, nikoli poloviční velikost. Výchozí hodnota se mění z **10** na AutoCADovských **3** (rozsah **0–50**). Náhled v dialogu Možnosti, pickbox křížového kurzoru i poloměr zásahu výběru (`selectionBoxSize` = `PICKBOX / 2`) se řídí touto hodnotou. Pokud jste dříve uložili velké `PICKBOX` podle starého významu poloviční velikosti, po upgradu jej znovu nastavte.
+:::
+
+::: info Výchozí kvalita posunu/orbitu je plný detail
+Od vydání s touto změnou je výchozí hodnota **`AcApSettings.navigationQuality`** **`quality`** (dříve `performance`), aby posun prostředním tlačítkem zachoval všechny detaily. Výkon / Vyvážené stále skryjí objekty menší než 6 / 3 pixely během gesta. Možnosti → Zobrazení a nabídka Orbit ve stavovém řádku sdílejí stejné tříúrovňové ovládání.
+
+Hostitelé závislí na dřívějším výchozím vždy zapnutém zjednodušení:
+
+- Před prvním přístupem k `AcApSettingManager.instance` volejte `configure({ defaults: { navigationQuality: 'performance' } })`.
+- Pokud jste používali krátkodobé `isNavigationLodEnabled`, odstraňte je; uložené hodnoty se při načtení smažou.
+:::
+
 ## 1.9.0: Předvolby navigace a USS
 
-Toto vydání přidává předvolbu `AcApSettings.navigationQuality` a možnost zadat výchozí hodnoty hostitele pomocí `AcApSettingManager.configure({ defaults })`. Stávající hostitelé nemusí nic migrovat: automaticky se použijí vestavěné výchozí hodnoty, uživatelské předvolby mají přednost před výchozími hodnotami hostitele a nové metody volného orbitu v `AcTrView2d` jsou pouze doplňkové. Výchozí hodnoty hostitele nastavte před prvním přístupem k `AcApSettingManager.instance`.
+Toto vydání přidává předvolbu `AcApSettings.navigationQuality` a možnost zadat výchozí hodnoty hostitele pomocí `AcApSettingManager.configure({ defaults })`. Stávající hostitelé nemusí nic migrovat: automaticky se použijí vestavěné výchozí hodnoty, uživatelské předvolby mají přednost před výchozími hodnotami hostitele a nové metody volného orbitu v `AcTrView2d` jsou pouze doplňkové. Výchozí hodnoty hostitele nastavte před prvním přístupem k `AcApSettingManager.instance`. Viz také poznámku **Výchozí kvalita posunu/orbitu je plný detail** výše k pozdější změně výchozí hodnoty.
 
 Vydání přidává také `AcApSettings.mouseBindings`. Vestavěná gesta zachovávají dosavadní ovládání. Kód vytvářející úplný objekt `AcApSettings` musí přidat `mouseBindings`, například `mouseBindings: acapDefaultMouseBindings()`; při použití `Partial<AcApSettings>` není změna nutná. Hostitel může částečné výchozí hodnoty před předáním do `configure` ověřit pomocí `acapResolveMouseBindings`. Uložené nastavení myši má přednost před hodnotami hostitele; obnovením vestavěných hodnot a uložením dialogu se tyto hodnoty stanou uživatelskou předvolbou.
 

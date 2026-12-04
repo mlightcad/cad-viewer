@@ -6,9 +6,22 @@ title: '升级 cad-simple-viewer 和 cad-editor'
 
 本指南介绍如何安全地升级 `@mlightcad/cad-simple-viewer` 和 `@mlightcad/cad-editor`——为什么它们不能单独升级、哪些相关包必须一起迁移，以及两种可靠的方法来确定任意给定版本的正确兼容版本集。
 
+::: info `PICKBOX` 与 AutoCAD 的高度语义对齐
+从包含此变更的版本开始（并需匹配的 `@mlightcad/data-model`），`PICKBOX` 表示对象选择目标框的**完整高度**（像素），与 AutoCAD 含义一致，不再是半尺寸。默认值由 **10** 改为 AutoCAD 的 **3**（范围 **0–50**）。选项对话框预览、十字光标拾取框以及拾取命中半径（`selectionBoxSize` = `PICKBOX / 2`）均按该值生效。若你此前按旧的半尺寸语义保存了较大的 `PICKBOX`，升级后请重新调整。
+:::
+
+::: info 平移/环视默认保留全部细节
+从包含此变更的版本开始，**`AcApSettings.navigationQuality`** 默认值为 **`quality`**（此前为 `performance`），以便中键平移时保留全部细节。性能优先 / 均衡仍会在手势期间分别隐藏小于 6 / 3 像素的对象。选项 → 显示 与状态栏 Orbit 菜单共用同一套三档控制。
+
+若宿主依赖旧的默认始终剔除行为：
+
+- 在首次访问 `AcApSettingManager.instance` 前调用 `configure({ defaults: { navigationQuality: 'performance' } })`。
+- 若曾采用预览版中的 `isNavigationLodEnabled`，请删除相关用法；本地已存值会在加载时清除。
+:::
+
 ## 1.9.0：导航与 UCS 偏好设置
 
-此版本新增设置 `AcApSettings.navigationQuality`，并支持通过 `AcApSettingManager.configure({ defaults })` 指定宿主默认值。现有宿主无需迁移：系统会自动应用内置默认值，用户偏好优先于宿主默认值；`AcTrView2d` 的自由环绕方法为增量 API。请在首次访问 `AcApSettingManager.instance` 前配置宿主默认值。
+此版本新增设置 `AcApSettings.navigationQuality`，并支持通过 `AcApSettingManager.configure({ defaults })` 指定宿主默认值。现有宿主无需迁移：系统会自动应用内置默认值，用户偏好优先于宿主默认值；`AcTrView2d` 的自由环绕方法为增量 API。请在首次访问 `AcApSettingManager.instance` 前配置宿主默认值。另见上文 **平移/环视默认保留全部细节** 关于后续默认值变更的说明。
 
 此版本还新增 `AcApSettings.mouseBindings`。内置手势保留原有操作。构造完整 `AcApSettings` 对象的代码必须添加 `mouseBindings`，例如 `mouseBindings: acapDefaultMouseBindings()`；使用 `Partial<AcApSettings>` 的代码无需更改。宿主可使用 `acapResolveMouseBindings` 校验部分默认设置，再传给 `configure`。保存的鼠标偏好优先于宿主默认值；在对话框中恢复内置默认值并保存后，它们会成为用户偏好。
 

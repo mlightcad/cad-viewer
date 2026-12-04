@@ -6,9 +6,22 @@ title: 'cad-simple-viewer 및 cad-editor 업그레이드'
 
 이 가이드는 `@mlightcad/cad-simple-viewer`와 `@mlightcad/cad-editor`를 안전하게 업그레이드하는 방법을 설명합니다. 즉, 왜 이들을 개별적으로 올릴 수 없는지, 어떤 관련 패키지가 함께 이동해야 하는지, 그리고 주어진 릴리스에 대해 올바른 호환 버전 집합을 확인하는 두 가지 신뢰할 수 있는 방법을 다룹니다.
 
+::: info `PICKBOX`가 AutoCAD 높이 의미에 맞춰집니다
+이 변경이 포함된 릴리스부터(일치하는 `@mlightcad/data-model` 필요) `PICKBOX`는 객체 선택 대상의**전체 높이**(픽셀)이며 AutoCAD와 같은 의미입니다(절반 크기가 아님). 기본값은 **10**에서 AutoCAD의 **3**으로 바뀝니다(범위 **0–50**). 옵션 대화 상자 미리 보기, 십자선 픽박스, 픽 히트 반경(`selectionBoxSize` = `PICKBOX / 2`)이 모두 이 값을 따릅니다. 이전 절반 크기 해석으로 큰 `PICKBOX`를 저장했다면 업그레이드 후 다시 조정하세요.
+:::
+
+::: info 초점이동/궤도의 기본값은 전체 세부 표시
+이 변경이 포함된 릴리스부터 **`AcApSettings.navigationQuality`** 기본값은 **`quality`**입니다(이전 `performance`). 가운데 단추로 패닝할 때 모든 세부 사항이 유지됩니다. 성능 우선 / 균형은 제스처 중에 각각 6 / 3픽셀 미만 객체를 숨깁니다. 옵션 → 표시와 상태 표시줄 Orbit 메뉴가 동일한 3단 제어를 공유합니다.
+
+이전처럼 항상 간략화에 의존하던 호스트:
+
+- `AcApSettingManager.instance`에 처음 접근하기 전에 `configure({ defaults: { navigationQuality: 'performance' } })`를 호출하세요.
+- 미리보기 빌드의 `isNavigationLodEnabled`를 썼다면 제거하세요. 저장된 값은 로드 시 제거됩니다.
+:::
+
 ## 1.9.0: 탐색 및 UCS 기본 설정
 
-이번 릴리스에는 `AcApSettings.navigationQuality` 설정과 `AcApSettingManager.configure({ defaults })`를 통한 호스트 기본값이 추가됩니다. 기존 호스트는 마이그레이션할 필요가 없습니다. 내장 기본값이 자동 적용되고 사용자 설정이 호스트 기본값보다 우선하며 `AcTrView2d`의 새 자유 궤도 메서드는 추가 API입니다. `AcApSettingManager.instance`에 처음 접근하기 전에 호스트 기본값을 구성하세요.
+이번 릴리스에는 `AcApSettings.navigationQuality` 설정과 `AcApSettingManager.configure({ defaults })`를 통한 호스트 기본값이 추가됩니다. 기존 호스트는 마이그레이션할 필요가 없습니다. 내장 기본값이 자동 적용되고 사용자 설정이 호스트 기본값보다 우선하며 `AcTrView2d`의 새 자유 궤도 메서드는 추가 API입니다. `AcApSettingManager.instance`에 처음 접근하기 전에 호스트 기본값을 구성하세요. 이후 기본값 변경은 위의 **초점이동/궤도의 기본값은 전체 세부 표시**도 참고하세요.
 
 이 릴리스에는 `AcApSettings.mouseBindings`도 추가됩니다. 내장 제스처는 기존 조작을 유지합니다. 완전한 `AcApSettings` 객체를 만드는 코드에는 예를 들어 `mouseBindings: acapDefaultMouseBindings()`처럼 `mouseBindings`를 추가해야 합니다. `Partial<AcApSettings>`를 사용하는 코드는 변경할 필요가 없습니다. 호스트는 `acapResolveMouseBindings`로 일부 기본값을 검증한 다음 `configure`에 전달할 수 있습니다. 저장된 마우스 설정이 호스트 기본값보다 우선하며, 대화 상자에서 내장 기본값을 복원하고 저장하면 해당 값이 사용자 설정이 됩니다.
 

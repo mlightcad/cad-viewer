@@ -50,7 +50,7 @@ V modelovém prostoru zapněte tlačítko **Orbit** ve stavovém řádku pro vol
 
 Domovský pohled ViewCube je ve výchozím stavu pohled shora; v nabídce lze jako domovský nastavit aktuální pohled.
 
-Kliknutím pravým tlačítkem na **Orbit** nebo sousední šipkou zvolíte úroveň detailů navigace. **Výkon** při navigaci dočasně skryje objekty menší než 6 pixelů, **Vyvážené** objekty menší než 3 pixely a **Kvalita** zachová všechny detaily. Skryté objekty se po skončení navigace obnoví.
+Kliknutím pravým tlačítkem na **Orbit**, sousední šipkou nebo v Možnosti → Zobrazení zvolíte úroveň detailů navigace. **Výkon** při navigaci dočasně skryje objekty menší než 6 pixelů, **Vyvážené** objekty menší než 3 pixely a **Kvalita** (výchozí) zachová všechny detaily. Skryté objekty se po skončení navigace obnoví.
 
 Ikona USS je ve výchozím stavu viditelná a připnutá do rohu. Přepnete ji na pásu karet v části **Pohled → Souřadnice → Ikona USS**; správce USS a příkaz `UCSICON` řídí její umístění a další vlastnosti.
 

@@ -6,6 +6,7 @@ export default {
     exportMenu: '내보내기',
     export: 'DXF로 내보내기',
     exportImage: '이미지로 내보내기',
+    options: '옵션',
     about: '정보'
   },
   ribbon: {

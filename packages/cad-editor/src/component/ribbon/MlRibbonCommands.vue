@@ -3765,11 +3765,17 @@ const fileMenuItems = computed<FileMenuItemModel[]>(() => {
       )
     })
   }
-  items.push({
-    id: 'About',
-    label: t('main.mainMenu.about'),
-    divided: true
-  })
+  items.push(
+    {
+      id: 'Options',
+      label: t('main.mainMenu.options'),
+      divided: true
+    },
+    {
+      id: 'About',
+      label: t('main.mainMenu.about')
+    }
+  )
   return items
 })
 
@@ -3910,6 +3916,8 @@ const handleFileMenuSelect = async (command: unknown) => {
     }
   } else if (command === 'DrawingUnits') {
     AcApDocManager.instance.sendStringToExecute('units')
+  } else if (command === 'Options') {
+    AcApDocManager.instance.sendStringToExecute('options')
   } else if (command === 'About') {
     AcApDocManager.instance.sendStringToExecute('about')
   }

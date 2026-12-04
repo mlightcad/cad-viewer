@@ -15,6 +15,7 @@ import {
   acapGetDrawStyleSessionAccessory,
   acapInstallDrawStyleSessionAccessory
 } from '../command/AcApDrawStyleSession.js'
+import { AcApOptionsCmd } from '../command/AcApOptionsCmd.js'
 import { AcApShadeModeCmd } from '../command/AcApShadeModeCmd.js'
 import { AcApUcsiconCmd } from '../command/AcApUcsiconCmd.js'
 import { AcApVsCurrentCmd } from '../command/AcApVsCurrentCmd.js'
@@ -266,6 +267,7 @@ const DEFAULT_COMMAND_ALIASES: Record<string, string[]> = {
   SCALE: ['SC'],
   STRETCH: ['S'],
   // OPEN has no acad.pgp alias (Ctrl+O); OP is OPTIONS in AutoCAD.
+  OPTIONS: ['OP'],
   PAN: ['P'],
   POINT: ['PO'],
   POLYGON: ['POL'],
@@ -2211,6 +2213,9 @@ export class AcApDocManager {
     addSystemCommand('mirror', 'mirror', new AcApMirrorCmd())
     addSystemCommand('move', 'move', new AcApMoveCmd())
     addSystemCommand('offset', 'offset', new AcApOffsetCmd())
+    // Leaf import (not command barrel): avoids a CJS cycle that left
+    // AcApOptionsCmd undefined, and stays browser-safe (no require()).
+    addSystemCommand('options', 'options', new AcApOptionsCmd())
     addSystemCommand('rotate', 'rotate', new AcApRotateCmd())
     addSystemCommand('scale', 'scale', new AcApScaleCmd())
     // Leaf import (not command barrel): avoids a CJS cycle that left

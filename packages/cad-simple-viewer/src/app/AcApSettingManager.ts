@@ -67,7 +67,11 @@ export interface AcApSettings {
   isShowViewCubeCompass: boolean
   /** Whether performance statistics are displayed */
   isShowStats: boolean
-  /** Detail retained while panning and orbiting. */
+  /**
+   * Detail retained while panning and orbiting. Defaults to `quality` so
+   * annotations stay visible during middle-button pan; choose `performance`
+   * or `balanced` to temporarily hide small objects while gesturing.
+   */
   navigationQuality: AcApNavigationQuality
   /** Mouse gestures for selecting, navigating and confirming commands. */
   mouseBindings: AcApMouseBindings
@@ -130,7 +134,7 @@ const DEFAULT_VALUES: AcApSettings = {
   isShowShortCutToolbar: true,
   isShowViewCubeCompass: true,
   isShowStats: false,
-  navigationQuality: 'performance',
+  navigationQuality: 'quality',
   mouseBindings: acapDefaultMouseBindings(),
   fontMapping: {},
   osnapModes: acdbOsnapModesToMask([
@@ -191,7 +195,12 @@ export function migrateStoredSettings(stored: Record<string, unknown>): {
     delete next.navigationPerformance
     migrated = true
   }
-  for (const key of ['ucsIconVisible', 'ucsIconOpacity']) {
+  for (const key of [
+    'ucsIconVisible',
+    'ucsIconOpacity',
+    // Brief preview flag superseded by navigationQuality alone.
+    'isNavigationLodEnabled'
+  ]) {
     if (key in next) {
       delete next[key]
       migrated = true
