@@ -6,6 +6,10 @@ title: 'Upgrade cad-simple-viewer a cad-editor'
 
 Tato příručka vysvětluje, jak bezpečně upgradovat `@mlightcad/cad-simple-viewer` a `@mlightcad/cad-editor` — proč je nelze navyšovat izolovaně, které související balíčky se musí posunout společně a jaké existují dva spolehlivé způsoby, jak pro dané vydání určit správnou kompatibilní sadu verzí.
 
+::: info `PICKBOX` odpovídá významu výšky v AutoCADu
+Od vydání s touto změnou (a odpovídajícího `@mlightcad/data-model`) je `PICKBOX` **plná** výška cíle výběru objektů v pixelech — stejný význam jako v AutoCADu, nikoli poloviční velikost. Výchozí hodnota se mění z **10** na AutoCADovských **3** (rozsah **0–50**). Náhled v dialogu Možnosti, pickbox křížového kurzoru i poloměr zásahu výběru (`selectionBoxSize` = `PICKBOX / 2`) se řídí touto hodnotou. Pokud jste dříve uložili velké `PICKBOX` podle starého významu poloviční velikosti, po upgradu jej znovu nastavte.
+:::
+
 ## 1.9.0: Předvolby navigace a USS
 
 Toto vydání přidává předvolbu `AcApSettings.navigationQuality` a možnost zadat výchozí hodnoty hostitele pomocí `AcApSettingManager.configure({ defaults })`. Stávající hostitelé nemusí nic migrovat: automaticky se použijí vestavěné výchozí hodnoty, uživatelské předvolby mají přednost před výchozími hodnotami hostitele a nové metody volného orbitu v `AcTrView2d` jsou pouze doplňkové. Výchozí hodnoty hostitele nastavte před prvním přístupem k `AcApSettingManager.instance`.

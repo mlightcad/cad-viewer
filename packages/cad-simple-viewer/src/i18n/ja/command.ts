@@ -10,6 +10,9 @@ export default {
     about: {
       description: 'mlightcad に関する情報を表示します'
     },
+    options: {
+      description: 'プログラムの設定をカスタマイズします'
+    },
     acadver: {
       description:
         '図面データベースのバージョン識別子を保存します (読み込み専用)'
@@ -170,6 +173,9 @@ export default {
     copyclip: {
       description: '選択したオブジェクトをクリップボードにコピー',
       prompt: 'オブジェクトを選択'
+    },
+    cursorsize: {
+      description: '画面サイズに対する十字カーソルのサイズ（パーセント）を設定します'
     },
     cutclip: {
       description:

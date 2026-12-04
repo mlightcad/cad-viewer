@@ -326,6 +326,168 @@ export function acuiFormNumber(options: {
   return { root, input }
 }
 
+/** One option in {@link acuiFormSelect}. */
+export interface AcUiFormSelectOption<T extends string> {
+  value: T
+  label: string
+}
+
+/** Label plus a native `<select>`. */
+export interface AcUiFormSelect<T extends string> {
+  root: HTMLDivElement
+  select: HTMLSelectElement
+  getValue: () => T
+  setValue: (value: T) => void
+}
+
+/**
+ * Label plus a dropdown. Values must be listed in `options`.
+ */
+export function acuiFormSelect<T extends string>(options: {
+  label: string
+  hint?: string
+  value: T
+  options: readonly AcUiFormSelectOption<T>[]
+  onChange: (value: T) => void
+}): AcUiFormSelect<T> {
+  acuiEnsureFormStyles()
+  const root = document.createElement('div')
+  root.className = 'ml-ui-form-select'
+  const copy = document.createElement('span')
+  copy.className = 'ml-ui-form-toggle-copy'
+  const label = document.createElement('span')
+  label.className = 'ml-ui-form-toggle-label'
+  label.textContent = options.label
+  copy.append(label)
+  if (options.hint) {
+    const hint = document.createElement('span')
+    hint.className = 'ml-ui-form-toggle-hint'
+    hint.textContent = options.hint
+    copy.append(hint)
+  }
+  const select = document.createElement('select')
+  select.className = 'ml-ui-form-select-input'
+  for (const option of options.options) {
+    const el = document.createElement('option')
+    el.value = option.value
+    el.textContent = option.label
+    select.append(el)
+  }
+  select.value = options.value
+  select.addEventListener('change', () => {
+    options.onChange(select.value as T)
+  })
+  root.append(copy, select)
+  return {
+    root,
+    select,
+    getValue: () => select.value as T,
+    setValue: value => {
+      select.value = value
+    }
+  }
+}
+
+/** Label, optional preview, number input, and range slider. */
+export interface AcUiFormSlider {
+  root: HTMLDivElement
+  input: HTMLInputElement
+  range: HTMLInputElement
+  setValue: (value: number) => void
+  getValue: () => number
+}
+
+/**
+ * Label plus a synced number input and range slider.
+ * Values outside min/max are clamped on change.
+ */
+export function acuiFormSlider(options: {
+  label: string
+  hint?: string
+  value: number
+  min: number
+  max: number
+  step?: number
+  /** Optional element shown beside the controls (size preview, swatch). */
+  leading?: HTMLElement
+  onChange: (value: number) => void
+}): AcUiFormSlider {
+  acuiEnsureFormStyles()
+  const root = document.createElement('div')
+  root.className = 'ml-ui-form-slider'
+  const copy = document.createElement('span')
+  copy.className = 'ml-ui-form-toggle-copy'
+  const label = document.createElement('span')
+  label.className = 'ml-ui-form-toggle-label'
+  label.textContent = options.label
+  copy.append(label)
+  if (options.hint) {
+    const hint = document.createElement('span')
+    hint.className = 'ml-ui-form-toggle-hint'
+    hint.textContent = options.hint
+    copy.append(hint)
+  }
+
+  const controls = document.createElement('div')
+  controls.className = 'ml-ui-form-slider-controls'
+  if (options.leading) {
+    controls.append(options.leading)
+  }
+
+  const input = document.createElement('input')
+  input.type = 'number'
+  input.className = 'ml-ui-form-number-input'
+  input.min = String(options.min)
+  input.max = String(options.max)
+  input.step = String(options.step ?? 1)
+
+  const range = document.createElement('input')
+  range.type = 'range'
+  range.className = 'ml-ui-form-slider-range'
+  range.min = String(options.min)
+  range.max = String(options.max)
+  range.step = String(options.step ?? 1)
+
+  const clamp = (value: number) =>
+    Math.min(options.max, Math.max(options.min, value))
+
+  const apply = (value: number, notify: boolean) => {
+    const next = clamp(value)
+    input.value = String(next)
+    range.value = String(next)
+    if (notify) options.onChange(next)
+  }
+
+  apply(options.value, false)
+  input.addEventListener('input', () => {
+    const parsed = Number(input.value)
+    if (!Number.isFinite(parsed)) return
+    if (parsed < options.min || parsed > options.max) return
+    range.value = String(parsed)
+    options.onChange(parsed)
+  })
+  input.addEventListener('change', () => {
+    const parsed = Number(input.value)
+    if (!Number.isFinite(parsed)) return
+    apply(parsed, true)
+  })
+  range.addEventListener('input', () => {
+    const parsed = Number(range.value)
+    if (!Number.isFinite(parsed)) return
+    apply(parsed, true)
+  })
+
+  controls.append(range, input)
+  root.append(copy, controls)
+  return {
+    root,
+    input,
+    range,
+    setValue: value => apply(value, false),
+    getValue: () => Number(range.value)
+  }
+}
+
 /** Footer button using the dialog button classes. */
 export function acuiFormButton(
   label: string,
@@ -420,11 +582,40 @@ const FORM_CSS = `
   color: var(--ml-ui-text-muted, #606266);
 }
 .ml-ui-form-toggle,
-.ml-ui-form-number {
+.ml-ui-form-number,
+.ml-ui-form-select,
+.ml-ui-form-slider {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+.ml-ui-form-slider {
+  align-items: flex-start;
+}
+.ml-ui-form-slider-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-end;
+}
+.ml-ui-form-slider-range {
+  flex: 1 1 120px;
+  min-width: 80px;
+  max-width: 180px;
+}
+.ml-ui-form-select-input {
+  box-sizing: border-box;
+  height: 28px;
+  min-width: 120px;
+  padding: 0 8px;
+  border: 1px solid var(--ml-ui-border, #dcdfe6);
+  border-radius: 4px;
+  background: var(--ml-ui-bg, #ffffff);
+  color: var(--ml-ui-text, #303133);
+  font-size: 12px;
 }
 .ml-ui-form-toggle--nested {
   margin-top: 2px;
@@ -530,6 +721,8 @@ const FORM_CSS = `
 .ml-ui-form-split[hidden],
 .ml-ui-form-toggle[hidden],
 .ml-ui-form-number[hidden],
+.ml-ui-form-select[hidden],
+.ml-ui-form-slider[hidden],
 .ml-ui-form-radios[hidden],
 .ml-ui-form-hint[hidden],
 .ml-ui-form-section[hidden] {

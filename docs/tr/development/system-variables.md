@@ -207,7 +207,7 @@ Mevcut uygulamada bu olay öncelikle veritabanında yer almayan değişken deği
 
 ## Örnek: `PICKBOX`
 
-`PICKBOX`, seçim kutusunun piksel cinsinden yarı boyutunu temsil eder. Veritabanında yer almayan bir değişkendir, ancak kullanıcı etkileşimi davranışını doğrudan etkiler.
+`PICKBOX`, nesne seçim hedefinin yüksekliğini piksel cinsinden ayarlar (AutoCAD'de cihazdan bağımsız pikseller). AutoCAD varsayılanı **3**'tür; geçerli aralık **0–50**'dir. Veritabanında yer almayan bir değişkendir, ancak kullanıcı etkileşimi davranışını doğrudan etkiler.
 
 `cad-viewer` içinde `AcEdCursorManager`, `PICKBOX` değişikliklerini dinler. Değer değiştiğinde, artı işareti imlecinin dikdörtgen kısmını yeniden oluşturur ve etkin imleci hemen yeniden uygular. Bu, bir sistem değişkeninin yalnızca depolanan yapılandırma verisi olmadığını; canlı arayüz davranışı için bir sürücü olarak da işlev görebileceğini gösterir.
 

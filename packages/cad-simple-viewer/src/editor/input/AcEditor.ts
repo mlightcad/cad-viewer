@@ -1,4 +1,8 @@
-import { AcCmEventManager, AcDbObjectId } from '@mlightcad/data-model'
+import {
+  AcCmEventManager,
+  type AcDbDatabase,
+  AcDbObjectId
+} from '@mlightcad/data-model'
 
 import { AcApDocManager } from '../../app/index.js'
 import type { AcEdSessionAccessoryEventArgs } from '../command/AcEdSessionAccessory.js'
@@ -336,6 +340,16 @@ export class AcEditor {
    */
   syncCursorBackground(backgroundColor: number) {
     this._cursorManager.syncBackgroundColor(backgroundColor)
+  }
+
+  /**
+   * Syncs pickbox and crosshair size from the drawing's registry sysvars.
+   *
+   * Call after a document is opened so `PICKBOX` / `CURSORSIZE` match the
+   * stored values instead of constructor defaults.
+   */
+  syncCursorFromDatabase(database: AcDbDatabase) {
+    this._cursorManager.syncFromDatabase(database)
   }
 
   /**

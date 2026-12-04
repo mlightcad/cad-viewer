@@ -6,6 +6,7 @@ export default {
     exportMenu: 'Dışa Aktar',
     export: 'DXF\'e Dışa Aktar',
     exportImage: 'Görüntüye Dışa Aktar',
+    options: 'Seçenekler',
     about: 'Hakkında'
   },
   ribbon: {

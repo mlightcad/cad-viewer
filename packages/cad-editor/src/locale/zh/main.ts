@@ -6,6 +6,7 @@ export default {
     exportMenu: '导出',
     export: '导出为DXF',
     exportImage: '导出图片',
+    options: '选项',
     about: '关于'
   },
   ribbon: {

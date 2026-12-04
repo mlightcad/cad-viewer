@@ -207,7 +207,7 @@ In the current implementation, this event is primarily dispatched for non-databa
 
 ## Example: `PICKBOX`
 
-`PICKBOX` represents the half-size of the pickbox in pixels. It is a non-database variable, but it directly affects user interaction behavior.
+`PICKBOX` sets the object selection target height in pixels (device-independent pixels in AutoCAD). The AutoCAD default is **3**; the valid range is **0–50**. It is a non-database variable, but it directly affects user interaction behavior.
 
 In `cad-viewer`, `AcEdCursorManager` listens for `PICKBOX` changes. When the value changes, it rebuilds the rectangular part of the crosshair cursor and reapplies the active cursor immediately. This shows that a system variable is not just stored configuration data; it can also act as a driver for live UI behavior.
 

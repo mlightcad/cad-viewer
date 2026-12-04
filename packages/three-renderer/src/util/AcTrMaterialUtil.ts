@@ -3,16 +3,26 @@ import * as THREE from 'three'
 import { getMaterialRuntimeUserData } from './AcTrObjectUserData.js'
 
 /**
+ * Built-in selection highlight when `SELECTIONEFFECTCOLOR` is `0`.
+ *
+ * AutoCAD's "built-in glow" is a fluorescent cyan; do not use ACI 164
+ * (palette blue) for the default.
+ */
+export const BUILTIN_HIGHLIGHT_SELECT_COLOR = 0x08e8de
+
+/**
  * Selection highlight color.
  *
- * Replace with a system-variable-driven value when CAD sysvars are wired in.
+ * Driven by `SELECTIONEFFECTCOLOR` via {@link acTrSetHighlightSelectColor}.
  */
-export const HIGHLIGHT_SELECT_COLOR = new THREE.Color(0x08e8de)
+export const HIGHLIGHT_SELECT_COLOR = new THREE.Color(
+  BUILTIN_HIGHLIGHT_SELECT_COLOR
+)
 
 /**
  * Hover highlight color.
  *
- * Replace with a system-variable-driven value when CAD sysvars are wired in.
+ * Not yet tied to a system variable.
  */
 export const HIGHLIGHT_HOVER_COLOR = new THREE.Color(0x66fff8)
 
@@ -20,6 +30,20 @@ export const HIGHLIGHT_HOVER_COLOR = new THREE.Color(0x66fff8)
  * @deprecated Use {@link HIGHLIGHT_SELECT_COLOR} instead.
  */
 export const HIGHLIGHT_COLOR = HIGHLIGHT_SELECT_COLOR
+
+/**
+ * Updates the shared selection highlight colour used by batch shaders and
+ * unbatched highlight material clones.
+ *
+ * @param color - Packed RGB (`0xRRGGBB`) or a Three.js colour instance
+ */
+export function acTrSetHighlightSelectColor(color: number | THREE.Color): void {
+  if (color instanceof THREE.Color) {
+    HIGHLIGHT_SELECT_COLOR.copy(color)
+  } else {
+    HIGHLIGHT_SELECT_COLOR.set(color)
+  }
+}
 
 /**
  * Type for materials that have color property

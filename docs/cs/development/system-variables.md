@@ -207,7 +207,7 @@ V současné implementaci je tato událost šířena především pro změny pro
 
 ## Příklad: `PICKBOX`
 
-`PICKBOX` představuje polovinu velikosti pickboxu v pixelech. Je to proměnná mimo databázi, ale přímo ovlivňuje chování uživatelské interakce.
+`PICKBOX` nastavuje výšku cíle výběru objektů v pixelech (v AutoCADu zařízení nezávislé pixely). Výchozí hodnota AutoCADu je **3**; platný rozsah je **0–50**. Je to proměnná mimo databázi, ale přímo ovlivňuje chování uživatelské interakce.
 
 V `cad-viewer` naslouchá `AcEdCursorManager` změnám `PICKBOX`. Když se hodnota změní, znovu sestaví obdélníkovou část kurzoru nitkového kříže a okamžitě znovu použije aktivní kurzor. To ukazuje, že systémová proměnná není jen uložená konfigurace; může také fungovat jako řídicí prvek živého chování uživatelského rozhraní.
 

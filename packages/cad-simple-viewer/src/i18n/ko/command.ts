@@ -9,6 +9,9 @@ export default {
     about: {
       description: 'mlightcad에 대한 정보를 표시합니다'
     },
+    options: {
+      description: '프로그램 설정을 사용자화합니다'
+    },
     acadver: {
       description: '도면 데이터베이스 버전 식별자를 저장합니다(읽기 전용)'
     },
@@ -162,6 +165,9 @@ export default {
     copyclip: {
       description: '선택한 객체를 클립보드로 복사',
       prompt: '객체 선택'
+    },
+    cursorsize: {
+      description: '화면 크기에 대한 십자선의 크기(백분율)를 결정합니다'
     },
     cutclip: {
       description: '선택한 객체를 클립보드로 복사하고 도면에서 제거',

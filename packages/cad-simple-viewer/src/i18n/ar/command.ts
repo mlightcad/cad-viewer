@@ -10,6 +10,9 @@ export default {
     about: {
       description: 'عرض معلومات حول mlightcad'
     },
+    options: {
+      description: 'يخصص إعدادات البرنامج'
+    },
     acadver: {
       description: 'عرض معرّف إصدار قاعدة بيانات الرسم (للقراءة فقط)'
     },
@@ -163,6 +166,9 @@ export default {
     copyclip: {
       description: 'ينسخ الكائنات المحددة إلى الحافظة',
       prompt: 'حدد العناصر'
+    },
+    cursorsize: {
+      description: 'يحدد حجم الشعيرات المتصالبة كنسبة مئوية من حجم الشاشة'
     },
     cutclip: {
       description: 'ينسخ الكائنات المحددة إلى الحافظة ويزيلها من الرسم',
