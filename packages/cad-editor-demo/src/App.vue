@@ -118,6 +118,7 @@ const viewerPrepared = ref(false)
 
 const settingsDefaults: {
   navigationQuality?: 'performance' | 'balanced' | 'quality'
+  isNavigationLodEnabled?: boolean
 } = {}
 const navigationQuality = (
   import.meta.env.VITE_NAVIGATION_QUALITY as string | undefined
@@ -130,6 +131,8 @@ if (
   navigationQuality === 'quality'
 ) {
   settingsDefaults.navigationQuality = navigationQuality
+  // Match status-bar presets: Performance/Balanced enable LOD; Quality does not.
+  settingsDefaults.isNavigationLodEnabled = navigationQuality !== 'quality'
 } else if (navigationQuality) {
   throw new Error(
     'VITE_NAVIGATION_QUALITY must be performance, balanced, or quality.'

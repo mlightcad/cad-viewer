@@ -208,6 +208,7 @@ describe('AcTrLayoutView.mode', () => {
     'applies the %s detail threshold during navigation and restores objects',
     (quality, expectedVisibility) => {
       const settings = AcApSettingManager.instance
+      settings.set('isNavigationLodEnabled', true, { persist: false })
       settings.set('navigationQuality', quality, { persist: false })
       const root = new THREE.Scene()
       const createMesh = (radius: number) => {
@@ -243,6 +244,7 @@ describe('AcTrLayoutView.mode', () => {
         view.render(scene)
         expect(meshes.every(mesh => mesh.visible)).toBe(true)
       } finally {
+        settings.clearSessionOverride('isNavigationLodEnabled')
         settings.clearSessionOverride('navigationQuality')
         root.traverse(object => {
           if (object instanceof THREE.Mesh) {
@@ -252,4 +254,82 @@ describe('AcTrLayoutView.mode', () => {
       }
     }
   )
+
+  it('keeps all objects visible during navigation when LOD is disabled', () => {
+    const settings = AcApSettingManager.instance
+    settings.set('isNavigationLodEnabled', false, { persist: false })
+    settings.set('navigationQuality', 'performance', { persist: false })
+    const root = new THREE.Scene()
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute([0, 0, 0], 3)
+    )
+    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0.5)
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial())
+    root.add(mesh)
+
+    const view = Object.create(AcTrLayoutView.prototype) as AcTrLayoutView
+    addLodTestRuntime(view)
+    const scene = {
+      internalScene: root,
+      activeLayout: {
+        box: {
+          isEmpty: () => false,
+          getSize: (target: THREE.Vector3) => target.set(100, 100, 0)
+        }
+      }
+    } as unknown as AcTrScene
+
+    try {
+      view.render(scene)
+      expect(mesh.visible).toBe(true)
+    } finally {
+      settings.clearSessionOverride('isNavigationLodEnabled')
+      settings.clearSessionOverride('navigationQuality')
+      geometry.dispose()
+    }
+  })
+
+  it('keeps TrueType mesh-glyph batches visible during navigation LOD', () => {
+    const settings = AcApSettingManager.instance
+    settings.set('isNavigationLodEnabled', true, { persist: false })
+    settings.set('navigationQuality', 'performance', { persist: false })
+    const root = new THREE.Scene()
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute([0, 0, 0], 3)
+    )
+    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0.5)
+    const glyph = new THREE.InstancedMesh(
+      geometry,
+      new THREE.MeshBasicMaterial(),
+      1
+    )
+    glyph.name = 'meshGlyph:0'
+    glyph.setMatrixAt(0, new THREE.Matrix4().makeScale(2, 2, 1))
+    root.add(glyph)
+
+    const view = Object.create(AcTrLayoutView.prototype) as AcTrLayoutView
+    addLodTestRuntime(view)
+    const scene = {
+      internalScene: root,
+      activeLayout: {
+        box: {
+          isEmpty: () => false,
+          getSize: (target: THREE.Vector3) => target.set(100, 100, 0)
+        }
+      }
+    } as unknown as AcTrScene
+
+    try {
+      view.render(scene)
+      expect(glyph.visible).toBe(true)
+    } finally {
+      settings.clearSessionOverride('isNavigationLodEnabled')
+      settings.clearSessionOverride('navigationQuality')
+      geometry.dispose()
+    }
+  })
 })

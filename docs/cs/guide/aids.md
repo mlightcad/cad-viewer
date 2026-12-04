@@ -50,10 +50,10 @@ V modelovém prostoru zapněte tlačítko **Orbit** ve stavovém řádku pro vol
 
 Domovský pohled ViewCube je ve výchozím stavu pohled shora; v nabídce lze jako domovský nastavit aktuální pohled.
 
-Kliknutím pravým tlačítkem na **Orbit** nebo sousední šipkou zvolíte úroveň detailů navigace. **Výkon** při navigaci dočasně skryje objekty menší než 6 pixelů, **Vyvážené** objekty menší než 3 pixely a **Kvalita** zachová všechny detaily. Skryté objekty se po skončení navigace obnoví.
+Kliknutím pravým tlačítkem na **Orbit** nebo sousední šipkou zvolíte úroveň detailů navigace. **Výkon** a **Vyvážené** zapnou navigační LOD a dočasně skryjí objekty menší než 6 / 3 pixely; **Kvalita** LOD vypne a zachová všechny detaily. LOD lze také přepnout v Možnosti → Zobrazení bez změny předvolby kvality. Text TrueType mesh glyph se nezjednodušuje. Skryté objekty se po skončení navigace obnoví.
 
 Ikona USS je ve výchozím stavu viditelná a připnutá do rohu. Přepnete ji na pásu karet v části **Pohled → Souřadnice → Ikona USS**; správce USS a příkaz `UCSICON` řídí její umístění a další vlastnosti.
 
 Připnutí do rohu udržuje všechny osy a popisky uvnitř výřezu i při orbitu. Při zobrazení v počátku USS se ikona přesune do levého dolního rohu, pokud by její část přesahovala okraj výřezu.
 
-Demo může nastavit výchozí kvalitu navigace pomocí `VITE_NAVIGATION_QUALITY=performance|balanced|quality`. Uložené uživatelské volby mají přednost.
+Demo může nastavit výchozí kvalitu navigace pomocí `VITE_NAVIGATION_QUALITY=performance|balanced|quality` (Výkon/Vyvážené zároveň ve výchozím stavu zapnou LOD). Uložené uživatelské volby mají přednost.

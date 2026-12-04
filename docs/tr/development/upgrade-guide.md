@@ -10,9 +10,19 @@ Bu kılavuz, `@mlightcad/cad-simple-viewer` ve `@mlightcad/cad-editor` paketleri
 Bu değişikliği içeren sürümden itibaren (eşleşen `@mlightcad/data-model` gerekir) `PICKBOX`, AutoCAD ile aynı anlamda nesne seçim hedefinin **tam yüksekliğidir** (piksel); yarı boyut değildir. Varsayılan **10**’dan AutoCAD’in **3**’üne değişir (aralık **0–50**). Seçenekler iletişim kutusu önizlemesi, artı imleç seçim kutusu ve seçim isabet yarıçapı (`selectionBoxSize` = `PICKBOX / 2`) bu değeri izler. Eski yarı boyut yorumuyla büyük bir `PICKBOX` kaydettiyseniz yükseltmeden sonra yeniden ayarlayın.
 :::
 
+::: info Gezinme LOD’si isteğe bağlıdır (`isNavigationLodEnabled`)
+Bu değişikliği içeren sürümden itibaren kaydırma/yörünge sırasında ayrıntı sadeleştirme **`AcApSettings.isNavigationLodEnabled`** ile denetlenir (varsayılan **`false`**); böylece orta düğmeyle kaydırırken açıklamalar görünür kalır. `navigationQuality` hâlâ piksel eşiğini seçer (Performans 6 px / Dengeli 3 px / Kalite her şeyi korur) ancak yalnızca LOD açıkken uygulanır. TrueType `meshGlyph:*` grupları asla sadeleştirilmez.
+
+Ana bilgisayar geçişi:
+
+- Arayüzden `AcApSettingManager.setNavigationQuality(...)` (veya `navigationQuality` özellik atayıcısı) tercih edin — kaliteyi ayarlar; Performans/Dengeli’de LOD’yi açar, Kalite’de kapatır.
+- Önceki her zaman sadeleştirme varsayılanına dönmek için: `configure({ defaults: { isNavigationLodEnabled: true } })` (isteğe bağlı `navigationQuality` ile).
+- Seçenekler → Görüntü’deki LOD anahtarı, durum çubuğu kalite hazır ayarlarından bağımsızdır.
+:::
+
 ## 1.9.0: Gezinme ve UCS tercihleri
 
-Bu sürüm `AcApSettings.navigationQuality` tercihini ve `AcApSettingManager.configure({ defaults })` ile ana bilgisayar varsayılanlarını ekler. Mevcut ana bilgisayarlar için geçiş gerekmez: yerleşik varsayılanlar otomatik uygulanır, kullanıcı tercihleri ana bilgisayar varsayılanlarına öncelik verir ve `AcTrView2d` içindeki yeni serbest yörünge yöntemleri eklemelidir. Ana bilgisayar varsayılanlarını `AcApSettingManager.instance` öğesine ilk erişimden önce yapılandırın.
+Bu sürüm `AcApSettings.navigationQuality` tercihini ve `AcApSettingManager.configure({ defaults })` ile ana bilgisayar varsayılanlarını ekler. Mevcut ana bilgisayarlar için geçiş gerekmez: yerleşik varsayılanlar otomatik uygulanır, kullanıcı tercihleri ana bilgisayar varsayılanlarına öncelik verir ve `AcTrView2d` içindeki yeni serbest yörünge yöntemleri eklemelidir. Ana bilgisayar varsayılanlarını `AcApSettingManager.instance` öğesine ilk erişimden önce yapılandırın. Sonraki `isNavigationLodEnabled` kapısı için yukarıdaki **Gezinme LOD’si isteğe bağlıdır** notuna da bakın.
 
 ::: info Eklenti arayüzü `AcApUiRegistry` üzerinden gelir
 Bu değişikliği içeren sürümden itibaren, bir eklentiye ait şerit grupları, Dosya → Dışa Aktar satırları, basit UI araç çubuğu düğmeleri ve palet sekmeleri o eklentinin `/register` modülü tarafından **`AcApUiRegistry`** ile bildirilir. Barındıran yalnızca kayıtlı olanı çizer. Kurulu olmayan paket arayüz eklemez.

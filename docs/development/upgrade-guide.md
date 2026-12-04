@@ -10,13 +10,24 @@ This guide explains how to safely upgrade `@mlightcad/cad-simple-viewer` and`@ml
 Starting with the release that includes this change (and a matching `@mlightcad/data-model`), `PICKBOX` is the **full** object-selection target height in pixels — the same meaning as AutoCAD — not a half-size. The default changes from **10** to AutoCAD’s **3** (range **0–50**). The Options dialog preview, crosshair pickbox, and pick hit radius (`selectionBoxSize` = `PICKBOX / 2`) all follow that value. If you previously stored a large `PICKBOX` under the old half-size interpretation, re-tune it after upgrading.
 :::
 
+::: info Navigation LOD is opt-in (`isNavigationLodEnabled`)
+Starting with the release that includes this change, pan/orbit detail culling is gated by **`AcApSettings.isNavigationLodEnabled`** (default **`false`**), so annotations stay visible during middle-button pan. `navigationQuality` still picks the pixel threshold (Performance 6px / Balanced 3px / Quality keeps everything) but only applies while LOD is on. TrueType `meshGlyph:*` batches are never culled.
+
+Migrate hosts:
+
+- Prefer `AcApSettingManager.setNavigationQuality(...)` (or the `navigationQuality` property setter) from UI — it sets quality **and** turns LOD on for Performance/Balanced, off for Quality.
+- To restore the previous always-on culling default: `configure({ defaults: { isNavigationLodEnabled: true } })` (optionally with `navigationQuality`).
+- Options → Display exposes the LOD toggle independently of the status-bar quality presets.
+:::
+
 ## 1.9.0: Navigation and UCS preferences
 
 This release adds the `AcApSettings.navigationQuality` preference and host defaults through
 `AcApSettingManager.configure({ defaults })`. Existing hosts need no migration:
 built-in defaults apply automatically, user preferences override host defaults,
 and the new free-orbit methods on `AcTrView2d` are additive. Configure host
-defaults before first accessing `AcApSettingManager.instance`.
+defaults before first accessing `AcApSettingManager.instance`. See also the
+**Navigation LOD is opt-in** note above for the later `isNavigationLodEnabled` gate.
 
 ::: info Plugin UI comes from `AcApUiRegistry`
 Starting with the release that includes this change, ribbon groups, File → Export rows, simple-UI toolbar buttons, and palette tabs that belong to a plugin are declared by that plugin's `/register` module through **`AcApUiRegistry`**. The host draws whatever is registered. A package that is not installed contributes no UI.

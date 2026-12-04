@@ -147,6 +147,8 @@ export default {
     layoutElements: 'Yerleşim Öğeleri',
     displayLayoutTabs: 'Yerleşim ve Model sekmelerini görüntüle',
     crosshairSize: 'Artı imleç boyutu',
+    navigationPerformance: 'Gezinme Performansı',
+    navigationLod: 'Kaydırma ve yörünge sırasında küçük nesneleri gizle',
     pickboxSize: 'Seçim kutusu boyutu',
     gripSize: 'Tutamak boyutu',
     selectionModes: 'Seçim modları',

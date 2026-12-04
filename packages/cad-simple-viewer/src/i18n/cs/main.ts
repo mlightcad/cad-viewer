@@ -147,6 +147,8 @@ export default {
     layoutElements: 'Prvky rozvržení',
     displayLayoutTabs: 'Zobrazit karty rozvržení a modelu',
     crosshairSize: 'Velikost křížového kurzoru',
+    navigationPerformance: 'Výkon navigace',
+    navigationLod: 'Skrýt malé objekty při posouvání a obíhání',
     pickboxSize: 'Velikost výběrového rámečku',
     gripSize: 'Velikost úchopů',
     selectionModes: 'Režimy výběru',

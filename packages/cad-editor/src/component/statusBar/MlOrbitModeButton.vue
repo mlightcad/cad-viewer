@@ -138,7 +138,7 @@ const onSettingsModified = (args: { key: string; value: unknown }) => {
 }
 
 const selectNavigationQuality = (quality: AcApNavigationQuality) => {
-  AcApSettingManager.instance.set('navigationQuality', quality)
+  AcApSettingManager.instance.setNavigationQuality(quality)
 }
 
 const toggleOrbitMode = () => {

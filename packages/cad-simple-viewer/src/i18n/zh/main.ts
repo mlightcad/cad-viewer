@@ -143,6 +143,8 @@ export default {
     layoutElements: '布局元素',
     displayLayoutTabs: '显示布局和模型选项卡',
     crosshairSize: '十字光标大小',
+    navigationPerformance: '导航性能',
+    navigationLod: '平移和环视时隐藏小对象',
     pickboxSize: '拾取框大小',
     gripSize: '夹点大小',
     selectionModes: '选择模式',

@@ -149,6 +149,8 @@ export default {
     layoutElements: 'レイアウト要素',
     displayLayoutTabs: 'レイアウトとモデルのタブを表示',
     crosshairSize: '十字カーソルのサイズ',
+    navigationPerformance: 'ナビゲーションのパフォーマンス',
+    navigationLod: '画面移動・オービット中に小さなオブジェクトを非表示にする',
     pickboxSize: 'ピックボックスのサイズ',
     gripSize: 'グリップのサイズ',
     selectionModes: '選択モード',

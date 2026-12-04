@@ -102,8 +102,23 @@ describe('AcApSettingManager layers', () => {
     expect(settings.isShowCommandLine).toBe(true)
     expect(settings.isShowToolbar).toBe(true)
     expect(settings.isShowShortCutToolbar).toBe(true)
+    expect(settings.get('isNavigationLodEnabled')).toBe(false)
     expect(settings.get('navigationQuality')).toBe('performance')
     expect(ls.getItem('settings')).toBeNull()
+  })
+
+  it('setNavigationQuality syncs the LOD gate with the quality preset', () => {
+    const settings = AcApSettingManager.instance
+    settings.setNavigationQuality('performance', { persist: false })
+    expect(settings.get('navigationQuality')).toBe('performance')
+    expect(settings.get('isNavigationLodEnabled')).toBe(true)
+
+    settings.setNavigationQuality('quality', { persist: false })
+    expect(settings.get('navigationQuality')).toBe('quality')
+    expect(settings.get('isNavigationLodEnabled')).toBe(false)
+
+    settings.clearSessionOverride('navigationQuality')
+    settings.clearSessionOverride('isNavigationLodEnabled')
   })
 
   it('uses host defaults unless a user preference overrides them', () => {

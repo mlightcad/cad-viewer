@@ -24,6 +24,19 @@ export type AcApFontMapping = Record<string, string>
 export type AcApNavigationQuality = 'performance' | 'balanced' | 'quality'
 
 /**
+ * Whether pan/orbit LOD culling is implied by a navigation quality preset.
+ * `quality` keeps full detail (LOD off); the other presets enable LOD.
+ *
+ * @param quality - Navigation quality preset
+ * @returns True when Performance or Balanced should turn LOD on
+ */
+export function acapNavigationLodEnabledForQuality(
+  quality: AcApNavigationQuality
+): boolean {
+  return quality !== 'quality'
+}
+
+/**
  * Configuration settings for the CAD application.
  *
  * Contains various UI and rendering preferences that can be persisted
@@ -59,7 +72,13 @@ export interface AcApSettings {
   isShowViewCubeCompass: boolean
   /** Whether performance statistics are displayed */
   isShowStats: boolean
-  /** Detail retained while panning and orbiting. */
+  /**
+   * When true, temporarily hide small objects while panning/orbiting
+   * according to {@link navigationQuality}. Off by default so annotations
+   * stay visible during middle-button pan.
+   */
+  isNavigationLodEnabled: boolean
+  /** Detail retained while panning and orbiting (used only when LOD is on). */
   navigationQuality: AcApNavigationQuality
   /** Font mapping configuration for text rendering */
   fontMapping: AcApFontMapping
@@ -120,6 +139,7 @@ const DEFAULT_VALUES: AcApSettings = {
   isShowShortCutToolbar: true,
   isShowViewCubeCompass: true,
   isShowStats: false,
+  isNavigationLodEnabled: false,
   navigationQuality: 'performance',
   fontMapping: {},
   osnapModes: acdbOsnapModesToMask([
@@ -673,6 +693,24 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
   }
 
   /**
+   * Gets whether navigation LOD (hiding small objects while gesturing) is on.
+   *
+   * @returns True when pan/orbit may temporarily drop small objects
+   */
+  get isNavigationLodEnabled() {
+    return this.get('isNavigationLodEnabled')
+  }
+
+  /**
+   * Sets whether navigation LOD is enabled.
+   *
+   * @param value - True to hide small objects during pan/orbit
+   */
+  set isNavigationLodEnabled(value: boolean) {
+    this.set('isNavigationLodEnabled', value)
+  }
+
+  /**
    * Gets the retained rendering detail during pan and orbit.
    *
    * @returns The selected navigation quality
@@ -684,10 +722,33 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
   /**
    * Sets the retained rendering detail during pan and orbit.
    *
+   * Also syncs {@link isNavigationLodEnabled}: Performance/Balanced turn LOD
+   * on; Quality turns it off. Prefer this over `set('navigationQuality')`
+   * from UI so status-bar / landing presets are not silent no-ops while LOD
+   * defaults to off.
+   *
+   * @param value - The selected navigation quality
+   * @param options - Optional write options (`persist` defaults to `true`)
+   */
+  setNavigationQuality(
+    value: AcApNavigationQuality,
+    options?: AcApSettingWriteOptions
+  ) {
+    this.set('navigationQuality', value, options)
+    this.set(
+      'isNavigationLodEnabled',
+      acapNavigationLodEnabledForQuality(value),
+      options
+    )
+  }
+
+  /**
+   * Sets the retained rendering detail during pan and orbit.
+   *
    * @param value - The selected navigation quality
    */
   set navigationQuality(value: AcApNavigationQuality) {
-    this.set('navigationQuality', value)
+    this.setNavigationQuality(value)
   }
 
   /**

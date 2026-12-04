@@ -146,6 +146,8 @@ export default {
     layoutElements: 'عناصر التخطيط',
     displayLayoutTabs: 'عرض علامات تبويب التخطيط والنموذج',
     crosshairSize: 'حجم الشعيرات المتصالبة',
+    navigationPerformance: 'أداء التنقل',
+    navigationLod: 'إخفاء الكائنات الصغيرة أثناء التحريك والدوران المداري',
     pickboxSize: 'حجم مربع الالتقاط',
     gripSize: 'حجم المقابض',
     selectionModes: 'أوضاع التحديد',

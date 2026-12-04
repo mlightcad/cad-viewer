@@ -10,9 +10,19 @@ Tato příručka vysvětluje, jak bezpečně upgradovat `@mlightcad/cad-simple-v
 Od vydání s touto změnou (a odpovídajícího `@mlightcad/data-model`) je `PICKBOX` **plná** výška cíle výběru objektů v pixelech — stejný význam jako v AutoCADu, nikoli poloviční velikost. Výchozí hodnota se mění z **10** na AutoCADovských **3** (rozsah **0–50**). Náhled v dialogu Možnosti, pickbox křížového kurzoru i poloměr zásahu výběru (`selectionBoxSize` = `PICKBOX / 2`) se řídí touto hodnotou. Pokud jste dříve uložili velké `PICKBOX` podle starého významu poloviční velikosti, po upgradu jej znovu nastavte.
 :::
 
+::: info Navigační LOD je volitelný (`isNavigationLodEnabled`)
+Od vydání s touto změnou řídí zjednodušení detailů při posunu/orbitu **`AcApSettings.isNavigationLodEnabled`** (výchozí **`false`**), aby anotace zůstaly viditelné při tažení prostředním tlačítkem. `navigationQuality` stále volí pixelový práh (výkon 6 px / vyvážené 3 px / kvalita zachová vše), ale uplatní se jen při zapnutém LOD. Dávky TrueType `meshGlyph:*` se nikdy nezjednodušují.
+
+Migrace hostitelů:
+
+- Z UI preferujte `AcApSettingManager.setNavigationQuality(...)` (nebo setter vlastnosti `navigationQuality`) — nastaví kvalitu a u Výkon/Vyvážené zapne LOD, u Kvality ji vypne.
+- Pro obnovení dřívějšího vždy zapnutého zjednodušení: `configure({ defaults: { isNavigationLodEnabled: true } })` (volitelně s `navigationQuality`).
+- Přepínač LOD v Možnosti → Zobrazení je nezávislý na předvolbách kvality ve stavovém řádku.
+:::
+
 ## 1.9.0: Předvolby navigace a USS
 
-Toto vydání přidává předvolbu `AcApSettings.navigationQuality` a možnost zadat výchozí hodnoty hostitele pomocí `AcApSettingManager.configure({ defaults })`. Stávající hostitelé nemusí nic migrovat: automaticky se použijí vestavěné výchozí hodnoty, uživatelské předvolby mají přednost před výchozími hodnotami hostitele a nové metody volného orbitu v `AcTrView2d` jsou pouze doplňkové. Výchozí hodnoty hostitele nastavte před prvním přístupem k `AcApSettingManager.instance`.
+Toto vydání přidává předvolbu `AcApSettings.navigationQuality` a možnost zadat výchozí hodnoty hostitele pomocí `AcApSettingManager.configure({ defaults })`. Stávající hostitelé nemusí nic migrovat: automaticky se použijí vestavěné výchozí hodnoty, uživatelské předvolby mají přednost před výchozími hodnotami hostitele a nové metody volného orbitu v `AcTrView2d` jsou pouze doplňkové. Výchozí hodnoty hostitele nastavte před prvním přístupem k `AcApSettingManager.instance`. Viz také poznámku **Navigační LOD je volitelný** výše k pozdější bráně `isNavigationLodEnabled`.
 
 ::: info UI pluginů přichází z `AcApUiRegistry`
 Od vydání s touto změnou skupiny pásu karet, řádky Soubor → Export, tlačítka panelu jednoduchého UI a karty palety, které patří pluginu, deklaruje modul `/register` toho pluginu přes **`AcApUiRegistry`**. Hostitel kreslí jen to, co je zaregistrováno. Nenainstalovaný balíček nepřidá žádné UI.

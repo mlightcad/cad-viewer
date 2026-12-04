@@ -148,6 +148,8 @@ export default {
     layoutElements: '배치 요소',
     displayLayoutTabs: '배치 및 모형 탭 표시',
     crosshairSize: '십자선 크기',
+    navigationPerformance: '탐색 성능',
+    navigationLod: '패닝 및 궤도 이동 중 작은 객체 숨기기',
     pickboxSize: '픽박스 크기',
     gripSize: '그립 크기',
     selectionModes: '선택 모드',

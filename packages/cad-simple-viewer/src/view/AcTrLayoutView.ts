@@ -274,9 +274,13 @@ export class AcTrLayoutView extends AcTrBaseView {
    */
   render(scene: AcTrScene) {
     this.fitDepthToScene(scene)
-    const quality = AcApSettingManager.instance.get('navigationQuality')
-    const minPixels = AcTrLayoutView.DRAG_LOD_MIN_PX[quality]
-    if (minPixels === undefined) {
+    const settings = AcApSettingManager.instance
+    const lodEnabled = settings.get('isNavigationLodEnabled')
+    const quality = settings.get('navigationQuality')
+    const minPixels = lodEnabled
+      ? AcTrLayoutView.DRAG_LOD_MIN_PX[quality]
+      : 0
+    if (lodEnabled && minPixels === undefined) {
       throw new Error(`Invalid navigation quality: ${quality}`)
     }
     if (this._dragging && minPixels > 0) {
@@ -338,6 +342,10 @@ export class AcTrLayoutView extends AcTrBaseView {
         : minPixels * worldPerPixel
     root.traverse(object => {
       if (!object.visible || !(object as THREE.Mesh).geometry) return
+      // TrueType mesh glyphs are unit-size templates instanced at text height.
+      // Hiding a bucket drops every placement of that character (often a whole
+      // annotation layer) for the duration of the pan/orbit gesture.
+      if (object.name.startsWith('meshGlyph:')) return
       const drawable = object as THREE.Mesh & {
         isLine?: boolean
         isInstancedMesh?: boolean

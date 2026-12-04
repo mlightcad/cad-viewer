@@ -10,9 +10,19 @@ title: 'cad-simple-viewer 및 cad-editor 업그레이드'
 이 변경이 포함된 릴리스부터(일치하는 `@mlightcad/data-model` 필요) `PICKBOX`는 객체 선택 대상의**전체 높이**(픽셀)이며 AutoCAD와 같은 의미입니다(절반 크기가 아님). 기본값은 **10**에서 AutoCAD의 **3**으로 바뀝니다(범위 **0–50**). 옵션 대화 상자 미리 보기, 십자선 픽박스, 픽 히트 반경(`selectionBoxSize` = `PICKBOX / 2`)이 모두 이 값을 따릅니다. 이전 절반 크기 해석으로 큰 `PICKBOX`를 저장했다면 업그레이드 후 다시 조정하세요.
 :::
 
+::: info 탐색 LOD는 옵트인입니다(`isNavigationLodEnabled`)
+이 변경이 포함된 릴리스부터, 초점이동/궤도 중 세부 간략화는 **`AcApSettings.isNavigationLodEnabled`**로 제어됩니다(기본값 **`false`**). 가운데 단추로 패닝할 때 주석이 계속 보입니다. `navigationQuality`는 이전과 같이 픽셀 임계값(성능 6px / 균형 3px / 품질은 전부 유지)을 고르지만 LOD가 켜져 있을 때만 적용됩니다. TrueType `meshGlyph:*` 배치는 간략화하지 않습니다.
+
+호스트 마이그레이션:
+
+- UI에서는 `AcApSettingManager.setNavigationQuality(...)`(또는 `navigationQuality` 속성 setter)를 우선 사용하세요. 품질을 설정하고 성능/균형에서는 LOD를 켜며 품질에서는 끕니다.
+- 이전처럼 항상 간략화하려면: `configure({ defaults: { isNavigationLodEnabled: true } })`(`navigationQuality` 선택 가능).
+- 옵션 → 표시의 LOD 토글은 상태 표시줄 품질 프리셋과 독립적으로 전환됩니다.
+:::
+
 ## 1.9.0: 탐색 및 UCS 기본 설정
 
-이번 릴리스에는 `AcApSettings.navigationQuality` 설정과 `AcApSettingManager.configure({ defaults })`를 통한 호스트 기본값이 추가됩니다. 기존 호스트는 마이그레이션할 필요가 없습니다. 내장 기본값이 자동 적용되고 사용자 설정이 호스트 기본값보다 우선하며 `AcTrView2d`의 새 자유 궤도 메서드는 추가 API입니다. `AcApSettingManager.instance`에 처음 접근하기 전에 호스트 기본값을 구성하세요.
+이번 릴리스에는 `AcApSettings.navigationQuality` 설정과 `AcApSettingManager.configure({ defaults })`를 통한 호스트 기본값이 추가됩니다. 기존 호스트는 마이그레이션할 필요가 없습니다. 내장 기본값이 자동 적용되고 사용자 설정이 호스트 기본값보다 우선하며 `AcTrView2d`의 새 자유 궤도 메서드는 추가 API입니다. `AcApSettingManager.instance`에 처음 접근하기 전에 호스트 기본값을 구성하세요. 이후 추가된 `isNavigationLodEnabled` 게이트는 위의 **탐색 LOD는 옵트인**도 참고하세요.
 
 ::: info 플러그인 UI는 `AcApUiRegistry`에서 제공
 이 변경이 포함된 릴리스부터, 플러그인에 속한 리본 그룹, 파일 → 내보내기 항목, 심플 UI 도구 모음 버튼, 팔레트 탭은 해당 플러그인의 `/register` 모듈이 **`AcApUiRegistry`**에 선언합니다. 호스트는 등록된 항목만 그립니다. 설치되지 않은 패키지의 UI는 나타나지 않습니다.

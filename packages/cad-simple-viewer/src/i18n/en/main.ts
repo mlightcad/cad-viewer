@@ -148,6 +148,8 @@ export default {
     layoutElements: 'Layout Elements',
     displayLayoutTabs: 'Display Layout and Model tabs',
     crosshairSize: 'Crosshair size',
+    navigationPerformance: 'Navigation Performance',
+    navigationLod: 'Hide small objects while panning and orbiting',
     pickboxSize: 'Pickbox size',
     gripSize: 'Grip size',
     selectionModes: 'Selection modes',
