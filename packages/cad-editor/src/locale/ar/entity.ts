@@ -39,6 +39,7 @@ export default {
     RadialDimension: 'بُعد نصف القطر',
     RasterImage: 'صورة نقطية',
     Ray: 'شعاع',
+    Region: 'منطقة',
     RotatedDimension: 'بُعد مدوّر',
 
     Shape: 'شكل',

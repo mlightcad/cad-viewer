@@ -24,6 +24,7 @@ export default {
     RadialDimension: '半径寸法',
     RasterImage: 'ラスター イメージ',
     Ray: '放射線',
+    Region: 'リージョン',
     RotatedDimension: '回転寸法',
     Shape: 'シェイプ',
     Spline: 'スプライン',
