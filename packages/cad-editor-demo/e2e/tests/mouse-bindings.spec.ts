@@ -102,10 +102,14 @@ async function openSettings(page: Page) {
   return dialog
 }
 
-async function startCommand(page: Page, command: string) {
+async function enterCommand(page: Page, command: string) {
   const input = page.locator('input.ml-cli-text')
   await input.fill(command)
   await input.press('Enter')
+}
+
+async function startCommand(page: Page, command: string) {
+  await enterCommand(page, command)
   await expect
     .poll(() => viewerState(page).then(state => state.active))
     .toBe(true)
@@ -235,7 +239,7 @@ test('default navigation keeps wheel zoom and does not confirm an orbit drag', a
 })
 
 test('mouse bindings are editable in the Options dialog', async ({ page }) => {
-  await startCommand(page, 'options')
+  await enterCommand(page, 'options')
   const dialog = page.getByRole('dialog', { name: 'Options' })
   await expect(dialog).toBeVisible()
   await dialog.getByRole('tab', { name: 'Mouse bindings' }).click()
