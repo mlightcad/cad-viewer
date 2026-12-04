@@ -10,19 +10,18 @@ title: '升级 cad-simple-viewer 和 cad-editor'
 从包含此变更的版本开始（并需匹配的 `@mlightcad/data-model`），`PICKBOX` 表示对象选择目标框的**完整高度**（像素），与 AutoCAD 含义一致，不再是半尺寸。默认值由 **10** 改为 AutoCAD 的 **3**（范围 **0–50**）。选项对话框预览、十字光标拾取框以及拾取命中半径（`selectionBoxSize` = `PICKBOX / 2`）均按该值生效。若你此前按旧的半尺寸语义保存了较大的 `PICKBOX`，升级后请重新调整。
 :::
 
-::: info 导航 LOD 需显式开启（`isNavigationLodEnabled`）
-从包含此变更的版本开始，平移/环视时的细节剔除由 **`AcApSettings.isNavigationLodEnabled`** 控制（默认 **`false`**），以便中键平移时注释仍保持可见。`navigationQuality` 仍选择像素阈值（性能 6px / 平衡 3px / 质量保留全部），但仅在 LOD 开启时生效。TrueType 的 `meshGlyph:*` 批次永不剔除。
+::: info 平移/环视默认保留全部细节
+从包含此变更的版本开始，**`AcApSettings.navigationQuality`** 默认值为 **`quality`**（此前为 `performance`），以便中键平移时保留全部细节。性能优先 / 均衡仍会在手势期间分别隐藏小于 6 / 3 像素的对象。TrueType 的 `meshGlyph:*` 批次永不剔除。选项 → 显示 与状态栏 Orbit 菜单共用同一套三档控制。
 
-宿主迁移：
+若宿主依赖旧的默认始终剔除行为：
 
-- UI 中请优先使用 `AcApSettingManager.setNavigationQuality(...)`（或 `navigationQuality` 属性 setter）——它会设置质量，并在性能/平衡时打开 LOD、在质量时关闭 LOD。
-- 若要恢复以前默认始终剔除的行为：`configure({ defaults: { isNavigationLodEnabled: true } })`（可同时指定 `navigationQuality`）。
-- 选项 → 显示 中的 LOD 开关可独立于状态栏质量预设进行调整。
+- 在首次访问 `AcApSettingManager.instance` 前调用 `configure({ defaults: { navigationQuality: 'performance' } })`。
+- 若曾采用预览版中的 `isNavigationLodEnabled`，请删除相关用法；本地已存值会在加载时清除。
 :::
 
 ## 1.9.0：导航与 UCS 偏好设置
 
-此版本新增设置 `AcApSettings.navigationQuality`，并支持通过 `AcApSettingManager.configure({ defaults })` 指定宿主默认值。现有宿主无需迁移：系统会自动应用内置默认值，用户偏好优先于宿主默认值；`AcTrView2d` 的自由环绕方法为增量 API。请在首次访问 `AcApSettingManager.instance` 前配置宿主默认值。另见上文 **导航 LOD 需显式开启** 关于后续 `isNavigationLodEnabled` 门控的说明。
+此版本新增设置 `AcApSettings.navigationQuality`，并支持通过 `AcApSettingManager.configure({ defaults })` 指定宿主默认值。现有宿主无需迁移：系统会自动应用内置默认值，用户偏好优先于宿主默认值；`AcTrView2d` 的自由环绕方法为增量 API。请在首次访问 `AcApSettingManager.instance` 前配置宿主默认值。另见上文 **平移/环视默认保留全部细节** 关于后续默认值变更的说明。
 
 ::: info 插件界面改由 `AcApUiRegistry` 提供
 从包含此变更的版本开始，属于插件的功能区组、文件 → 导出菜单、简易 UI 工具栏按钮和选项板标签，都由该插件的 `/register` 模块通过 **`AcApUiRegistry`** 声明。宿主只绘制已注册的内容。未安装的包不会出现对应界面。

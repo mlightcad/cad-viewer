@@ -476,7 +476,7 @@ const navigationQuality = ref(
 )
 
 watch(navigationQuality, value => {
-  AcApSettingManager.instance.setNavigationQuality(value)
+  AcApSettingManager.instance.set('navigationQuality', value)
 })
 
 let mobileMediaQuery: MediaQueryList | null = null

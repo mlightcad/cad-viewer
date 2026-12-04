@@ -26,7 +26,10 @@ import {
 } from '@mlightcad/data-model'
 import { BUILTIN_HIGHLIGHT_SELECT_COLOR } from '@mlightcad/three-renderer'
 
-import { AcApSettingManager } from '../app/AcApSettingManager.js'
+import {
+  type AcApNavigationQuality,
+  AcApSettingManager
+} from '../app/AcApSettingManager.js'
 import { resolveSelectionEffectColor } from '../editor/global/AcEdSelectionEffectColor.js'
 import { isLightColorTheme } from '../editor/global/AcEdUiColor.js'
 import { AcApI18n } from '../i18n/index.js'
@@ -110,7 +113,7 @@ interface OptionsDraft {
   colorTheme: ThemeValue
   layoutTab: boolean
   cursorSize: number
-  isNavigationLodEnabled: boolean
+  navigationQuality: AcApNavigationQuality
   pickbox: number
   gripSize: number
   selectionEffectColor: number
@@ -148,8 +151,7 @@ function readDraft(database: AcDbDatabase): OptionsDraft {
       AcDbSystemVariables.CURSORSIZE,
       ACDB_CURSORSIZE_DEFAULT
     ),
-    isNavigationLodEnabled:
-      AcApSettingManager.instance.get('isNavigationLodEnabled'),
+    navigationQuality: AcApSettingManager.instance.get('navigationQuality'),
     pickbox: readNumber(
       database,
       AcDbSystemVariables.PICKBOX,
@@ -319,16 +321,28 @@ export class AcUiOptionsDialog extends AcUiDialog {
     crosshairSection.body.append(crosshair.root)
 
     const navigationSection = acuiFormSection(t('navigationPerformance'))
-    const navigationLod = acuiFormToggle({
-      label: t('navigationLod'),
-      checked: this.draft.isNavigationLodEnabled,
-      yes: t('on'),
-      no: t('off'),
-      onChange: checked => {
-        this.draft.isNavigationLodEnabled = checked
+    const navigationQuality = acuiFormSelect<AcApNavigationQuality>({
+      label: t('navigationQuality'),
+      value: this.draft.navigationQuality,
+      options: [
+        {
+          value: 'performance',
+          label: t('navigationQualityPerformance')
+        },
+        {
+          value: 'balanced',
+          label: t('navigationQualityBalanced')
+        },
+        {
+          value: 'quality',
+          label: t('navigationQualityQuality')
+        }
+      ],
+      onChange: value => {
+        this.draft.navigationQuality = value
       }
     })
-    navigationSection.body.append(navigationLod.root)
+    navigationSection.body.append(navigationQuality.root)
 
     return acuiFormStack(
       windowSection.root,
@@ -487,13 +501,10 @@ export class AcUiOptionsDialog extends AcUiDialog {
     if (next.cursorSize !== this.appliedSnapshot.cursorSize) {
       manager.setVar(AcDbSystemVariables.CURSORSIZE, next.cursorSize, db)
     }
-    if (
-      next.isNavigationLodEnabled !==
-      this.appliedSnapshot.isNavigationLodEnabled
-    ) {
+    if (next.navigationQuality !== this.appliedSnapshot.navigationQuality) {
       AcApSettingManager.instance.set(
-        'isNavigationLodEnabled',
-        next.isNavigationLodEnabled
+        'navigationQuality',
+        next.navigationQuality
       )
     }
     if (next.pickbox !== this.appliedSnapshot.pickbox) {

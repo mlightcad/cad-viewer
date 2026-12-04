@@ -274,13 +274,9 @@ export class AcTrLayoutView extends AcTrBaseView {
    */
   render(scene: AcTrScene) {
     this.fitDepthToScene(scene)
-    const settings = AcApSettingManager.instance
-    const lodEnabled = settings.get('isNavigationLodEnabled')
-    const quality = settings.get('navigationQuality')
-    const minPixels = lodEnabled
-      ? AcTrLayoutView.DRAG_LOD_MIN_PX[quality]
-      : 0
-    if (lodEnabled && minPixels === undefined) {
+    const quality = AcApSettingManager.instance.get('navigationQuality')
+    const minPixels = AcTrLayoutView.DRAG_LOD_MIN_PX[quality]
+    if (minPixels === undefined) {
       throw new Error(`Invalid navigation quality: ${quality}`)
     }
     if (this._dragging && minPixels > 0) {

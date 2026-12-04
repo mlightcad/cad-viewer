@@ -50,10 +50,10 @@ In model space, turn on the status-bar **Orbit** button to enable free 3D naviga
 
 ViewCube Home defaults to the top view; its menu can set the current view as Home.
 
-Right-click **Orbit** or use its adjacent arrow to choose a navigation detail level. **Performance** and **Balanced** turn on navigation LOD and temporarily hide objects under 6 / 3 pixels while navigating; **Quality** turns LOD off and keeps all details. Options → Display can also toggle LOD without changing the quality preset. TrueType mesh-glyph text is never culled. Hidden objects return when navigation stops.
+Right-click **Orbit** or use its adjacent arrow — or Options → Display — to choose a navigation detail level. **Performance** temporarily hides objects under 6 pixels while navigating; **Balanced** hides objects under 3 pixels; **Quality** (the default) keeps all details. TrueType mesh-glyph text is never culled. Hidden objects return when navigation stops.
 
 The UCS icon is visible and pinned to the corner by default. Use **View → Coordinates → UCS Icon** in the ribbon to toggle it; the UCS manager and `UCSICON` command control its placement and other properties.
 
 Corner placement keeps all axes and labels inside the viewport during orbit. When displaying the icon at the UCS origin, it falls back to the lower-left corner if the complete icon would cross a viewport edge.
 
-The demo can set the default navigation quality with `VITE_NAVIGATION_QUALITY=performance|balanced|quality` (Performance/Balanced also enable LOD by default). Saved user preferences take precedence.
+The demo can set the default navigation quality with `VITE_NAVIGATION_QUALITY=performance|balanced|quality`. Saved user preferences take precedence.
