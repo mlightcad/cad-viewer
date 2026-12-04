@@ -24,6 +24,7 @@ export default {
     RadialDimension: 'Yarıçap Ölçülendirmesi',
     RasterImage: 'Raster Görüntü',
     Ray: 'Işın',
+    Region: 'Bölge',
     RotatedDimension: 'Döndürülmüş Ölçülendirme',
     Shape: 'Şekil',
     Spline: 'Spline',

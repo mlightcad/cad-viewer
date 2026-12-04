@@ -24,6 +24,7 @@ export default {
     RadialDimension: '반지름 치수',
     RasterImage: '래스터 이미지',
     Ray: '광선',
+    Region: '영역',
     RotatedDimension: '회전된 치수',
     Shape: '모양',
     Spline: '스플라인',
