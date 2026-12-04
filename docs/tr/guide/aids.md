@@ -50,7 +50,7 @@ Model alanında serbest 3B gezinmeyi etkinleştirmek için durum çubuğundaki *
 
 ViewCube giriş görünümü varsayılan olarak üst görünümdür; menüsünden geçerli görünümü giriş olarak ayarlayabilirsiniz.
 
-Gezinme ayrıntı düzeyini seçmek için **Orbit** düğmesine sağ tıklayın, yanındaki oku kullanın veya Seçenekler → Görüntü’ye gidin. **Performans** gezinme sırasında 6 pikselden küçük nesneleri, **Dengeli** 3 pikselden küçük nesneleri geçici olarak gizler; **Kalite** (varsayılan) tüm ayrıntıları korur. TrueType ağ glif metni sadeleştirilmez. Gezinme bittiğinde gizlenen nesneler geri yüklenir.
+Gezinme ayrıntı düzeyini seçmek için **Orbit** düğmesine sağ tıklayın, yanındaki oku kullanın veya Seçenekler → Görüntü’ye gidin. **Performans** gezinme sırasında 6 pikselden küçük nesneleri, **Dengeli** 3 pikselden küçük nesneleri geçici olarak gizler; **Kalite** (varsayılan) tüm ayrıntıları korur. Gezinme bittiğinde gizlenen nesneler geri yüklenir.
 
 UCS simgesi varsayılan olarak görünür ve köşeye sabitlenir. Şeritteki **Görünüm → Koordinatlar → UCS simgesi** ile simgeyi açıp kapatın; UCS yöneticisi ve `UCSICON` komutu konumunu ve diğer özelliklerini kontrol eder.
 

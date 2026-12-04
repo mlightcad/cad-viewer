@@ -11,7 +11,7 @@ Starting with the release that includes this change (and a matching `@mlightcad/
 :::
 
 ::: info Default pan/orbit quality is full detail
-Starting with the release that includes this change, **`AcApSettings.navigationQuality`** defaults to **`quality`** (was `performance`) so middle-button pan keeps all detail. Performance / Balanced still hide objects under 6 / 3 pixels while gesturing. TrueType `meshGlyph:*` batches are never culled. Options → Display and the status-bar Orbit menu share the same three-way control.
+Starting with the release that includes this change, **`AcApSettings.navigationQuality`** defaults to **`quality`** (was `performance`) so middle-button pan keeps all detail. Performance / Balanced still hide objects under 6 / 3 pixels while gesturing. Options → Display and the status-bar Orbit menu share the same three-way control.
 
 Migrate hosts that relied on the old always-on culling default:
 

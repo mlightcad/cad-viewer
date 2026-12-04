@@ -252,44 +252,4 @@ describe('AcTrLayoutView.mode', () => {
       }
     }
   )
-
-  it('keeps TrueType mesh-glyph batches visible during navigation LOD', () => {
-    const settings = AcApSettingManager.instance
-    settings.set('navigationQuality', 'performance', { persist: false })
-    const root = new THREE.Scene()
-    const geometry = new THREE.BufferGeometry()
-    geometry.setAttribute(
-      'position',
-      new THREE.Float32BufferAttribute([0, 0, 0], 3)
-    )
-    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 0.5)
-    const glyph = new THREE.InstancedMesh(
-      geometry,
-      new THREE.MeshBasicMaterial(),
-      1
-    )
-    glyph.name = 'meshGlyph:0'
-    glyph.setMatrixAt(0, new THREE.Matrix4().makeScale(2, 2, 1))
-    root.add(glyph)
-
-    const view = Object.create(AcTrLayoutView.prototype) as AcTrLayoutView
-    addLodTestRuntime(view)
-    const scene = {
-      internalScene: root,
-      activeLayout: {
-        box: {
-          isEmpty: () => false,
-          getSize: (target: THREE.Vector3) => target.set(100, 100, 0)
-        }
-      }
-    } as unknown as AcTrScene
-
-    try {
-      view.render(scene)
-      expect(glyph.visible).toBe(true)
-    } finally {
-      settings.clearSessionOverride('navigationQuality')
-      geometry.dispose()
-    }
-  })
 })

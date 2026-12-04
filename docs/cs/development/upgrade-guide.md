@@ -11,7 +11,7 @@ Od vydání s touto změnou (a odpovídajícího `@mlightcad/data-model`) je `PI
 :::
 
 ::: info Výchozí kvalita posunu/orbitu je plný detail
-Od vydání s touto změnou je výchozí hodnota **`AcApSettings.navigationQuality`** **`quality`** (dříve `performance`), aby posun prostředním tlačítkem zachoval všechny detaily. Výkon / Vyvážené stále skryjí objekty menší než 6 / 3 pixely během gesta. Dávky TrueType `meshGlyph:*` se nikdy nezjednodušují. Možnosti → Zobrazení a nabídka Orbit ve stavovém řádku sdílejí stejné tříúrovňové ovládání.
+Od vydání s touto změnou je výchozí hodnota **`AcApSettings.navigationQuality`** **`quality`** (dříve `performance`), aby posun prostředním tlačítkem zachoval všechny detaily. Výkon / Vyvážené stále skryjí objekty menší než 6 / 3 pixely během gesta. Možnosti → Zobrazení a nabídka Orbit ve stavovém řádku sdílejí stejné tříúrovňové ovládání.
 
 Hostitelé závislí na dřívějším výchozím vždy zapnutém zjednodušení:
 

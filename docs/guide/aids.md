@@ -50,7 +50,7 @@ In model space, turn on the status-bar **Orbit** button to enable free 3D naviga
 
 ViewCube Home defaults to the top view; its menu can set the current view as Home.
 
-Right-click **Orbit** or use its adjacent arrow — or Options → Display — to choose a navigation detail level. **Performance** temporarily hides objects under 6 pixels while navigating; **Balanced** hides objects under 3 pixels; **Quality** (the default) keeps all details. TrueType mesh-glyph text is never culled. Hidden objects return when navigation stops.
+Right-click **Orbit** or use its adjacent arrow — or Options → Display — to choose a navigation detail level. **Performance** temporarily hides objects under 6 pixels while navigating; **Balanced** hides objects under 3 pixels; **Quality** (the default) keeps all details. Hidden objects return when navigation stops.
 
 The UCS icon is visible and pinned to the corner by default. Use **View → Coordinates → UCS Icon** in the ribbon to toggle it; the UCS manager and `UCSICON` command control its placement and other properties.
 

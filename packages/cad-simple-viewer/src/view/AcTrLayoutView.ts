@@ -338,10 +338,6 @@ export class AcTrLayoutView extends AcTrBaseView {
         : minPixels * worldPerPixel
     root.traverse(object => {
       if (!object.visible || !(object as THREE.Mesh).geometry) return
-      // TrueType mesh glyphs are unit-size templates instanced at text height.
-      // Hiding a bucket drops every placement of that character (often a whole
-      // annotation layer) for the duration of the pan/orbit gesture.
-      if (object.name.startsWith('meshGlyph:')) return
       const drawable = object as THREE.Mesh & {
         isLine?: boolean
         isInstancedMesh?: boolean

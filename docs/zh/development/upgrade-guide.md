@@ -11,7 +11,7 @@ title: '升级 cad-simple-viewer 和 cad-editor'
 :::
 
 ::: info 平移/环视默认保留全部细节
-从包含此变更的版本开始，**`AcApSettings.navigationQuality`** 默认值为 **`quality`**（此前为 `performance`），以便中键平移时保留全部细节。性能优先 / 均衡仍会在手势期间分别隐藏小于 6 / 3 像素的对象。TrueType 的 `meshGlyph:*` 批次永不剔除。选项 → 显示 与状态栏 Orbit 菜单共用同一套三档控制。
+从包含此变更的版本开始，**`AcApSettings.navigationQuality`** 默认值为 **`quality`**（此前为 `performance`），以便中键平移时保留全部细节。性能优先 / 均衡仍会在手势期间分别隐藏小于 6 / 3 像素的对象。选项 → 显示 与状态栏 Orbit 菜单共用同一套三档控制。
 
 若宿主依赖旧的默认始终剔除行为：
 

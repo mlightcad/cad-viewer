@@ -11,7 +11,7 @@ title: 'cad-simple-viewer 및 cad-editor 업그레이드'
 :::
 
 ::: info 초점이동/궤도의 기본값은 전체 세부 표시
-이 변경이 포함된 릴리스부터 **`AcApSettings.navigationQuality`** 기본값은 **`quality`**입니다(이전 `performance`). 가운데 단추로 패닝할 때 모든 세부 사항이 유지됩니다. 성능 우선 / 균형은 제스처 중에 각각 6 / 3픽셀 미만 객체를 숨깁니다. TrueType `meshGlyph:*` 배치는 간략화하지 않습니다. 옵션 → 표시와 상태 표시줄 Orbit 메뉴가 동일한 3단 제어를 공유합니다.
+이 변경이 포함된 릴리스부터 **`AcApSettings.navigationQuality`** 기본값은 **`quality`**입니다(이전 `performance`). 가운데 단추로 패닝할 때 모든 세부 사항이 유지됩니다. 성능 우선 / 균형은 제스처 중에 각각 6 / 3픽셀 미만 객체를 숨깁니다. 옵션 → 표시와 상태 표시줄 Orbit 메뉴가 동일한 3단 제어를 공유합니다.
 
 이전처럼 항상 간략화에 의존하던 호스트:
 

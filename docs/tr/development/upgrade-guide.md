@@ -11,7 +11,7 @@ Bu değişikliği içeren sürümden itibaren (eşleşen `@mlightcad/data-model`
 :::
 
 ::: info Kaydırma/yörüngenin varsayılanı tam ayrıntıdır
-Bu değişikliği içeren sürümden itibaren **`AcApSettings.navigationQuality`** varsayılanı **`quality`**’dir (önceden `performance`); böylece orta düğmeyle kaydırırken tüm ayrıntılar korunur. Performans / Dengeli, hareket sırasında sırasıyla 6 / 3 pikselden küçük nesneleri gizlemeye devam eder. TrueType `meshGlyph:*` grupları asla sadeleştirilmez. Seçenekler → Görüntü ile durum çubuğu Orbit menüsü aynı üç kademeli denetimi paylaşır.
+Bu değişikliği içeren sürümden itibaren **`AcApSettings.navigationQuality`** varsayılanı **`quality`**’dir (önceden `performance`); böylece orta düğmeyle kaydırırken tüm ayrıntılar korunur. Performans / Dengeli, hareket sırasında sırasıyla 6 / 3 pikselden küçük nesneleri gizlemeye devam eder. Seçenekler → Görüntü ile durum çubuğu Orbit menüsü aynı üç kademeli denetimi paylaşır.
 
 Eski her zaman sadeleştirme varsayılanına bağlı ana bilgisayarlar:
 
