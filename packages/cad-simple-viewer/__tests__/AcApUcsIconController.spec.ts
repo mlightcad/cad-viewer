@@ -101,6 +101,8 @@ function createView(
   extras: Partial<{
     resolveOverlayGripPoint: jest.Mock
     clearOverlayGripOsnap: jest.Mock
+    isMouseSelectionGesture: (event: MouseEvent) => boolean
+    isMouseNavigationGesture: (event: MouseEvent) => boolean
   }> = {}
 ): AcEdBaseView {
   const resolveOverlayGripPoint =
@@ -116,6 +118,10 @@ function createView(
     selectionSet: { count: 0, clear: jest.fn() },
     container: document.createElement('div'),
     canvas,
+    isMouseSelectionGesture:
+      extras.isMouseSelectionGesture ?? ((event: MouseEvent) => event.button === 0),
+    isMouseNavigationGesture:
+      extras.isMouseNavigationGesture ?? ((event: MouseEvent) => event.button === 1),
     worldToScreen: (p: { x: number; y: number }) =>
       new AcGePoint2d(400 + p.x, 300 - p.y),
     canvasToContainer: (p: { x: number; y: number }) =>

@@ -21,6 +21,10 @@ title: 'リリース別アップグレード変更履歴'
 - プレビュー版の `isNavigationLodEnabled` を使っていた場合は削除してください。保存済みの値は読み込み時に除去されます。
   :::
 
+::: info 設定可能なマウスの割り当て
+このリリースでは `AcApSettings.mouseBindings` も追加します。組み込みの操作は従来どおりです。完全な `AcApSettings` オブジェクトを作成するコードには、たとえば `mouseBindings: acapDefaultMouseBindings()` のように `mouseBindings` を追加してください。`Partial<AcApSettings>` を使う場合は変更不要です。ホストは `acapResolveMouseBindings` で部分的な既定値を検証してから `configure` に渡せます。保存済みのマウス設定はホストの既定値より優先され、ダイアログで組み込みの既定値に戻して保存すると、その値がユーザー設定になります。
+:::
+
 ## 1.8.2: ナビゲーションと UCS の設定
 
 このリリースでは、設定 `AcApSettings.navigationQuality` と、`AcApSettingManager.configure({ defaults })` によるホスト既定値を追加します。既存のホストで移行は不要です。組み込みの既定値が自動的に適用され、ユーザー設定はホスト既定値より優先されます。`AcTrView2d` の新しいフリー オービット メソッドも追加 API です。`AcApSettingManager.instance` に初めてアクセスする前にホスト既定値を設定してください。後続の既定値変更については、上記の **画面移動／オービットの既定は全詳細表示** も参照してください。

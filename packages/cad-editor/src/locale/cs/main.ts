@@ -854,6 +854,7 @@ export default {
     },
     setting: {
       tooltip: 'Nastavení zobrazení',
+      mouseBindings: 'Přiřazení myši',
       commandLine: 'Příkazový řádek',
       coordinate: 'Souřadnice',
       entityInfo: 'Informace o objektu',

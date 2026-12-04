@@ -235,7 +235,11 @@ export function acapBindOverlayPointerDrag(
   }
 
   const onPointerDown = (e: PointerEvent) => {
-    if (e.button !== 0) return
+    const isSelectionPointer =
+      e.pointerType === 'touch'
+        ? e.button === 0
+        : view.isMouseSelectionGesture(e)
+    if (!isSelectionPointer) return
     if (!dragAllowed()) return
     const target = e.target as HTMLElement | null
     if (

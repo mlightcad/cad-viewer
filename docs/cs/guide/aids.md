@@ -46,7 +46,7 @@ Téměř všechny kresební příkazy při pohybu kurzoru zobrazují dočasné n
 
 ## 3D pohled a orbit
 
-V modelovém prostoru zapněte tlačítko **Orbit** ve stavovém řádku pro volnou 3D navigaci. ViewCube zůstává dostupný pro výběr standardních pohledů i při vypnutém Orbitu; tažení ViewCube, otočení pohledu a volné otáčení kamery tažením pravým tlačítkem na plátně však vyžadují zapnutý Orbit. Prostřední tlačítko posouvá pohled a kolečko přibližuje. Vypnutí **Orbit** vrátí pohled do roviny XY a zachová aktuální střed XY i přiblížení. V prostoru papíru orbit není dostupný.
+V modelovém prostoru zapněte tlačítko **Orbit** ve stavovém řádku pro volnou 3D navigaci. ViewCube zůstává dostupný pro výběr standardních pohledů i při vypnutém Orbitu; tažení ViewCube, otočení pohledu a volné otáčení kamery však vyžadují zapnutý Orbit. Ve výchozím nastavení tažení pravým tlačítkem otáčí, prostředním posouvá a kolečko přibližuje. Vypnutí **Orbit** vrátí pohled do roviny XY a zachová aktuální střed XY i přiblížení. V prostoru papíru orbit není dostupný.
 
 Domovský pohled ViewCube je ve výchozím stavu pohled shora; v nabídce lze jako domovský nastavit aktuální pohled.
 
@@ -57,3 +57,11 @@ Ikona USS je ve výchozím stavu viditelná a připnutá do rohu. Přepnete ji n
 Připnutí do rohu udržuje všechny osy a popisky uvnitř výřezu i při orbitu. Při zobrazení v počátku USS se ikona přesune do levého dolního rohu, pokud by její část přesahovala okraj výřezu.
 
 Demo může nastavit výchozí kvalitu navigace pomocí `VITE_NAVIGATION_QUALITY=performance|balanced|quality`. Uložené uživatelské volby mají přednost.
+
+## Přiřazení myši
+
+Ve stavovém řádku editoru nebo na panelu jednoduchého UI otevřete **Nastavení → Přiřazení myši**. Pro výběr a zadávání bodů, posun, potvrzení příkazu a orbit přiřaďte tlačítka myši samostatně pro 2D a režim 3D orbitu.
+
+Výběr a jiná akce ani posun a orbit nemohou používat stejné tlačítko. Potvrzení může sdílet tlačítko s posunem nebo orbitem: kliknutí potvrdí, tažení naviguje. Potvrzení pravým tlačítkem se nadále řídí systémovou proměnnou `SHORTCUTMENU`. Stávající klávesové zkratky a dotykové ovládání se nemění; kolečko nadále přibližuje.
+
+Uložené předvolby zůstávají v místním úložišti a mají přednost před výchozími hodnotami hostitele. **Obnovit vestavěné výchozí hodnoty** vrátí původní ovládání; pro zachování změnu uložte.

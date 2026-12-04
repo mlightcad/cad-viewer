@@ -21,6 +21,10 @@ title: '版本升级变更记录'
 - 若曾采用预览版中的 `isNavigationLodEnabled`，请删除相关用法；本地已存值会在加载时清除。
   :::
 
+::: info 可配置的鼠标绑定
+此版本还新增 `AcApSettings.mouseBindings`。内置手势保留原有操作。构造完整 `AcApSettings` 对象的代码必须添加 `mouseBindings`，例如 `mouseBindings: acapDefaultMouseBindings()`；使用 `Partial<AcApSettings>` 的代码无需更改。宿主可使用 `acapResolveMouseBindings` 校验部分默认设置，再传给 `configure`。保存的鼠标偏好优先于宿主默认值；在对话框中恢复内置默认值并保存后，它们会成为用户偏好。
+:::
+
 ## 1.8.2：导航与 UCS 偏好设置
 
 此版本新增设置 `AcApSettings.navigationQuality`，并支持通过 `AcApSettingManager.configure({ defaults })` 指定宿主默认值。现有宿主无需迁移：系统会自动应用内置默认值，用户偏好优先于宿主默认值；`AcTrView2d` 的自由环绕方法为增量 API。请在首次访问 `AcApSettingManager.instance` 前配置宿主默认值。另见上文 **平移/环视默认保留全部细节** 关于后续默认值变更的说明。

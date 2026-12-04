@@ -14,6 +14,7 @@ function mockView(): AcTrView2d {
   return {
     viewportToCanvas: ({ x, y }: { x: number; y: number }) => ({ x, y }),
     screenToWorld: ({ x, y }: { x: number; y: number }) => ({ x, y }),
+    isMouseSelectionGesture: (event: MouseEvent) => event.button === 0,
     isDirty: false
   } as unknown as AcTrView2d
 }

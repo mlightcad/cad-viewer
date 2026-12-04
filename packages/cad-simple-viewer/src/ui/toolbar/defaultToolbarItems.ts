@@ -13,6 +13,7 @@ import {
   AcApUiRegistry,
   type AcApUiRibbonItem
 } from '../AcApUiRegistry.js'
+import { AcUiMouseBindingsDialog } from '../AcUiMouseBindingsDialog.js'
 import {
   ICON_ANNOTATION,
   ICON_ANNOTATION_HIDE,
@@ -520,6 +521,13 @@ export function acuiCreateSettingsToolbarItem(
     childrenUi: 'toolbar',
     children: [
       acuiCreateSimulatedMouseToolbarItem(),
+      {
+        id: 'mouse-bindings',
+        label: 'toolbar.mouseBindings',
+        icon: ICON_SIMULATED_MOUSE,
+        requiresDocument: false,
+        action: () => void AcUiMouseBindingsDialog.open()
+      },
       acuiCreateToolbarPlacementItem(context),
       acuiCreateThemeToolbarItem(context),
       {

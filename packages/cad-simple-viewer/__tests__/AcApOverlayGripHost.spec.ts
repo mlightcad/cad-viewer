@@ -28,6 +28,7 @@ function mockView(overrides: Record<string, unknown> = {}): AcTrView2d {
     screenToWorld: ({ x, y }: { x: number; y: number }) => ({ x, y }),
     worldToScreen: (pos: { x: number; y: number }) => ({ x: pos.x, y: pos.y }),
     canvasToContainer: (pos: { x: number; y: number }) => pos,
+    isMouseSelectionGesture: (event: MouseEvent) => event.button === 0,
     isHtmlDirty: false,
     container: document.body,
     osnapResolver: {
@@ -206,6 +207,36 @@ describe('acapBindOverlayPointerDrag overlay grips', () => {
     expect(onDragStart).not.toHaveBeenCalled()
     expect(onMove).not.toHaveBeenCalled()
     expect(onCommit).not.toHaveBeenCalled()
+
+    unbind()
+    el.remove()
+  })
+
+  it('uses the configured selection button for overlay grip drags', () => {
+    const el = document.createElement('div')
+    el.className = 'ml-html-grip ml-html-selected'
+    document.body.appendChild(el)
+    const onMove = jest.fn()
+    const view = mockView({
+      isMouseSelectionGesture: (event: MouseEvent) => event.button === 2
+    })
+
+    const unbind = acapBindOverlayPointerDrag({
+      view,
+      el,
+      onMove,
+      onCommit: () => undefined
+    })
+
+    dispatchPointer(el, 'pointerdown', 20, 20, { button: 0 })
+    dispatchPointer(window, 'pointermove', 30, 20)
+    dispatchPointer(window, 'pointerup', 30, 20)
+    expect(onMove).not.toHaveBeenCalled()
+
+    dispatchPointer(el, 'pointerdown', 20, 20, { button: 2 })
+    dispatchPointer(window, 'pointermove', 30, 20)
+    dispatchPointer(window, 'pointerup', 30, 20)
+    expect(onMove).toHaveBeenCalledTimes(1)
 
     unbind()
     el.remove()

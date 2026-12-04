@@ -21,6 +21,10 @@ Hostitelé závislí na dřívějším výchozím vždy zapnutém zjednodušení
 - Pokud jste používali krátkodobé `isNavigationLodEnabled`, odstraňte je; uložené hodnoty se při načtení smažou.
   :::
 
+::: info Konfigurovatelná přiřazení myši
+Vydání přidává také `AcApSettings.mouseBindings`. Vestavěná gesta zachovávají dosavadní ovládání. Kód vytvářející úplný objekt `AcApSettings` musí přidat `mouseBindings`, například `mouseBindings: acapDefaultMouseBindings()`; při použití `Partial<AcApSettings>` není změna nutná. Hostitel může částečné výchozí hodnoty před předáním do `configure` ověřit pomocí `acapResolveMouseBindings`. Uložené nastavení myši má přednost před hodnotami hostitele; obnovením vestavěných hodnot a uložením dialogu se tyto hodnoty stanou uživatelskou předvolbou.
+:::
+
 ## 1.8.2: Předvolby navigace a UCS
 
 Toto vydání přidává předvolbu `AcApSettings.navigationQuality` a možnost zadat výchozí hodnoty hostitele pomocí `AcApSettingManager.configure({ defaults })`. Stávající hostitelé nemusí nic migrovat: automaticky se použijí vestavěné výchozí hodnoty, uživatelské předvolby mají přednost před výchozími hodnotami hostitele a nové metody volného orbitu v `AcTrView2d` jsou pouze doplňkové. Výchozí hodnoty hostitele nastavte před prvním přístupem k `AcApSettingManager.instance`. Viz také poznámku **Výchozí kvalita posunu/orbitu je plný detail** výše k pozdější změně výchozí hodnoty.

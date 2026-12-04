@@ -12,6 +12,10 @@ import {
 import * as THREE from 'three'
 
 import {
+  acapMatchesMouseSelection,
+  acapResolveMouseNavigation
+} from '../app/AcApMouseBindings.js'
+import {
   type AcApNavigationQuality,
   AcApSettingManager
 } from '../app/AcApSettingManager.js'
@@ -174,6 +178,47 @@ export class AcTrLayoutView extends AcTrBaseView {
       }
     }
     controls.update()
+  }
+
+  /**
+   * Selects the OrbitControls action before a mouse pointer-down reaches it.
+   *
+   * @param event - Mouse or pen pointer-down event.
+   */
+  configureMouseDown(event: MouseEvent): void {
+    const mode = this._freeOrbitEnabled ? '3d' : '2d'
+    const bindings = AcApSettingManager.instance.get('mouseBindings')
+    let action = acapResolveMouseNavigation(bindings, mode, event)
+    if (
+      !action &&
+      this._mode === AcEdViewMode.PAN &&
+      acapMatchesMouseSelection(bindings, mode, event)
+    ) {
+      const swapped = event.ctrlKey || event.metaKey || event.shiftKey
+      action = swapped
+        ? this._freeOrbitEnabled
+          ? 'orbit'
+          : undefined
+        : 'pan'
+    }
+
+    const controls = this._cameraControls
+    controls.mouseButtons = {}
+    if (!action) return
+    const swapped = event.ctrlKey || event.metaKey || event.shiftKey
+    const controlAction =
+      (action === 'pan') !== swapped ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE
+    switch (event.button) {
+      case 0:
+        controls.mouseButtons.LEFT = controlAction
+        break
+      case 1:
+        controls.mouseButtons.MIDDLE = controlAction
+        break
+      case 2:
+        controls.mouseButtons.RIGHT = controlAction
+        break
+    }
   }
 
   /**
