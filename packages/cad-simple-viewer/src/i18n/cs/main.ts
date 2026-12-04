@@ -134,7 +134,6 @@ export default {
   },
   mouseBindings: {
     title: 'Přiřazení myši',
-    close: 'Zavřít',
     mode2d: '2D pohled',
     mode3d: 'Režim 3D oběžné dráhy',
     select: 'Vybrat / určit bod',
@@ -147,9 +146,7 @@ export default {
     right: 'Pravé tlačítko',
     hint: 'Kolečko myši vždy mění přiblížení. Kliknutí potvrzuje; tažení posouvá nebo otáčí pohled.',
     conflict: 'Tyto akce nemohou používat stejné tlačítko myši:',
-    reset: 'Obnovit vestavěné výchozí hodnoty',
-    cancel: 'Zrušit',
-    save: 'Uložit'
+    reset: 'Obnovit vestavěné výchozí hodnoty'
   },
   optionsDlg: {
     title: 'Možnosti',

@@ -79,10 +79,6 @@ jest.mock('../../src/ui/AcUiSimpleUiStyles', () => ({
   acuiRemoveUiStylesIfUnused: jest.fn()
 }))
 
-jest.mock('../../src/ui/AcUiMouseBindingsDialog', () => ({
-  AcUiMouseBindingsDialog: { open: jest.fn() }
-}))
-
 jest.mock('@mlightcad/data-model', () => {
   const { createDataModelMock } = require('./helpers/mockDataModel')
   return createDataModelMock()

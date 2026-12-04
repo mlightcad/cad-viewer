@@ -871,7 +871,6 @@ export default {
     },
     setting: {
       tooltip: 'Görüntü Ayarları',
-      mouseBindings: 'Fare atamaları',
       commandLine: 'Komut Satırı',
       coordinate: 'Koordinat',
       entityInfo: 'Varlık Bilgisi',

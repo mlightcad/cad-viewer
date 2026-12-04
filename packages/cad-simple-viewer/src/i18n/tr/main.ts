@@ -134,7 +134,6 @@ export default {
   },
   mouseBindings: {
     title: 'Fare atamaları',
-    close: 'Kapat',
     mode2d: '2B görünüm',
     mode3d: '3B yörünge modu',
     select: 'Seç / nokta belirle',
@@ -147,9 +146,7 @@ export default {
     right: 'Sağ düğme',
     hint: 'Fare tekerleği her zaman yakınlaştırır. Tıklama onaylar; sürükleme kaydırır veya yörüngede döndürür.',
     conflict: 'Bu eylemler aynı fare düğmesini kullanamaz:',
-    reset: 'Yerleşik varsayılanları geri yükle',
-    cancel: 'İptal',
-    save: 'Kaydet'
+    reset: 'Yerleşik varsayılanları geri yükle'
   },
   optionsDlg: {
     title: 'Seçenekler',

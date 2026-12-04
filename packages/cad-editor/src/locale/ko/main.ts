@@ -829,7 +829,6 @@ export default {
     },
     setting: {
       tooltip: '표시 설정',
-      mouseBindings: '마우스 동작 지정',
       commandLine: '명령행',
       coordinate: '좌표',
       entityInfo: '객체 정보',

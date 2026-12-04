@@ -60,8 +60,8 @@ The demo can set the default navigation quality with `VITE_NAVIGATION_QUALITY=pe
 
 ## Mouse bindings
 
-Open **Settings → Mouse bindings** from the editor's status bar, the simple UI toolbar, or the **Mouse bindings** tab of the **Options** dialog. Assign mouse buttons to selection and point picking, pan, command confirmation, and (in orbit mode) orbit independently for 2D and 3D.
+Open the **Options** dialog from the main menu or with the `OPTIONS` command, then switch to its **Mouse bindings** tab. Assign mouse buttons to selection and point picking, pan, command confirmation, and (in orbit mode) orbit independently for 2D and 3D.
 
 Selection cannot share a button with another action, and pan and orbit cannot share a button. Confirmation can share a button with pan or orbit: a click confirms, while a drag navigates. Right-click confirmation still respects `SHORTCUTMENU`. Existing keyboard shortcuts and touch controls are unchanged; the mouse wheel still zooms.
 
-Saving stores the preference locally and overrides host defaults. **Restore built-in defaults** restores the original controls; save to keep them.
+The preference is stored locally and overrides host defaults. **Restore built-in defaults** restores the original controls; click **OK** or **Apply** to keep them.

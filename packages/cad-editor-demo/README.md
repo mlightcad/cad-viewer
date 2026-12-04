@@ -100,10 +100,11 @@ and selectability; `UCSICON` → **Properties** controls its appearance.
 
 ### Mouse bindings
 
-Open **Settings → Mouse bindings** on the status bar to customize selection,
-pan, orbit, and command confirmation buttons separately for 2D and 3D.
-Existing keyboard shortcuts are unchanged, and the wheel always zooms. The
-dialog saves preferences locally; its reset restores built-in defaults.
+Open the **Options** dialog from the main menu and switch to the
+**Mouse bindings** tab to customize selection, pan, orbit, and command
+confirmation buttons separately for 2D and 3D. Existing keyboard shortcuts are
+unchanged, and the wheel always zooms. Preferences are saved locally; the
+reset button restores built-in defaults.
 
 Both demos can set initial defaults in `.env.local` or the build environment:
 

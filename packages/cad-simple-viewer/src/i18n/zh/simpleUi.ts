@@ -15,7 +15,6 @@ export default {
     layerShort: '图层',
     layout: '布局',
     settings: '设置',
-    mouseBindings: '鼠标绑定',
     simulatedMouseOn: '鼠标',
     simulatedMouseOff: '放大',
     measure: '测量',

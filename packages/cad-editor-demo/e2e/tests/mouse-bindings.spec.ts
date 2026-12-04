@@ -95,10 +95,10 @@ async function lineMidpoint(page: Page) {
 }
 
 async function openSettings(page: Page) {
-  await page.locator('.ml-setting-button').click()
-  await page.getByRole('menuitem', { name: 'Mouse bindings' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Mouse bindings' })
+  await enterCommand(page, 'options')
+  const dialog = page.getByRole('dialog', { name: 'Options' })
   await expect(dialog).toBeVisible()
+  await dialog.getByRole('tab', { name: 'Mouse bindings' }).click()
   return dialog
 }
 
@@ -264,7 +264,7 @@ test('custom 2D bindings work for selection, point input, pan and confirmation',
   await row('select').locator('select').selectOption('right')
   await row('pan').locator('select').selectOption('left')
   await row('confirm').locator('select').selectOption('middle')
-  await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click()
   await expect(dialog).toBeHidden()
 
   const point = await lineMidpoint(page)
@@ -403,7 +403,7 @@ for (const shift of [false, true]) {
     await dialog
       .locator('[data-mode="2d"][data-action="confirm"] select')
       .selectOption('middle')
-    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+    await dialog.getByRole('button', { name: 'OK', exact: true }).click()
     await expect(dialog).toBeHidden()
 
     await lineMidpoint(page)
@@ -473,7 +473,7 @@ test('custom 3D orbit gesture rotates without changing wheel zoom', async ({
   await dialog
     .locator('[data-mode="3d"][data-action="confirm"] select')
     .selectOption('left')
-  await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click()
   await expect(dialog).toBeHidden()
   await page.locator('.ml-orbit-mode-button').click()
 
@@ -521,7 +521,7 @@ test.describe('touch input', () => {
     await dialog
       .locator('[data-mode="2d"][data-action="confirm"] select')
       .selectOption('middle')
-    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+    await dialog.getByRole('button', { name: 'OK', exact: true }).click()
     await expect(dialog).toBeHidden()
 
     const point = await lineMidpoint(page)

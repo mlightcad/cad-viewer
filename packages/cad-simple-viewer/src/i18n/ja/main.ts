@@ -136,7 +136,6 @@ export default {
   },
   mouseBindings: {
     title: 'マウスの割り当て',
-    close: '閉じる',
     mode2d: '2D ビュー',
     mode3d: '3D オービット モード',
     select: '選択 / 点を指定',
@@ -149,9 +148,7 @@ export default {
     right: '右ボタン',
     hint: 'マウス ホイールは常にズームに使用します。クリックで確定し、ドラッグで画面移動またはオービットします。',
     conflict: 'これらの操作には同じマウス ボタンを割り当てられません:',
-    reset: '組み込みの既定値に戻す',
-    cancel: 'キャンセル',
-    save: '保存'
+    reset: '組み込みの既定値に戻す'
   },
   optionsDlg: {
     title: 'オプション',
