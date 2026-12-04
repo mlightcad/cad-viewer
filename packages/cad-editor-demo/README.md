@@ -98,6 +98,40 @@ The UCS icon is visible by default and pinned to the corner. Use
 and `UCSICON` command share the viewport settings for visibility, placement,
 and selectability; `UCSICON` → **Properties** controls its appearance.
 
+### Mouse bindings
+
+Open **Settings → Mouse bindings** on the status bar to customize selection,
+pan, orbit, and command confirmation buttons separately for 2D and 3D.
+Existing keyboard shortcuts are unchanged, and the wheel always zooms. The
+dialog saves preferences locally; its reset restores built-in defaults.
+
+Both demos can set initial defaults in `.env.local` or the build environment:
+
+```dotenv
+VITE_MOUSE_BINDINGS='{"2d":{"select":"right","pan":"left","confirm":"middle"}}'
+```
+
+Omitted bindings use built-in defaults. Conflicting or invalid bindings cause
+an error. Restart Vite after changing the value and rebuild for production.
+Saved preferences override these defaults.
+
+For an embedded host, validate partial defaults before the first settings read:
+
+```ts
+import {
+  acapResolveMouseBindings,
+  AcApSettingManager
+} from '@mlightcad/cad-simple-viewer'
+
+AcApSettingManager.configure({
+  defaults: {
+    mouseBindings: acapResolveMouseBindings({
+      '2d': { select: 'right', pan: 'left', confirm: 'middle' }
+    })
+  }
+})
+```
+
 ### Production
 
 ```bash

@@ -21,6 +21,17 @@ Migrate hosts that relied on the old always-on culling default:
 - Drop any use of the short-lived `isNavigationLodEnabled` setting if you adopted a preview build; stored copies are stripped on load.
   :::
 
+::: info Configurable mouse bindings
+The release also adds `AcApSettings.mouseBindings`. The built-in gestures
+preserve the previous controls. Code constructing a complete `AcApSettings`
+object must add `mouseBindings`, for example `mouseBindings:
+acapDefaultMouseBindings()`; callers using `Partial<AcApSettings>` need no
+change. Hosts can use `acapResolveMouseBindings` to validate partial defaults
+before passing them to `configure`. Saved mouse preferences override host
+defaults; restoring built-in defaults in the dialog saves those defaults as
+the user's preference.
+:::
+
 ## 1.8.2: Navigation and UCS preferences
 
 This release adds the `AcApSettings.navigationQuality` preference and host defaults through

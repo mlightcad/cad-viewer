@@ -1,8 +1,16 @@
 import {
   AcCmEventManager,
   AcDbOsnapMode,
-  acdbOsnapModesToMask
+  acdbOsnapModesToMask,
+  log
 } from '@mlightcad/data-model'
+
+import {
+  acapDefaultMouseBindings,
+  AcApMouseBindingError,
+  AcApMouseBindings,
+  acapResolveMouseBindings
+} from './AcApMouseBindings.js'
 
 /**
  * Font mappings for CAD text rendering.
@@ -65,6 +73,8 @@ export interface AcApSettings {
    * or `balanced` to temporarily hide small objects while gesturing.
    */
   navigationQuality: AcApNavigationQuality
+  /** Mouse gestures for selecting, navigating and confirming commands. */
+  mouseBindings: AcApMouseBindings
   /** Font mapping configuration for text rendering */
   fontMapping: AcApFontMapping
   /** Object snap modes */
@@ -125,6 +135,7 @@ const DEFAULT_VALUES: AcApSettings = {
   isShowViewCubeCompass: true,
   isShowStats: false,
   navigationQuality: 'quality',
+  mouseBindings: acapDefaultMouseBindings(),
   fontMapping: {},
   osnapModes: acdbOsnapModesToMask([
     AcDbOsnapMode.EndPoint,
@@ -275,7 +286,11 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
    */
   static configure(options: AcApSettingManagerConfigureOptions): void {
     if (options.defaults != null) {
-      this._defaults = { ...options.defaults }
+      const defaults = { ...options.defaults }
+      if (defaults.mouseBindings !== undefined) {
+        defaults.mouseBindings = acapResolveMouseBindings(defaults.mouseBindings)
+      }
+      this._defaults = defaults
     }
     if (options.storageKey != null && options.storageKey !== '') {
       this._storageKey = options.storageKey
@@ -342,8 +357,19 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
     } catch {
       return {}
     }
-    const { settings: migrated, migrated: didMigrate } =
-      migrateStoredSettings(stored)
+    const migration = migrateStoredSettings(stored)
+    const migrated = migration.settings
+    let didMigrate = migration.migrated
+    if (migrated.mouseBindings !== undefined) {
+      try {
+        migrated.mouseBindings = acapResolveMouseBindings(migrated.mouseBindings)
+      } catch (error) {
+        if (!(error instanceof AcApMouseBindingError)) throw error
+        log.warn('Invalid saved mouse bindings; using the configured defaults', error)
+        delete migrated.mouseBindings
+        didMigrate = true
+      }
+    }
     if (didMigrate) {
       localStorage.setItem(
         AcApSettingManager._storageKey,
@@ -405,15 +431,19 @@ export class AcApSettingManager<T extends AcApSettings = AcApSettings> {
     value: T[K],
     options?: AcApSettingWriteOptions
   ) {
+    const resolvedValue =
+      key === 'mouseBindings'
+        ? (acapResolveMouseBindings(value) as T[K])
+        : value
     const persist = options?.persist !== false
-    this._session[key] = value
+    this._session[key] = resolvedValue
     if (persist) {
-      this._user[key] = value
+      this._user[key] = resolvedValue
       this.persistUser()
     }
     this.events.modified.dispatch({
       key: key,
-      value
+      value: resolvedValue
     })
   }
 

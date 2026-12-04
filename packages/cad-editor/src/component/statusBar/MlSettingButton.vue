@@ -4,6 +4,9 @@
       <el-button class="ml-setting-button" :icon="Setting" />
       <template #dropdown>
         <el-dropdown-menu>
+          <el-dropdown-item command="mouseBindingsDialog">
+            {{ t('main.statusBar.setting.mouseBindings') }}
+          </el-dropdown-item>
           <el-dropdown-item
             :icon="features.isShowStats ? Check : ''"
             command="isShowStats"
@@ -59,7 +62,8 @@ import {
   acapSetCommandLineVisible,
   acapSetRibbonVisible,
   AcApSettingManager,
-  AcApSettings
+  AcApSettings,
+  AcUiMouseBindingsDialog
 } from '@mlightcad/cad-simple-viewer'
 import {
   ElButton,
@@ -76,8 +80,10 @@ const { t } = useI18n()
 const features = useSettings()
 const { isSmallViewport } = useIsMobile()
 
-const handleCommand = (command: keyof AcApSettings) => {
-  if (command == 'isShowCoordinate') {
+const handleCommand = (command: keyof AcApSettings | 'mouseBindingsDialog') => {
+  if (command === 'mouseBindingsDialog') {
+    void AcUiMouseBindingsDialog.open()
+  } else if (command == 'isShowCoordinate') {
     features.isShowCoordinate = !features.isShowCoordinate
     AcApSettingManager.instance.isShowCoordinate = features.isShowCoordinate
   } else if (command == 'isShowCommandLine') {

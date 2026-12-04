@@ -860,6 +860,7 @@ export default {
     },
     setting: {
       tooltip: 'Display Settings',
+      mouseBindings: 'Mouse bindings',
       commandLine: 'Command Line',
       coordinate: 'Coordinate',
       entityInfo: 'Entity Info',

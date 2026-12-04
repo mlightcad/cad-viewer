@@ -824,6 +824,7 @@ export default {
     },
     setting: {
       tooltip: 'إعدادات العرض',
+      mouseBindings: 'تعيينات الماوس',
       commandLine: 'سطر الأوامر',
       coordinate: 'الإحداثيات',
       entityInfo: 'معلومات العنصر',

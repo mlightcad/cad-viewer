@@ -15,6 +15,7 @@ export default {
     layerShort: 'Hladiny',
     layout: 'Rozvržení',
     settings: 'Nastavení',
+    mouseBindings: 'Přiřazení myši',
     simulatedMouseOn: 'Myš',
     simulatedMouseOff: 'Lupa',
     measure: 'Měření',

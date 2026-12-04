@@ -133,6 +133,25 @@ export default {
     copyright: '© {year} mlightcad. All rights reserved.',
     ok: 'OK'
   },
+  mouseBindings: {
+    title: 'Mouse bindings',
+    close: 'Close',
+    mode2d: '2D view',
+    mode3d: '3D orbit mode',
+    select: 'Select / pick',
+    pan: 'Pan',
+    orbit: 'Orbit',
+    confirm: 'Confirm command',
+    button: 'Mouse button',
+    left: 'Left button',
+    middle: 'Middle button',
+    right: 'Right button',
+    hint: 'The mouse wheel always zooms. Click confirms; drag pans or orbits.',
+    conflict: 'These actions cannot use the same mouse button:',
+    reset: 'Restore built-in defaults',
+    cancel: 'Cancel',
+    save: 'Save'
+  },
   optionsDlg: {
     title: 'Options',
     close: 'Close',

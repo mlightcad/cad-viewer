@@ -46,7 +46,7 @@ Neredeyse tüm çizim komutları, imleci hareket ettirdiğinizde "önceki nokta"
 
 ## 3B görünüm ve yörünge
 
-Model alanında serbest 3B gezinmeyi etkinleştirmek için durum çubuğundaki **Orbit** düğmesini açın. Orbit kapalıyken de ViewCube ile standart görünümler seçilebilir; ancak ViewCube'ü sürüklemek, görünümü döndürmek ve kamerayı serbestçe döndürmek için tuvali sağ tuşla sürüklemek Orbit'in açık olmasını gerektirir. Orta tuş görünümü kaydırır, tekerlek yakınlaştırır. **Orbit** kapatıldığında geçerli XY merkezi ve yakınlaştırma korunarak XY düzlemine dönülür. Yörünge kağıt alanında kullanılamaz.
+Model alanında serbest 3B gezinmeyi etkinleştirmek için durum çubuğundaki **Orbit** düğmesini açın. Orbit kapalıyken de ViewCube ile standart görünümler seçilebilir; ancak ViewCube'ü sürüklemek, görünümü döndürmek ve kamerayı serbestçe döndürmek Orbit'in açık olmasını gerektirir. Varsayılan olarak sağ tuşla sürüklemek döndürür, orta tuşla sürüklemek kaydırır ve tekerlek yakınlaştırır. **Orbit** kapatıldığında geçerli XY merkezi ve yakınlaştırma korunarak XY düzlemine dönülür. Yörünge kağıt alanında kullanılamaz.
 
 ViewCube giriş görünümü varsayılan olarak üst görünümdür; menüsünden geçerli görünümü giriş olarak ayarlayabilirsiniz.
 
@@ -57,3 +57,11 @@ UCS simgesi varsayılan olarak görünür ve köşeye sabitlenir. Şeritteki **G
 Köşeye sabitleme, yörünge dönüşü sırasında tüm eksenleri ve etiketleri görünüm alanında tutar. Simge UCS başlangıç noktasında gösterilirken herhangi bir bölümü görünüm alanının kenarını aşacaksa sol alt köşeye taşınır.
 
 Demonun varsayılan gezinme kalitesi `VITE_NAVIGATION_QUALITY=performance|balanced|quality` ile ayarlanabilir. Kaydedilmiş kullanıcı tercihleri önceliklidir.
+
+## Fare atamaları
+
+**Ayarlar → Fare atamaları** öğesini düzenleyicinin durum çubuğundan, basit arayüz araç çubuğundan veya **Seçenekler** iletişim kutusundaki **Fare atamaları** sekmesinden açın. Seçim ve nokta belirleme, kaydırma, komut onayı ve yörünge hareketlerine 2B ve 3B yörünge modu için ayrı ayrı fare düğmeleri atayın.
+
+Seçim ve başka bir eylem için ya da kaydırma ve yörünge için aynı düğme kullanılamaz. Onay, kaydırma veya yörüngeyle aynı düğmeyi paylaşabilir: tıklama onaylar, sürükleme gezinir. Sağ tıklamayla onay, `SHORTCUTMENU` sistem değişkenine uymaya devam eder. Mevcut klavye kısayolları ve dokunma denetimleri değişmez; tekerlek yakınlaştırmaya devam eder.
+
+Kaydedilen tercihler yerel olarak saklanır ve ana bilgisayar varsayılanlarından önceliklidir. **Yerleşik varsayılanları geri yükle** özgün denetimleri geri getirir; kalıcı olması için kaydedin.

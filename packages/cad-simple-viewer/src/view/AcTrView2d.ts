@@ -92,8 +92,7 @@ import {
   AcEdViewMode,
   AcEdViewportBoxProjection,
   AcEdViewportCoordinateMapper,
-  eventBus,
-  resolvePointerSelectionAction
+  eventBus
 } from '../editor/index.js'
 import {
   acedBlockReferenceIntersectsSelectionBox,
@@ -690,9 +689,12 @@ export class AcTrView2d extends AcEdBaseView {
     // Pointer and wheel both claim shortcut focus so undo/erase still work
     // after zooming without a prior click, without stealing focus from host
     // inputs/textareas/contenteditable fields.
-    const onCanvasPointerDown = () => {
+    const onCanvasPointerDown = (event: PointerEvent) => {
       onProgressiveInput()
       this.focusViewerForShortcuts()
+      if (event.pointerType !== 'touch') {
+        this._layoutViewManager?.activeLayoutView?.configureMouseDown(event)
+      }
     }
     const onCanvasWheel = () => {
       onProgressiveInput()
@@ -816,6 +818,7 @@ export class AcTrView2d extends AcEdBaseView {
     let selectionStartWcs: AcGePoint2dLike | null = null
     let selectionStartCanvas: AcGePoint2dLike | null = null
     let selectionPreviewEl: HTMLDivElement | null = null
+    let selectionButton: number | null = null
 
     const canHandleIdlePointer = () => {
       return (
@@ -845,6 +848,7 @@ export class AcTrView2d extends AcEdBaseView {
     const resetSelectionDrag = () => {
       selectionStartWcs = null
       selectionStartCanvas = null
+      selectionButton = null
       clearSelectionPreview()
     }
 
@@ -968,12 +972,13 @@ export class AcTrView2d extends AcEdBaseView {
     this.canvas.addEventListener(
       'mousedown',
       e => {
-        if (e.button !== 0) return
+        if (!this.isMouseSelectionGesture(e)) return
         if (!canHandleSelectionGesture()) return
         if (acedIsTouchDerivedMouseEvent(e) || acedShouldIgnoreCompatMouse()) {
           return
         }
 
+        selectionButton = e.button
         beginSelectionPreview(e.clientX, e.clientY)
       },
       { signal: viewDomSignal }
@@ -1009,6 +1014,7 @@ export class AcTrView2d extends AcEdBaseView {
           resetSelectionDrag()
           return
         }
+        if (e.button !== selectionButton) return
         if (!selectionStartWcs || !selectionStartCanvas) return
         if (acedIsTouchDerivedMouseEvent(e) || acedShouldIgnoreCompatMouse()) {
           return
@@ -1025,6 +1031,7 @@ export class AcTrView2d extends AcEdBaseView {
           action,
           this.isSelectionClick(selectionStartCanvas, endCanvas)
         )
+        selectionButton = null
       },
       { signal: viewDomSignal }
     )
@@ -1058,18 +1065,58 @@ export class AcTrView2d extends AcEdBaseView {
       }
     })
 
+    const openDoubleClickedEntity = (e: MouseEvent) => {
+      if (!this.isMouseSelectionGesture(e)) return
+      if (!canHandleSelectionGesture()) return
+      if (!this.entitySelectionEnabled) return
+      if (AcApDocManager.instance.curDocument.openMode !== AcEdOpenMode.Write) {
+        return
+      }
+      void this.openPickedEntityEditor(e)
+    }
+    this.canvas.addEventListener('dblclick', openDoubleClickedEntity, {
+      signal: viewDomSignal
+    })
+    // Do not let the browser menu interrupt a right-button selection drag or
+    // a navigation gesture (e.g. right-button orbit in 3D).
     this.canvas.addEventListener(
-      'dblclick',
+      'contextmenu',
       e => {
-        if (e.button !== 0) return
-        if (!canHandleSelectionGesture()) return
-        if (!this.entitySelectionEnabled) return
         if (
-          AcApDocManager.instance.curDocument.openMode !== AcEdOpenMode.Write
+          this.isMouseSelectionGesture(e) ||
+          this.isMouseNavigationGesture(e)
         ) {
+          e.preventDefault()
+        }
+      },
+      { signal: viewDomSignal }
+    )
+    let lastAuxClick:
+      | { button: number; x: number; y: number; time: number }
+      | undefined
+    this.canvas.addEventListener(
+      'auxclick',
+      e => {
+        if (!this.isMouseSelectionGesture(e)) {
+          lastAuxClick = undefined
           return
         }
-        void this.openPickedEntityEditor(e)
+        e.preventDefault()
+        if (
+          lastAuxClick?.button === e.button &&
+          e.timeStamp - lastAuxClick.time <= 500 &&
+          Math.hypot(e.clientX - lastAuxClick.x, e.clientY - lastAuxClick.y) < 4
+        ) {
+          lastAuxClick = undefined
+          openDoubleClickedEntity(e)
+        } else {
+          lastAuxClick = {
+            button: e.button,
+            x: e.clientX,
+            y: e.clientY,
+            time: e.timeStamp
+          }
+        }
       },
       { signal: viewDomSignal }
     )
@@ -1248,7 +1295,7 @@ export class AcTrView2d extends AcEdBaseView {
   }
 
   private getPointerSelectionAction(e: MouseEvent) {
-    return resolvePointerSelectionAction(e)
+    return this.getSelectionActionFromEvent(e, 'add')
   }
 
   /**
@@ -1306,6 +1353,10 @@ export class AcTrView2d extends AcEdBaseView {
   /** Whether right-drag (or one-finger touch) rotates the active camera. */
   get isFreeOrbit(): boolean {
     return this.activeLayoutView?.freeOrbitEnabled ?? false
+  }
+
+  override get mouseBindingMode() {
+    return this.isFreeOrbit ? '3d' : '2d'
   }
 
   override isPlanView(): boolean {
@@ -2922,9 +2973,7 @@ export class AcTrView2d extends AcEdBaseView {
     const layoutView = this.activeLayoutView
     if (!layout || !layoutView) return
 
-    const selection = new AcGeBox2d()
-      .expandByPoint(start)
-      .expandByPoint(end)
+    const selection = new AcGeBox2d().expandByPoint(start).expandByPoint(end)
     const selected: AcDbObjectId[] = []
     const corners = Array.from({ length: 8 }, () => new THREE.Vector3())
     const ndc = new THREE.Vector3()

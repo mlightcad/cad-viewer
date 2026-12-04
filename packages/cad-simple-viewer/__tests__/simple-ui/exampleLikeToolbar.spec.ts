@@ -57,6 +57,10 @@ jest.mock('../../src/ui/AcUiSimpleUiStyles', () => ({
   acuiRemoveUiStylesIfUnused: jest.fn()
 }))
 
+jest.mock('../../src/ui/AcUiMouseBindingsDialog', () => ({
+  AcUiMouseBindingsDialog: { open: jest.fn() }
+}))
+
 jest.mock('../../src/command/AcApToolbarDocBind', () => {
   const { getChromeMockExtras } = require('./helpers/chromeMockExtras')
   const { mockToolbarDocBindModule } = require('./helpers/mockCadSimpleViewer')

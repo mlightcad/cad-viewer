@@ -21,6 +21,10 @@ Eski her zaman sadeleştirme varsayılanına bağlı ana bilgisayarlar:
 - Önizleme derlemesindeki `isNavigationLodEnabled` kullanımını kaldırın; kayıtlı değerler yüklemede temizlenir.
   :::
 
+::: info Yapılandırılabilir fare atamaları
+Bu sürüm ayrıca `AcApSettings.mouseBindings` ayarını ekler. Yerleşik hareketler önceki denetimleri korur. Tam bir `AcApSettings` nesnesi oluşturan kod `mouseBindings` eklemelidir; örneğin `mouseBindings: acapDefaultMouseBindings()`. `Partial<AcApSettings>` kullanan kodun değişmesi gerekmez. Ana bilgisayarlar kısmi varsayılanları `configure` öğesine vermeden önce `acapResolveMouseBindings` ile doğrulayabilir. Kaydedilmiş fare tercihleri ana bilgisayar varsayılanlarından önceliklidir; iletişim kutusunda yerleşik varsayılanlar geri yüklenip kaydedildiğinde bunlar kullanıcı tercihi olur.
+:::
+
 ## 1.8.2: Gezinme ve UCS tercihleri
 
 Bu sürüm `AcApSettings.navigationQuality` tercihini ve `AcApSettingManager.configure({ defaults })` ile ana bilgisayar varsayılanlarını ekler. Mevcut ana bilgisayarlar için geçiş gerekmez: yerleşik varsayılanlar otomatik uygulanır, kullanıcı tercihleri ana bilgisayar varsayılanlarına öncelik verir ve `AcTrView2d` içindeki yeni serbest yörünge yöntemleri eklemelidir. Ana bilgisayar varsayılanlarını `AcApSettingManager.instance` öğesine ilk erişimden önce yapılandırın. Sonraki varsayılan değişikliği için yukarıdaki **Kaydırma/yörüngenin varsayılanı tam ayrıntıdır** notuna da bakın.

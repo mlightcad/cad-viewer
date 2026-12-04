@@ -119,6 +119,10 @@ jest.mock('../../src/ui/AcUiSimpleUiStyles', () => ({
   acuiEnsureUiStyles: jest.fn()
 }))
 
+jest.mock('../../src/ui/AcUiMouseBindingsDialog', () => ({
+  AcUiMouseBindingsDialog: { open: jest.fn() }
+}))
+
 import { AcApI18n } from '../../src/i18n'
 import { AcUiToolbar } from '../../src/ui/toolbar/AcUiToolbar'
 

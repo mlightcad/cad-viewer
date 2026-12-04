@@ -919,8 +919,15 @@ class CadViewerApp {
 
     try {
       await loadViewerApi()
+      const mouseBindingsEnv = (
+        import.meta.env.VITE_MOUSE_BINDINGS as string | undefined
+      )?.trim()
+      const mouseBindings = mouseBindingsEnv
+        ? viewer().acapResolveMouseBindings(JSON.parse(mouseBindingsEnv))
+        : undefined
       viewer().AcApSettingManager.configure({
-        storageKey: 'mlightcad.settings.simple-viewer'
+        storageKey: 'mlightcad.settings.simple-viewer',
+        defaults: mouseBindings ? { mouseBindings } : undefined
       })
       this.registerDisplayMenuSettingListener()
       acedApplyUiTheme('dark', document.documentElement)

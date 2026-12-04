@@ -59,8 +59,13 @@ jest.mock('../../src/ui/AcUiSimpleUiStyles', () => ({
   acuiEnsureToolbarStyles: jest.fn()
 }))
 
+jest.mock('../../src/ui/AcUiMouseBindingsDialog', () => ({
+  AcUiMouseBindingsDialog: { open: jest.fn() }
+}))
+
 import { AcEdOpenMode } from '../../src/editor'
 import { AcApUiRegistry } from '../../src/ui/AcApUiRegistry'
+import { AcUiMouseBindingsDialog } from '../../src/ui/AcUiMouseBindingsDialog'
 import { acuiCreateDefaultToolbarItems } from '../../src/ui/toolbar/defaultToolbarItems'
 import { acuiMergeToolbarOptionsForLayout } from '../../src/ui/toolbar/mergeToolbarOptionsForLayout'
 import {
@@ -78,6 +83,19 @@ import {
 } from '../../src/ui/toolbar/toolbarItemUtils'
 
 describe('acuiResolveToolbarItems', () => {
+  it('opens the mouse bindings dialog from the settings toolbar', () => {
+    const settings = acuiCreateDefaultToolbarItems().find(
+      item => item.id === 'settings'
+    )
+    const mouseBindings = settings?.children?.find(
+      item => item.id === 'mouse-bindings'
+    )
+
+    expect(mouseBindings?.action).toBeDefined()
+    mouseBindings?.action?.()
+    expect(AcUiMouseBindingsDialog.open).toHaveBeenCalledTimes(1)
+  })
+
   it('returns default items when items is default', () => {
     const items = acuiResolveToolbarItems({ items: 'default' })
     expect(items.length).toBeGreaterThan(0)
