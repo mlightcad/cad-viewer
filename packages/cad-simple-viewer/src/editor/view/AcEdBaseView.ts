@@ -1,6 +1,6 @@
 import {
-  ACDB_PICKBOX_DEFAULT,
   AcCmEventManager,
+  ACDB_PICKBOX_DEFAULT,
   AcDbEntity,
   AcDbLayerTableRecord,
   AcDbLayerTableRecordAttrs,
