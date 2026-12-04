@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mlightcad.github.io/cad-viewer/sitemap.xml
+Sitemap: https://mlightcad.github.io/mlightcad/sitemap.xml

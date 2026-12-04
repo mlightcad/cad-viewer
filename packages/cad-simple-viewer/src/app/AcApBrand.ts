@@ -16,10 +16,10 @@ export const MLIGHTCAD_BRAND_NAME = 'MLightCAD'
 export const MLIGHTCAD_WEBSITE_URL = 'https://mlightcad.com/'
 
 /** User-guide / docs site root (localized pages live under this base). */
-export const MLIGHTCAD_DOCS_URL = 'https://mlightcad.com/cad-viewer/docs/'
+export const MLIGHTCAD_DOCS_URL = 'https://mlightcad.com/mlightcad/docs/'
 
 /** Source repository. */
-export const MLIGHTCAD_REPO_URL = 'https://github.com/mlightcad/cad-viewer'
+export const MLIGHTCAD_REPO_URL = 'https://github.com/mlightcad/mlightcad'
 
 /**
  * Creates the mlightcad logo icon element (no wordmark).

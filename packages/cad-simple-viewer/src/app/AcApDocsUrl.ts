@@ -10,9 +10,9 @@
  * @example
  * ```ts
  * acapDocsUrl('guide/magnifier.html', 'en')
- * // → https://mlightcad.com/cad-viewer/docs/guide/magnifier.html
+ * // → https://mlightcad.com/mlightcad/docs/guide/magnifier.html
  * acapDocsUrl('guide/magnifier.html', 'zh')
- * // → https://mlightcad.com/cad-viewer/docs/zh/guide/magnifier.html
+ * // → https://mlightcad.com/mlightcad/docs/zh/guide/magnifier.html
  * ```
  */
 

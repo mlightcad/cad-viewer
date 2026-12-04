@@ -7,7 +7,7 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mlightcad/cad-viewer"
+    "url": "https://github.com/mlightcad/mlightcad"
   },
   "workspaces": [
     "packages/*"

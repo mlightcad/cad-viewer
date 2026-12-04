@@ -15,7 +15,7 @@ MLightCAD 不只是一个 CAD 看图工具，而是一套**完全运行在浏览
 | 子项目 | 定位 | 对应包 |
 | --- | --- | --- |
 | **CAD Viewer** | 查看与审阅：打开 DWG/DXF，平移缩放、测量、批注；也可作为 SDK 嵌入你自己的产品 | [`@mlightcad/cad-simple-viewer`](https://www.npmjs.com/package/@mlightcad/cad-simple-viewer) |
-| **CAD Diff Viewer** | 图纸版本对比：左右并排或叠加两版图纸，灰色表示未变、红色表示删除、绿色表示新增，并可按变更集生成修订云线 | [`@mlightcad/cad-diff-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-diff-viewer) |
+| **CAD Diff Viewer** | 图纸版本对比：左右并排或叠加两版图纸，灰色表示未变、红色表示删除、绿色表示新增，并可按变更集生成修订云线 | [`@mlightcad/cad-diff-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-diff-viewer) |
 | **CAD Editor** | 编辑与绘制：AutoCAD 风格的菜单、功能区、命令行与状态栏，打开图纸即可直接修改几何 | [`@mlightcad/cad-editor`](https://www.npmjs.com/package/@mlightcad/cad-editor) |
 
 三者共享同一套实体数据模型、渲染引擎与插件总线，UI、导出、AI 等能力按需加载、不重复实现——查看、对比、编辑是同一个 CAD 内核的不同产品形态，而不是三个互不相干的工具。
@@ -25,9 +25,9 @@ MLightCAD 不只是一个 CAD 看图工具，而是一套**完全运行在浏览
 MLightCAD 同时支持**服务器端预渲染**：图纸在服务器上完成一次解析与处理，客户端只需直接显示预渲染结果，无需再次解析 DWG/DXF 或重建几何数据。这能大幅降低客户端内存占用，并让同一图纸的第二次及之后的打开速度显著加快，尤其适合在移动端看图。
 
 - [**🌐 主页**](https://mlightcad.com/)
-- **🌐 在线演示**：[Netlify](https://mlightcad.netlify.app/) · [GitHub Pages](https://mlightcad.github.io/cad-viewer/)
-- **🌐 API 文档**：[Read the Docs](https://cad-viewer.readthedocs.io/en/latest/)（支持版本切换）· [MCP 服务器](https://gitmcp.io/mlightcad/cad-viewer)
-- [**🌐 项目 Wiki**](https://github.com/mlightcad/cad-viewer/wiki)
+- **🌐 在线演示**：[Netlify](https://mlightcad.netlify.app/) · [GitHub Pages](https://mlightcad.github.io/mlightcad/)
+- **🌐 API 文档**：[Read the Docs](https://cad-viewer.readthedocs.io/en/latest/)（支持版本切换）· [MCP 服务器](https://gitmcp.io/mlightcad/mlightcad)
+- [**🌐 项目 Wiki**](https://github.com/mlightcad/mlightcad/wiki)
 - X (Twitter): [@mlightcad](https://x.com/mlightcad)
 - YouTube: [@mlightcad](https://www.youtube.com/@mlightcad)
 - Medium: [@mlightcad](https://medium.com/@mlightcad)
@@ -71,8 +71,8 @@ MLightCAD 同时支持**服务器端预渲染**：图纸在服务器上完成一
 - **数据更安全**：文件不离开本地设备，保护隐私
 - **易于集成**：无需服务器或后端基础设施
 - 模块化架构，便于第三方系统集成
-- **清晰的分层架构**：模型层 → 渲染层 → 视图层 → UI / 插件，低层包不依赖高层包，并额外提供可独立部署的无头导出与 CLI；详见[架构总览](https://mlightcad.com/cad-viewer/docs/zh/development/architecture-overview.html)
-- **插件系统**：可扩展的插件架构，官方提供 UI、AI 助手及 HTML/PDF/SVG 导出等插件，详见[插件系统开发指南](https://mlightcad.com/cad-viewer/docs/zh/development/plugin-system.html)
+- **清晰的分层架构**：模型层 → 渲染层 → 视图层 → UI / 插件，低层包不依赖高层包，并额外提供可独立部署的无头导出与 CLI；详见[架构总览](https://mlightcad.com/mlightcad/docs/zh/development/architecture-overview.html)
+- **插件系统**：可扩展的插件架构，官方提供 UI、AI 助手及 HTML/PDF/SVG 导出等插件，详见[插件系统开发指南](https://mlightcad.com/mlightcad/docs/zh/development/plugin-system.html)
 - **移动端布局与触控**：`@mlightcad/cad-simple-viewer` 内置响应式手机/平板布局与触控手势（双指缩放、单指平移、点选），无需单独的移动端应用即可在移动浏览器中使用
 - **导出为离线 HTML**：将当前图纸导出为单个自包含 `.html` 文件，内嵌查看器（平移缩放、范围缩放、图层、距离测量、中英文界面），可在任意浏览器中离线打开，无需 MLightCAD 实例或后端。
 - 支持离线与在线编辑流程
@@ -133,8 +133,8 @@ MLightCAD 内置一套面向 AI 的 CAD 能力。脚本与工具调用都在本�
 ### 安装
 
 ```bash
-git clone https://github.com/mlightcad/cad-viewer.git
-cd cad-viewer
+git clone https://github.com/mlightcad/mlightcad.git
+cd mlightcad
 pnpm install
 ```
 
@@ -169,7 +169,7 @@ pnpm preview:simple
 
 ## 使用说明
 
-初次使用 MLightCAD？**[用户指南](https://mlightcad.com/cad-viewer/docs/)** 提供了分步说明，涵盖查看器界面、桌面端与触屏操作、批注和测量工具。
+初次使用 MLightCAD？**[用户指南](https://mlightcad.com/mlightcad/docs/)** 提供了分步说明，涵盖查看器界面、桌面端与触屏操作、批注和测量工具。
 
 ### 桌面浏览器操作
 - **选择**：鼠标左键单击实体
@@ -229,7 +229,7 @@ MLightCAD 的目标是打造一个**运行在浏览器中、功能完整、模�
 
 路线图统一维护在 Wiki 中，既包含仍在开发中的平台能力（细节层次渲染、命名视图、自定义实体等），也包含正在推进的 AI 方向（图纸理解、自动化审阅、扫描图纸识别、可验证的自然语言编辑等）：
 
-→ **[Roadmap（Wiki）](https://github.com/mlightcad/cad-viewer/wiki/Roadmap)**
+→ **[Roadmap（Wiki）](https://github.com/mlightcad/mlightcad/wiki/Roadmap)**
 
 ## 参与贡献（Contributing）
 

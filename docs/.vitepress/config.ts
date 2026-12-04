@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 
-const base = process.env.DOCS_BASE || '/cad-viewer/docs/'
+const base = process.env.DOCS_BASE || '/mlightcad/docs/'
 
 function guideSidebar(prefix: string, labels: Record<string, string>) {
   return [
@@ -353,7 +353,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/zh/guide/': guideSidebar('/zh', {
@@ -440,7 +440,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/guide/': guideSidebar('', {
@@ -527,7 +527,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/ja/guide/': guideSidebar('/ja', {
@@ -614,7 +614,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/ko/guide/': guideSidebar('/ko', {
@@ -702,7 +702,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/ar/guide/': guideSidebar('/ar', {
@@ -789,7 +789,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/cs/guide/': guideSidebar('/cs', {
@@ -877,7 +877,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/tr/guide/': guideSidebar('/tr', {
