@@ -185,7 +185,12 @@ export class AcUiMouseBindingsPanel {
   border: 1px solid var(--ml-ui-border, #dcdfe6);
   border-radius: 4px;
   margin: 0 0 12px;
-  padding: 8px;
+  padding: 8px 10px 10px;
+}
+.ml-ui-mouse-bindings-section > legend {
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
 }
 .ml-ui-mouse-bindings-row {
   display: flex;
@@ -197,13 +202,18 @@ export class AcUiMouseBindingsPanel {
 .ml-ui-mouse-bindings-action {
   min-width: 115px;
   flex: 1;
+  font-size: 12px;
 }
 .ml-ui-mouse-bindings-row select {
-  min-width: 100px;
-  padding: 4px;
+  box-sizing: border-box;
+  height: 28px;
+  min-width: 120px;
+  padding: 0 8px;
   color: var(--ml-ui-text, #303133);
   background: var(--ml-ui-bg, #fff);
   border: 1px solid var(--ml-ui-border, #dcdfe6);
+  border-radius: 4px;
+  font-size: 12px;
 }
 .ml-ui-mouse-bindings-error {
   color: var(--ml-ui-danger, #c23a3a);
