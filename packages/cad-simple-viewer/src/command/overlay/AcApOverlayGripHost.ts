@@ -348,9 +348,19 @@ export function acapBindOverlayPointerDrag(
     window.addEventListener('pointercancel', onPointerUp, windowListenerOptions)
   }
 
+  // Custom bindings can put selection on the right button; do not let the
+  // browser menu interrupt the grip drag.
+  const onContextMenu = (e: MouseEvent) => {
+    if (view.isMouseSelectionGesture(e) || view.isMouseNavigationGesture(e)) {
+      e.preventDefault()
+    }
+  }
+
   el.addEventListener('pointerdown', onPointerDown)
+  el.addEventListener('contextmenu', onContextMenu)
   return () => {
     el.removeEventListener('pointerdown', onPointerDown)
+    el.removeEventListener('contextmenu', onContextMenu)
     detachActiveDrag?.()
   }
 }

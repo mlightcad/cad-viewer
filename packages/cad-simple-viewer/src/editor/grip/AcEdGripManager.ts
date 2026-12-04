@@ -16,7 +16,10 @@ import {
   isGripAppearanceSysVar,
   readGripAppearance
 } from './AcEdGripAppearance.js'
-import { AcEdGripEditSession, AcEdGripEditTarget } from './AcEdGripEditSession.js'
+import {
+  AcEdGripEditSession,
+  AcEdGripEditTarget
+} from './AcEdGripEditSession.js'
 import { AcEdGripHandle } from './AcEdGripHandle.js'
 import { acedShouldShowGrips } from './AcEdGripPolicy.js'
 import { AcEdGroupGripEditSession } from './AcEdGroupGripEditSession.js'
@@ -387,6 +390,17 @@ export class AcEdGripManager {
       this._hotEntry = entry
       entry.handle.setState('hot')
       this.startEdit(entry, e.button)
+    })
+
+    // Custom bindings can put selection on the right button; do not let the
+    // browser menu interrupt the grip drag.
+    element.addEventListener('contextmenu', e => {
+      if (
+        this._view.isMouseSelectionGesture(e) ||
+        this._view.isMouseNavigationGesture(e)
+      ) {
+        e.preventDefault()
+      }
     })
   }
 

@@ -79,6 +79,14 @@ export class AcApUcsIconController {
   private readonly onIconPointerLeave = () => this.setHovering(false)
   private readonly onIconPointerDown = (e: PointerEvent) =>
     this.handleIconPointerDown(e)
+  private readonly onIconContextMenu = (e: MouseEvent) => {
+    if (
+      this.view.isMouseSelectionGesture(e) ||
+      this.view.isMouseNavigationGesture(e)
+    ) {
+      e.preventDefault()
+    }
+  }
   private readonly onIconWheel = (e: WheelEvent) => this.forwardWheelToCanvas(e)
   private readonly onCanvasPointerMove = (e: PointerEvent) =>
     this.handleCanvasPointerMove(e)
@@ -106,6 +114,7 @@ export class AcApUcsIconController {
     el.addEventListener('pointermove', this.onIconPointerMove)
     el.addEventListener('pointerleave', this.onIconPointerLeave)
     el.addEventListener('pointerdown', this.onIconPointerDown)
+    el.addEventListener('contextmenu', this.onIconContextMenu)
     // Keep OrbitControls zoom when the overlay captures the pointer stream.
     el.addEventListener('wheel', this.onIconWheel, { passive: false })
     // Canvas hover backup when the overlay is not capturing (e.g. hold-drag).
@@ -166,6 +175,7 @@ export class AcApUcsIconController {
     el.removeEventListener('pointermove', this.onIconPointerMove)
     el.removeEventListener('pointerleave', this.onIconPointerLeave)
     el.removeEventListener('pointerdown', this.onIconPointerDown)
+    el.removeEventListener('contextmenu', this.onIconContextMenu)
     el.removeEventListener('wheel', this.onIconWheel)
     this.view.canvas.removeEventListener(
       'pointermove',
@@ -419,6 +429,14 @@ export class AcApUcsIconController {
           ev.preventDefault()
           ev.stopPropagation()
           this.beginDrag(kind, ev)
+        })
+        handle.element.addEventListener('contextmenu', ev => {
+          if (
+            this.view.isMouseSelectionGesture(ev) ||
+            this.view.isMouseNavigationGesture(ev)
+          ) {
+            ev.preventDefault()
+          }
         })
         handle.element.addEventListener('wheel', this.onIconWheel, {
           passive: false
