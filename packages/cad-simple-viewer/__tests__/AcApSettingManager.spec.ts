@@ -102,7 +102,7 @@ describe('AcApSettingManager layers', () => {
     expect(settings.isShowCommandLine).toBe(true)
     expect(settings.isShowToolbar).toBe(true)
     expect(settings.isShowShortCutToolbar).toBe(true)
-    expect(settings.get('navigationQuality')).toBe('performance')
+    expect(settings.get('navigationQuality')).toBe('quality')
     expect(ls.getItem('settings')).toBeNull()
   })
 

@@ -359,6 +359,23 @@ jest.mock('@mlightcad/data-model', () => ({
     DXF: 'DXF',
     DWG: 'DWG'
   },
+  // AcApDocManager → OptionsCmd → OptionsDialog → SettingManager evaluates
+  // DEFAULT_VALUES.osnapModes at module load; keep the enum + mask helper here.
+  AcDbOsnapMode: {
+    EndPoint: 1,
+    MidPoint: 2,
+    Center: 3,
+    Node: 4,
+    Quadrant: 5,
+    Intersection: 6,
+    Insertion: 7,
+    Perpendicular: 8,
+    Tangent: 9,
+    Nearest: 10,
+    Centroid: 11
+  },
+  acdbOsnapModesToMask: (modes: number[]) =>
+    modes.reduce((mask, mode) => mask | (1 << (mode - 1)), 0),
   AcDbSystemVariables: {
     CANNOSCALE: 'CANNOSCALE',
     ANNOALLVISIBLE: 'ANNOALLVISIBLE'

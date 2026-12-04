@@ -10,15 +10,18 @@ export function createDataModelMock(
     AcDbOsnapMode: {
       EndPoint: 1,
       MidPoint: 2,
-      Center: 4,
-      Quadrant: 8,
-      Intersection: 16,
-      Insertion: 32,
-      Perpendicular: 64,
-      Tangent: 128,
-      Near: 256,
-      Apparent: 512
+      Center: 3,
+      Node: 4,
+      Quadrant: 5,
+      Intersection: 6,
+      Insertion: 7,
+      Perpendicular: 8,
+      Tangent: 9,
+      Nearest: 10,
+      Centroid: 11
     },
+    acdbOsnapModesToMask: (modes: number[]) =>
+      modes.reduce((mask, mode) => mask | (1 << (mode - 1)), 0),
     AcCmEventManager: class {
       addEventListener() {}
       removeEventListener() {}

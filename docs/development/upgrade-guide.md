@@ -10,13 +10,23 @@ This guide explains how to safely upgrade `@mlightcad/cad-simple-viewer` and`@ml
 Starting with the release that includes this change (and a matching `@mlightcad/data-model`), `PICKBOX` is the **full** object-selection target height in pixels — the same meaning as AutoCAD — not a half-size. The default changes from **10** to AutoCAD’s **3** (range **0–50**). The Options dialog preview, crosshair pickbox, and pick hit radius (`selectionBoxSize` = `PICKBOX / 2`) all follow that value. If you previously stored a large `PICKBOX` under the old half-size interpretation, re-tune it after upgrading.
 :::
 
+::: info Default pan/orbit quality is full detail
+Starting with the release that includes this change, **`AcApSettings.navigationQuality`** defaults to **`quality`** (was `performance`) so middle-button pan keeps all detail. Performance / Balanced still hide objects under 6 / 3 pixels while gesturing. Options → Display and the status-bar Orbit menu share the same three-way control.
+
+Migrate hosts that relied on the old always-on culling default:
+
+- `configure({ defaults: { navigationQuality: 'performance' } })` before first accessing `AcApSettingManager.instance`.
+- Drop any use of the short-lived `isNavigationLodEnabled` setting if you adopted a preview build; stored copies are stripped on load.
+:::
+
 ## 1.9.0: Navigation and UCS preferences
 
 This release adds the `AcApSettings.navigationQuality` preference and host defaults through
 `AcApSettingManager.configure({ defaults })`. Existing hosts need no migration:
 built-in defaults apply automatically, user preferences override host defaults,
 and the new free-orbit methods on `AcTrView2d` are additive. Configure host
-defaults before first accessing `AcApSettingManager.instance`.
+defaults before first accessing `AcApSettingManager.instance`. See also the
+**Default pan/orbit quality is full detail** note above for the later default change.
 
 ::: info Plugin UI comes from `AcApUiRegistry`
 Starting with the release that includes this change, ribbon groups, File → Export rows, simple-UI toolbar buttons, and palette tabs that belong to a plugin are declared by that plugin's `/register` module through **`AcApUiRegistry`**. The host draws whatever is registered. A package that is not installed contributes no UI.
