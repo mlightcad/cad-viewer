@@ -7,7 +7,7 @@ import {
   HIGHLIGHT_SELECT_COLOR
 } from '@mlightcad/three-renderer'
 
-import { resolveSelectionEffectColor } from '../src/editor/global/AcEdUiColor'
+import { resolveSelectionEffectColor } from '../src/editor/global/AcEdSelectionEffectColor'
 import { acedCursorTotalLengthFromCursorSize } from '../src/editor/input/AcEdCursorManager'
 
 describe('resolveSelectionEffectColor', () => {

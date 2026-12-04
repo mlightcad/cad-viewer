@@ -56,9 +56,9 @@ import { AcApDocManager, AcApSettingManager } from '../app/index.js'
 import { AcApZoomCmd } from '../command/AcApZoomCmd.js'
 import { isMarkupHtmlTextEditing } from '../command/markup/AcApMarkupTextEdit.js'
 import { notifyMeasurementLayoutChanged } from '../command/measure/AcApMeasurementStore.js'
+import { applySelectionEffectColor } from '../editor/global/AcEdSelectionEffectColor.js'
 import {
   ACGI_MODEL_SPACE_BACKGROUND,
-  applySelectionEffectColor,
   isModelSpaceDatabase,
   readLayoutBackgroundColor
 } from '../editor/global/AcEdUiColor.js'

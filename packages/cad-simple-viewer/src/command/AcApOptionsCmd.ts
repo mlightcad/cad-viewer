@@ -1,5 +1,5 @@
 import { AcApContext } from '../app/AcApContext.js'
-import { AcEdCommand } from '../editor/index.js'
+import { AcEdCommand } from '../editor/command/AcEdCommand.js'
 import { AcUiOptionsDialog } from '../ui/AcUiOptionsDialog.js'
 
 /**

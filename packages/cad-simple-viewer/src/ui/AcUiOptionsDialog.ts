@@ -26,10 +26,8 @@ import {
 } from '@mlightcad/data-model'
 import { BUILTIN_HIGHLIGHT_SELECT_COLOR } from '@mlightcad/three-renderer'
 
-import {
-  isLightColorTheme,
-  resolveSelectionEffectColor
-} from '../editor/global/AcEdUiColor.js'
+import { resolveSelectionEffectColor } from '../editor/global/AcEdSelectionEffectColor.js'
+import { isLightColorTheme } from '../editor/global/AcEdUiColor.js'
 import { AcApI18n } from '../i18n/index.js'
 import { AcUiAciColorDialog } from './AcUiAciColorDialog.js'
 import { AcUiDialog } from './AcUiDialog.js'
