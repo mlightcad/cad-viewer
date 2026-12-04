@@ -10,7 +10,7 @@ export const ACEX_DOCS_PATH_MAGNIFIER = 'guide/magnifier.html'
 
 /** Default public user-guide root. */
 export const ACEX_DEFAULT_DOCS_BASE_URL =
-  'https://mlightcad.com/cad-viewer/docs/'
+  'https://mlightcad.com/mlightcad/docs/'
 
 let docsBaseUrl = acexHtmlNormalizeDocsBaseUrl(ACEX_DEFAULT_DOCS_BASE_URL)
 

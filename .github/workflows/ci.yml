@@ -68,7 +68,7 @@ jobs:
             export VITE_MSAL_TENANT_ID="$MSAL_TENANT_ID"
           fi
           # Do not set VITE_MSAL_REDIRECT_URI here — production uses the current
-          # page URL (e.g. https://mlightcad.com/cad-viewer/cad-viewer/).
+          # page URL (e.g. https://mlightcad.com/mlightcad/cad-viewer/).
           if [ -n "${GOOGLE_CLIENT_ID:-}" ]; then
             export VITE_GOOGLE_CLIENT_ID="$GOOGLE_CLIENT_ID"
           fi
@@ -106,7 +106,7 @@ jobs:
       # GitHub Pages hosts the VitePress user guide only. The TypeDoc API
       # reference is built and served by Read the Docs (see .readthedocs.yaml).
       - name: Build user guide
-        run: DOCS_BASE=/cad-viewer/docs/ pnpm docs:build
+        run: DOCS_BASE=/mlightcad/docs/ pnpm docs:build
 
       - name: Pre-serve
         run: pnpm pre-serve
@@ -141,7 +141,7 @@ jobs:
   # Authenticates via npm Trusted Publishing (OIDC); no NPM_TOKEN needed.
   # Configure each package on npmjs.com → Settings → Trusted publishing:
   #   Provider: GitHub Actions
-  #   Repository: mlightcad/cad-viewer
+  #   Repository: mlightcad/mlightcad
   #   Workflow filename: ci.yml
   #   Environment: release
   release:

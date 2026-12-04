@@ -15,7 +15,7 @@ MLightCAD は単なる CAD ビューアではなく、**ブラウザネイティ
 | サブプロジェクト | 役割 | パッケージ |
 | --- | --- | --- |
 | **CAD Viewer** | 閲覧とレビュー：DWG/DXF を開いてパン・ズーム、測定、注釈を実行。自社製品に組み込む SDK としても利用可能 | [`@mlightcad/cad-simple-viewer`](https://www.npmjs.com/package/@mlightcad/cad-simple-viewer) |
-| **CAD Diff Viewer** | 図面リビジョンの比較：左右並列または重ね合わせで表示し、灰色＝未変更、赤＝削除、緑＝追加。変更セットからリビジョンクラウドも生成 | [`@mlightcad/cad-diff-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-diff-viewer) |
+| **CAD Diff Viewer** | 図面リビジョンの比較：左右並列または重ね合わせで表示し、灰色＝未変更、赤＝削除、緑＝追加。変更セットからリビジョンクラウドも生成 | [`@mlightcad/cad-diff-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-diff-viewer) |
 | **CAD Editor** | 編集と作図：AutoCAD 風のメニュー、リボン、コマンドライン、ステータスバーを備え、図面を開いてそのままジオメトリを編集 | [`@mlightcad/cad-editor`](https://www.npmjs.com/package/@mlightcad/cad-editor) |
 
 3 つは同じエンティティモデル、レンダリングエンジン、プラグインバスを共有します。UI、エクスポート、AI などの機能は必要に応じて読み込まれ、重複実装されません。閲覧・比較・編集は同じ CAD カーネルの異なる製品形態であり、無関係なツールではありません。
@@ -25,9 +25,9 @@ MLightCAD は単なる CAD ビューアではなく、**ブラウザネイティ
 MLightCAD は **サーバーサイドのプリレンダリング** にも対応しています。図面はサーバー上で一度だけ解析・処理され、クライアントはプリレンダリング済みの結果をそのまま表示するだけで、DWG/DXF の再解析やジオメトリの再構築は不要です。これによりクライアント側のメモリ使用量を大幅に抑えられ、同じ図面を2回目以降に開く際の速度も大きく向上するため、モバイル端末での閲覧に特に適しています。
 
 - [**🌐 ホームページ**](https://mlightcad.com/)
-- **🌐 ライブデモ**：[Netlify](https://mlightcad.netlify.app/) · [GitHub Pages](https://mlightcad.github.io/cad-viewer/)
-- **🌐 API ドキュメント**：[Read the Docs](https://cad-viewer.readthedocs.io/en/latest/)（バージョン管理あり）· [MCP サーバー](https://gitmcp.io/mlightcad/cad-viewer)
-- [**🌐 Wiki**](https://github.com/mlightcad/cad-viewer/wiki)
+- **🌐 ライブデモ**：[Netlify](https://mlightcad.netlify.app/) · [GitHub Pages](https://mlightcad.github.io/mlightcad/)
+- **🌐 API ドキュメント**：[Read the Docs](https://cad-viewer.readthedocs.io/en/latest/)（バージョン管理あり）· [MCP サーバー](https://gitmcp.io/mlightcad/mlightcad)
+- [**🌐 Wiki**](https://github.com/mlightcad/mlightcad/wiki)
 - X (Twitter): [@mlightcad](https://x.com/mlightcad)
 - YouTube: [@mlightcad](https://www.youtube.com/@mlightcad)
 - Medium: [@mlightcad](https://medium.com/@mlightcad)
@@ -71,14 +71,14 @@ MLightCAD を自社プロダクトへ組み込む方法を示す公式サンプ�
 - **データセキュリティの強化** — ファイルがデバイス外に出ないため、完全なプライバシーを確保
 - **容易な統合** — サーバー設定やバックエンドインフラが不要
 - サードパーティ連携に適したモジュラーアーキテクチャ
-- **プラグインシステム** — 拡張可能なプラグインアーキテクチャ。UI、AI アシスタント、HTML/PDF/SVG エクスポートの公式プラグインを提供。詳細は[プラグインシステム開発ガイド](https://mlightcad.com/cad-viewer/docs/ja/development/plugin-system.html)
+- **プラグインシステム** — 拡張可能なプラグインアーキテクチャ。UI、AI アシスタント、HTML/PDF/SVG エクスポートの公式プラグインを提供。詳細は[プラグインシステム開発ガイド](https://mlightcad.com/mlightcad/docs/ja/development/plugin-system.html)
 - **モバイルレイアウトとタッチ操作** — `@mlightcad/cad-simple-viewer` にレスポンシブなスマホ/タブレット UI とタッチジェスチャ（ピンチズーム、単指パン、タップ選択）を内蔵。専用モバイルアプリなしでモバイルブラウザから利用可能
 - **オフライン HTML へのエクスポート** — 現在の図面を、埋め込みビューア付きの単一自己完結型 `.html` ファイルとしてエクスポート（パン/ズーム、範囲ズーム、レイヤー、距離測定、EN/ZH UI）。任意のブラウザでオフライン起動可能。MLightCAD インスタンスやバックエンドは不要
 - オフラインおよびオンライン編集ワークフロー
 - 高度な最適化手法を備えた THREE.js 3D レンダリングエンジン
 - CMS、Notion、WeChat などのプラットフォームとの連携を見据えた拡張性
 
-- **明確なレイヤードアーキテクチャ** — モデル → レンダリング → ビュー → UI / プラグインの階層構造で、下位パッケージが上位パッケージに依存せず、独立してデプロイできるヘッドレスエクスポーターと CLI も提供します。詳細は[アーキテクチャ概要](https://mlightcad.com/cad-viewer/docs/ja/development/architecture-overview.html)
+- **明確なレイヤードアーキテクチャ** — モデル → レンダリング → ビュー → UI / プラグインの階層構造で、下位パッケージが上位パッケージに依存せず、独立してデプロイできるヘッドレスエクスポーターと CLI も提供します。詳細は[アーキテクチャ概要](https://mlightcad.com/mlightcad/docs/ja/development/architecture-overview.html)
 
 ## AI 機能
 
@@ -134,8 +134,8 @@ MLightCAD には、AI 向けに設計された CAD 機能が組み込まれて�
 ### インストール
 
 ```bash
-git clone https://github.com/mlightcad/cad-viewer.git
-cd cad-viewer
+git clone https://github.com/mlightcad/mlightcad.git
+cd mlightcad
 pnpm install
 ```
 
@@ -170,7 +170,7 @@ pnpm preview:simple
 
 ## 使い方
 
-MLightCAD を初めてお使いですか？**[ユーザーガイド](https://mlightcad.com/cad-viewer/docs/)** では、ビューアの画面構成、デスクトップ/タッチ操作、マークアップ、計測ツールについて順を追って説明しています。
+MLightCAD を初めてお使いですか？**[ユーザーガイド](https://mlightcad.com/mlightcad/docs/)** では、ビューアの画面構成、デスクトップ/タッチ操作、マークアップ、計測ツールについて順を追って説明しています。
 
 ### デスクトップブラウザ操作
 - **選択**：エンティティを左クリック
@@ -230,7 +230,7 @@ MLightCAD の目標は、ブラウザ上で動作するフル機能・モジュ�
 
 ロードマップは Wiki で管理しています。開発中のプラットフォーム機能（LOD レンダリング、名前付きビュー、カスタムエンティティなど）と、推進中の AI 分野（図面理解、自動レビュー、スキャン図面認識、検証可能な自然言語編集など）をまとめています：
 
-→ **[ロードマップ（Wiki）](https://github.com/mlightcad/cad-viewer/wiki/Roadmap)**
+→ **[ロードマップ（Wiki）](https://github.com/mlightcad/mlightcad/wiki/Roadmap)**
 
 ## コントリビューション
 

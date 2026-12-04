@@ -15,7 +15,7 @@ MLightCAD no es solo un visor CAD, sino una **infraestructura CAD nativa del nav
 | Subproyecto | Función | Paquete |
 | --- | --- | --- |
 | **CAD Viewer** | Visualización y revisión: abra DWG/DXF, desplace, haga zoom, mida y anote; también puede usarse como SDK dentro de su propio producto | [`@mlightcad/cad-simple-viewer`](https://www.npmjs.com/package/@mlightcad/cad-simple-viewer) |
-| **CAD Diff Viewer** | Comparación de revisiones: lado a lado o superpuestas—gris sin cambios, rojo eliminado, verde añadido—y nubes de revisión generadas a partir de los conjuntos de cambios | [`@mlightcad/cad-diff-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-diff-viewer) |
+| **CAD Diff Viewer** | Comparación de revisiones: lado a lado o superpuestas—gris sin cambios, rojo eliminado, verde añadido—y nubes de revisión generadas a partir de los conjuntos de cambios | [`@mlightcad/cad-diff-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-diff-viewer) |
 | **CAD Editor** | Edición y dibujo: menús, cinta, línea de comandos y barra de estado al estilo AutoCAD; abra un dibujo y modifique la geometría directamente | [`@mlightcad/cad-editor`](https://www.npmjs.com/package/@mlightcad/cad-editor) |
 
 Los tres comparten el mismo modelo de entidades, motor de renderizado y bus de plugins. La interfaz, la exportación y las capacidades de IA se cargan bajo demanda en lugar de reimplementarse: visualizar, comparar y editar son formas de producto de un mismo núcleo CAD, no herramientas inconexas.
@@ -25,9 +25,9 @@ Además, MLightCAD ofrece algo que rara vez encontrará en otro software CAD: **
 MLightCAD también admite la **prerrepresentación del lado del servidor**. El dibujo se analiza y procesa una sola vez en el servidor, y el cliente simplemente muestra el resultado prerrepresentado sin volver a analizar el DWG/DXF ni reconstruir la geometría. Esto reduce drásticamente el uso de memoria en el cliente y hace que las aperturas posteriores del mismo dibujo sean mucho más rápidas, algo especialmente adecuado para visualizar planos en dispositivos móviles.
 
 - [**🌐 Página de inicio**](https://mlightcad.com/)
-- **🌐 Demo en vivo**: [Netlify](https://mlightcad.netlify.app/) · [GitHub Pages](https://mlightcad.github.io/cad-viewer/)
-- **🌐 Documentación de la API**: [Read the Docs](https://cad-viewer.readthedocs.io/en/latest/) (versionada) · [Servidor MCP](https://gitmcp.io/mlightcad/cad-viewer)
-- [**🌐 Wiki**](https://github.com/mlightcad/cad-viewer/wiki)
+- **🌐 Demo en vivo**: [Netlify](https://mlightcad.netlify.app/) · [GitHub Pages](https://mlightcad.github.io/mlightcad/)
+- **🌐 Documentación de la API**: [Read the Docs](https://cad-viewer.readthedocs.io/en/latest/) (versionada) · [Servidor MCP](https://gitmcp.io/mlightcad/mlightcad)
+- [**🌐 Wiki**](https://github.com/mlightcad/mlightcad/wiki)
 - X (Twitter): [@mlightcad](https://x.com/mlightcad)
 - YouTube: [@mlightcad](https://www.youtube.com/@mlightcad)
 - Medium: [@mlightcad](https://medium.com/@mlightcad)
@@ -71,14 +71,14 @@ Aplicaciones de ejemplo oficiales que muestran cómo integrar MLightCAD en su pr
 - **Mayor seguridad de los datos** — Los archivos nunca abandonan su dispositivo, garantizando privacidad total
 - **Integración sencilla** — No se necesita configuración de servidor ni infraestructura backend
 - Arquitectura modular para una integración fluida con terceros
-- **Sistema de plugins** — Arquitectura de plugins extensible con plugins oficiales para UI, asistente de IA y exportación a HTML/PDF/SVG; consulte la [guía del sistema de plugins](https://mlightcad.com/cad-viewer/docs/development/plugin-system.html)
+- **Sistema de plugins** — Arquitectura de plugins extensible con plugins oficiales para UI, asistente de IA y exportación a HTML/PDF/SVG; consulte la [guía del sistema de plugins](https://mlightcad.com/mlightcad/docs/development/plugin-system.html)
 - **Diseño móvil y gestos táctiles** — Interfaz responsive para teléfono/tableta y gestos táctiles (pellizcar para zoom, arrastrar con un dedo, tocar para seleccionar) integrados en `@mlightcad/cad-simple-viewer`, sin necesidad de una app móvil aparte
 - **Exportación a HTML sin conexión** — Exporte el dibujo actual como un único archivo `.html` autocontenido con un visor integrado (desplazamiento/zoom, zoom a extensión, capas, medición de distancias, interfaz EN/ZH). Se abre sin conexión en cualquier navegador; no requiere instancia de MLightCAD ni backend.
 - Flujos de trabajo de edición sin conexión y en línea
 - Motores de renderizado 3D THREE.js con técnicas avanzadas de optimización
 - Diseñado para extensibilidad e integración con plataformas como CMS, Notion y WeChat
 
-- **Arquitectura por capas clara** — modelo → renderizado → vista → UI / plugins, donde los paquetes de bajo nivel nunca dependen de los de alto nivel, además de exportadores headless y una CLI desplegables por separado; consulte la [descripción general de la arquitectura](https://mlightcad.com/cad-viewer/docs/development/architecture-overview.html)
+- **Arquitectura por capas clara** — modelo → renderizado → vista → UI / plugins, donde los paquetes de bajo nivel nunca dependen de los de alto nivel, además de exportadores headless y una CLI desplegables por separado; consulte la [descripción general de la arquitectura](https://mlightcad.com/mlightcad/docs/development/architecture-overview.html)
 
 ## Capacidades de IA
 
@@ -134,8 +134,8 @@ Guía y demostración en vivo: [Embed DWG/DXF on Your Website Without Uploading 
 ### Instalación
 
 ```bash
-git clone https://github.com/mlightcad/cad-viewer.git
-cd cad-viewer
+git clone https://github.com/mlightcad/mlightcad.git
+cd mlightcad
 pnpm install
 ```
 
@@ -170,7 +170,7 @@ pnpm preview:simple
 
 ## Cómo usar
 
-¿Es nuevo en MLightCAD? La **[guía de usuario](https://mlightcad.com/cad-viewer/docs/)** ofrece instrucciones paso a paso sobre la interfaz del visor, las operaciones en escritorio y táctiles, y las herramientas de marcas y medición.
+¿Es nuevo en MLightCAD? La **[guía de usuario](https://mlightcad.com/mlightcad/docs/)** ofrece instrucciones paso a paso sobre la interfaz del visor, las operaciones en escritorio y táctiles, y las herramientas de marcas y medición.
 
 ### Operaciones en navegador de escritorio
 - **Seleccionar**: Clic izquierdo en las entidades
@@ -230,7 +230,7 @@ El objetivo de MLightCAD es un sistema CAD 2D completo, modular e independiente 
 
 La hoja de ruta se mantiene en la Wiki. Incluye el trabajo de plataforma aún en curso (renderizado LOD, vistas con nombre, entidades personalizadas, etc.) y las líneas de IA en las que estamos avanzando (comprensión de dibujos, revisión automatizada, reconocimiento de planos escaneados, edición en lenguaje natural verificada, etc.):
 
-→ **[Hoja de ruta (Wiki)](https://github.com/mlightcad/cad-viewer/wiki/Roadmap)**
+→ **[Hoja de ruta (Wiki)](https://github.com/mlightcad/mlightcad/wiki/Roadmap)**
 
 ## Contribuir
 
