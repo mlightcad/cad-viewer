@@ -58,7 +58,7 @@ const STYLE_ID = 'ml-ui-options-dialog-styles'
 
 const DIALOG_CSS = `
 .ml-ui-dialog.ml-ui-options-dialog {
-  width: min(560px, calc(100vw - 32px));
+  width: min(680px, calc(100vw - 32px));
   max-width: none;
 }
 .ml-ui-options-dialog .ml-ui-options-size-preview {
@@ -242,7 +242,8 @@ export class AcUiOptionsDialog extends AcUiDialog {
 
     this.mousePanel = new AcUiMouseBindingsPanel({
       value: this.appliedMouseBindings,
-      showReset: true
+      showReset: true,
+      layout: 'split'
     })
 
     this.tabs = new AcUiTabs({

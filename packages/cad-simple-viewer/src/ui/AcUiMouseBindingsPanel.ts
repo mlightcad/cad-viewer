@@ -19,6 +19,11 @@ export interface AcUiMouseBindingsPanelOptions {
   value: AcApMouseBindings
   /** Show the "restore built-in defaults" button below the fields. */
   showReset?: boolean
+  /**
+   * `split` places the 2D and 3D sections side by side (stacked again on
+   * narrow screens). Defaults to `stacked`.
+   */
+  layout?: 'stacked' | 'split'
 }
 
 function t(key: string): string {
@@ -59,6 +64,10 @@ export class AcUiMouseBindingsPanel {
     hint.textContent = t('hint')
 
     this.content = document.createElement('div')
+    this.content.className =
+      options.layout === 'split'
+        ? 'ml-ui-mouse-bindings-content ml-ui-mouse-bindings-content--split'
+        : 'ml-ui-mouse-bindings-content'
     this.error = document.createElement('div')
     this.error.className = 'ml-ui-mouse-bindings-error'
     this.error.setAttribute('role', 'alert')
@@ -214,6 +223,23 @@ export class AcUiMouseBindingsPanel {
   border: 1px solid var(--ml-ui-border, #dcdfe6);
   border-radius: 4px;
   font-size: 12px;
+}
+.ml-ui-mouse-bindings-content--split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.ml-ui-mouse-bindings-content--split .ml-ui-mouse-bindings-section {
+  margin-bottom: 0;
+}
+@media (max-width: 640px) {
+  .ml-ui-mouse-bindings-content--split {
+    grid-template-columns: 1fr;
+  }
+  .ml-ui-mouse-bindings-content--split .ml-ui-mouse-bindings-section {
+    margin-bottom: 12px;
+  }
 }
 .ml-ui-mouse-bindings-error {
   color: var(--ml-ui-danger, #c23a3a);
