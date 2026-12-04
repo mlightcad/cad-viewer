@@ -1069,9 +1069,7 @@ export class AcTrView2d extends AcEdBaseView {
       if (!this.isMouseSelectionGesture(e)) return
       if (!canHandleSelectionGesture()) return
       if (!this.entitySelectionEnabled) return
-      if (
-        AcApDocManager.instance.curDocument.openMode !== AcEdOpenMode.Write
-      ) {
+      if (AcApDocManager.instance.curDocument.openMode !== AcEdOpenMode.Write) {
         return
       }
       void this.openPickedEntityEditor(e)
@@ -1079,6 +1077,20 @@ export class AcTrView2d extends AcEdBaseView {
     this.canvas.addEventListener('dblclick', openDoubleClickedEntity, {
       signal: viewDomSignal
     })
+    // Do not let the browser menu interrupt a right-button selection drag or
+    // a navigation gesture (e.g. right-button orbit in 3D).
+    this.canvas.addEventListener(
+      'contextmenu',
+      e => {
+        if (
+          this.isMouseSelectionGesture(e) ||
+          this.isMouseNavigationGesture(e)
+        ) {
+          e.preventDefault()
+        }
+      },
+      { signal: viewDomSignal }
+    )
     let lastAuxClick:
       | { button: number; x: number; y: number; time: number }
       | undefined
@@ -2961,9 +2973,7 @@ export class AcTrView2d extends AcEdBaseView {
     const layoutView = this.activeLayoutView
     if (!layout || !layoutView) return
 
-    const selection = new AcGeBox2d()
-      .expandByPoint(start)
-      .expandByPoint(end)
+    const selection = new AcGeBox2d().expandByPoint(start).expandByPoint(end)
     const selected: AcDbObjectId[] = []
     const corners = Array.from({ length: 8 }, () => new THREE.Vector3())
     const ndc = new THREE.Vector3()

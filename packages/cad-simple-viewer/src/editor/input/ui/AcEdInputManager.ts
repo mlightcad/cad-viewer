@@ -1670,7 +1670,11 @@ export class AcEdInputManager {
 
           /** ---------- Mouse ---------- */
           const contextMenuHandler = (e: MouseEvent) => {
-            if (this.shouldUseRightClickEnter()) {
+            if (
+              this.shouldUseRightClickEnter() ||
+              this.view.isMouseSelectionGesture(e) ||
+              this.view.isMouseNavigationGesture(e)
+            ) {
               e.preventDefault()
             }
           }
@@ -2079,7 +2083,11 @@ export class AcEdInputManager {
           }
 
           const contextMenuHandler = (e: MouseEvent) => {
-            if (this.shouldUseRightClickEnter()) {
+            if (
+              this.shouldUseRightClickEnter() ||
+              this.view.isMouseSelectionGesture(e) ||
+              this.view.isMouseNavigationGesture(e)
+            ) {
               e.preventDefault()
             }
           }

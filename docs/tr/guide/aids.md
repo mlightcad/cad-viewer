@@ -60,7 +60,7 @@ Demonun varsayılan gezinme kalitesi `VITE_NAVIGATION_QUALITY=performance|balanc
 
 ## Fare atamaları
 
-Düzenleyicinin durum çubuğundan veya basit arayüz araç çubuğundan **Ayarlar → Fare atamaları** öğesini açın. Seçim ve nokta belirleme, kaydırma, komut onayı ve yörünge hareketlerine 2B ve 3B yörünge modu için ayrı ayrı fare düğmeleri atayın.
+**Ayarlar → Fare atamaları** öğesini düzenleyicinin durum çubuğundan, basit arayüz araç çubuğundan veya **Seçenekler** iletişim kutusundaki **Fare atamaları** sekmesinden açın. Seçim ve nokta belirleme, kaydırma, komut onayı ve yörünge hareketlerine 2B ve 3B yörünge modu için ayrı ayrı fare düğmeleri atayın.
 
 Seçim ve başka bir eylem için ya da kaydırma ve yörünge için aynı düğme kullanılamaz. Onay, kaydırma veya yörüngeyle aynı düğmeyi paylaşabilir: tıklama onaylar, sürükleme gezinir. Sağ tıklamayla onay, `SHORTCUTMENU` sistem değişkenine uymaya devam eder. Mevcut klavye kısayolları ve dokunma denetimleri değişmez; tekerlek yakınlaştırmaya devam eder.
 

@@ -234,6 +234,23 @@ test('default navigation keeps wheel zoom and does not confirm an orbit drag', a
     .toBe(false)
 })
 
+test('mouse bindings are editable in the Options dialog', async ({ page }) => {
+  await startCommand(page, 'options')
+  const dialog = page.getByRole('dialog', { name: 'Options' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('tab', { name: 'Mouse bindings' }).click()
+  await dialog
+    .locator('[data-mode="2d"][data-action="pan"] select')
+    .selectOption('right')
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click()
+  await expect(dialog).toBeHidden()
+
+  const saved = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('mlightcad.settings.cad-viewer') ?? '{}')
+  )
+  expect(saved.mouseBindings['2d'].pan).toBe('right')
+})
+
 test('custom 2D bindings work for selection, point input, pan and confirmation', async ({
   page
 }) => {

@@ -1,8 +1,9 @@
 /**
- * AutoCAD-like Options dialog (Display + Selection tabs).
+ * AutoCAD-like Options dialog (Display, Selection, and Mouse tabs).
  *
  * Binds to registry system variables: COLORTHEME, LAYOUTTAB, CURSORSIZE,
- * PICKBOX, GRIPSIZE, SELECTIONEFFECTCOLOR, GRIPOBJLIMIT.
+ * PICKBOX, GRIPSIZE, SELECTIONEFFECTCOLOR, GRIPOBJLIMIT, plus the app-level
+ * `navigationQuality` and `mouseBindings` settings.
  *
  * @module AcUiOptionsDialog
  * @packageDocumentation
@@ -27,12 +28,16 @@ import {
 import { BUILTIN_HIGHLIGHT_SELECT_COLOR } from '@mlightcad/three-renderer'
 
 import {
+  type AcApMouseBindings,
+  acapResolveMouseBindings
+} from '../app/AcApMouseBindings.js'
+import {
   type AcApNavigationQuality,
   AcApSettingManager
 } from '../app/AcApSettingManager.js'
 import { resolveSelectionEffectColor } from '../editor/global/AcEdSelectionEffectColor.js'
 import { isLightColorTheme } from '../editor/global/AcEdUiColor.js'
-import { AcApI18n } from '../i18n/index.js'
+import { AcApI18n } from '../i18n/AcApI18n.js'
 import { AcUiAciColorDialog } from './AcUiAciColorDialog.js'
 import { AcUiDialog } from './AcUiDialog.js'
 import {
@@ -46,6 +51,7 @@ import {
   acuiFormStack,
   acuiFormToggle
 } from './acuiFormControls.js'
+import { AcUiMouseBindingsPanel } from './AcUiMouseBindingsPanel.js'
 import { AcUiTabs } from './AcUiTabs.js'
 
 const STYLE_ID = 'ml-ui-options-dialog-styles'
@@ -188,6 +194,10 @@ export class AcUiOptionsDialog extends AcUiDialog {
   private readonly database: AcDbDatabase
   private draft: OptionsDraft
   private appliedSnapshot: OptionsDraft
+  private appliedMouseBindings: AcApMouseBindings
+
+  private readonly tabs: AcUiTabs
+  private readonly mousePanel: AcUiMouseBindingsPanel
 
   private readonly pickboxPreviewBox: HTMLDivElement
   private readonly gripPreviewBox: HTMLDivElement
@@ -210,6 +220,9 @@ export class AcUiOptionsDialog extends AcUiDialog {
 
     this.draft = readDraft(database)
     this.appliedSnapshot = { ...this.draft }
+    this.appliedMouseBindings = acapResolveMouseBindings(
+      AcApSettingManager.instance.get('mouseBindings')
+    )
 
     this.pickboxPreviewBox = document.createElement('div')
     this.pickboxPreviewBox.className = 'ml-ui-options-size-preview-box'
@@ -227,7 +240,12 @@ export class AcUiOptionsDialog extends AcUiDialog {
     this.selectionColorName = document.createElement('span')
     this.selectionColorName.className = 'ml-ui-options-color-name'
 
-    const tabs = new AcUiTabs({
+    this.mousePanel = new AcUiMouseBindingsPanel({
+      value: this.appliedMouseBindings,
+      showReset: true
+    })
+
+    this.tabs = new AcUiTabs({
       tabs: [
         {
           id: 'display',
@@ -238,15 +256,19 @@ export class AcUiOptionsDialog extends AcUiDialog {
           id: 'selection',
           label: t('tabSelection'),
           panel: this.buildSelection()
+        },
+        {
+          id: 'mouse',
+          label: AcApI18n.t('main.mouseBindings.title'),
+          panel: this.mousePanel.root
         }
       ],
       initialId: 'display'
     })
-    this.bodyEl.append(tabs.root)
+    this.bodyEl.append(this.tabs.root)
 
     const okBtn = acuiFormButton(buttonLabel('ok'), 'primary', () => {
-      this.applyDraft()
-      this.close()
+      if (this.applyDraft()) this.close()
     })
     this.footerEl.append(
       okBtn,
@@ -433,10 +455,7 @@ export class AcUiOptionsDialog extends AcUiDialog {
     const pickboxPx =
       this.draft.pickbox <= 0
         ? 0
-        : Math.max(
-            1,
-            Math.round((this.draft.pickbox / ACDB_PICKBOX_MAX) * 24)
-          )
+        : Math.max(1, Math.round((this.draft.pickbox / ACDB_PICKBOX_MAX) * 24))
     this.pickboxPreviewBox.style.width = `${pickboxPx}px`
     this.pickboxPreviewBox.style.height = `${pickboxPx}px`
 
@@ -483,7 +502,14 @@ export class AcUiOptionsDialog extends AcUiDialog {
     this.refreshSelectionColorUi()
   }
 
-  private applyDraft() {
+  private applyDraft(): boolean {
+    const conflict = this.mousePanel.findConflict()
+    if (conflict) {
+      this.mousePanel.showConflict(conflict)
+      this.tabs.select('mouse')
+      return false
+    }
+
     const manager = AcDbSysVarManager.instance()
     const db = this.database
     const next = this.draft
@@ -526,7 +552,17 @@ export class AcUiOptionsDialog extends AcUiDialog {
       manager.setVar(AcDbSystemVariables.GRIPOBJLIMIT, next.gripObjLimit, db)
     }
 
+    const mouseBindings = this.mousePanel.value
+    if (
+      JSON.stringify(mouseBindings) !==
+      JSON.stringify(this.appliedMouseBindings)
+    ) {
+      AcApSettingManager.instance.set('mouseBindings', mouseBindings)
+    }
+
     this.appliedSnapshot = { ...next }
+    this.appliedMouseBindings = mouseBindings
+    return true
   }
 
   private static ensureOptionsDialogStyles() {

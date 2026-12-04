@@ -60,7 +60,7 @@ Demo může nastavit výchozí kvalitu navigace pomocí `VITE_NAVIGATION_QUALITY
 
 ## Přiřazení myši
 
-Ve stavovém řádku editoru nebo na panelu jednoduchého UI otevřete **Nastavení → Přiřazení myši**. Pro výběr a zadávání bodů, posun, potvrzení příkazu a orbit přiřaďte tlačítka myši samostatně pro 2D a režim 3D orbitu.
+Ve stavovém řádku editoru, na panelu jednoduchého UI nebo na kartě **Přiřazení myši** v dialogu **Možnosti** otevřete **Nastavení → Přiřazení myši**. Pro výběr a zadávání bodů, posun, potvrzení příkazu a orbit přiřaďte tlačítka myši samostatně pro 2D a režim 3D orbitu.
 
 Výběr a jiná akce ani posun a orbit nemohou používat stejné tlačítko. Potvrzení může sdílet tlačítko s posunem nebo orbitem: kliknutí potvrdí, tažení naviguje. Potvrzení pravým tlačítkem se nadále řídí systémovou proměnnou `SHORTCUTMENU`. Stávající klávesové zkratky a dotykové ovládání se nemění; kolečko nadále přibližuje.
 
