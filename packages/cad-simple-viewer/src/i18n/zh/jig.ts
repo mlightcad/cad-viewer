@@ -2068,6 +2068,11 @@ export default {
         local: '显示',
         global: 'Display'
       },
+      smart: {
+        display: '智能(S)',
+        local: '智能',
+        global: 'Smart'
+      },
       text: {
         display: '文字(T)',
         local: '文字',

@@ -56,19 +56,24 @@ export interface AcPdfExportOptions {
   /** PDF document title. */
   title?: string
   /**
-   * Optional WCS box used to size and frame the page. When omitted, the
-   * exporter unions the primary drawable cluster (HTML export “Extents”).
-   * Pass the live camera box for HTML export “Current”.
+   * Optional WCS box used to size and frame the page (model-space Display).
+   * When omitted, framing follows {@link fit}.
    */
   fitBox?: {
     min: { x: number; y: number }
     max: { x: number; y: number }
   }
   /**
-   * Page framing. `'extents'` fits drawable geometry (default, HTML “范围”).
-   * `'current'` keeps the on-screen view (HTML “当前”).
+   * Model-space page framing when {@link fitBox} is absent.
+   *
+   * - `'smart'` (default): outlier-aware drawable cluster
+   * - `'extents'`: true union of visible drawable AABBs (AutoCAD Extents)
+   * - `'current'`: live viewport; requires {@link fitBox}
+   *
+   * Paper-space pages ignore this and use layout page-setup paper size when
+   * available (AutoCAD Layout plot), else smart extents.
    */
-  fit?: 'extents' | 'current'
+  fit?: 'smart' | 'extents' | 'current'
   /**
    * When `'all'`, every layout (model + paper space) is exported as its
    * own PDF page. Defaults to the current space only.

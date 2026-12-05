@@ -2160,6 +2160,11 @@ export default {
         local: 'Zobrazení',
         global: 'Display'
       },
+      smart: {
+        display: 'Chytrý(S)',
+        local: 'Chytrý',
+        global: 'Smart'
+      },
       text: {
         display: 'Text(T)',
         local: 'Text',

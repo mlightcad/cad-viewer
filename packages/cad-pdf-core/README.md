@@ -19,7 +19,7 @@ DOM. Both consumers build on it:
 
 | Option          | Values                    | Default    |
 | --------------- | ------------------------- | ---------- |
-| `modelSpaceFit` | `extents` / `display`     | `extents`  |
+| `modelSpaceFit` | `smart` / `extents` / `display` | `smart` |
 | `exportLayouts` | `true` / `false`          | `true`     |
 | `textMode`      | `text` / `vector`         | `text`     |
 | `colorMode`     | `color` / `monochrome`    | `color`    |

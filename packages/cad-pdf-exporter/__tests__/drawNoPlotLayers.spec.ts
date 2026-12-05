@@ -13,7 +13,7 @@ jest.mock('../src/nodeFontLoader', () => ({
 
 jest.mock('@mlightcad/cad-pdf-core', () => ({
   acexPdfResolveExportOptions: jest.fn((options: object) => ({
-    modelSpaceFit: 'extents',
+    modelSpaceFit: 'smart',
     exportLayouts: true,
     exportEmptyLayouts: false,
     textMode: 'text',

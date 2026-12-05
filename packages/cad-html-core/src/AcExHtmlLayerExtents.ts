@@ -314,6 +314,9 @@ export function acexHtmlComputeIntelligentExtentsFromBatchEntries(
 
   const boxes: AcExHtmlClusterBox[] = []
   const canSample = options?.sampleFromLayout != null
+  // Same ceiling as viewer {@link AC_TR_MAX_SMART_EXTENT_ASPECT}: needle-thin
+  // batch AABBs must not dominate smart framing / export pages.
+  const maxAspect = 100
   for (const entry of visible) {
     const span = Math.max(
       entry.extents.maxX - entry.extents.minX,
@@ -333,6 +336,12 @@ export function acexHtmlComputeIntelligentExtentsFromBatchEntries(
         }
       }
       // Drop the poisoned batch AABB so it cannot union into the fit.
+      continue
+    }
+    const ew = Math.max(entry.extents.maxX - entry.extents.minX, 0)
+    const eh = Math.max(entry.extents.maxY - entry.extents.minY, 0)
+    const aspect = Math.max(ew, eh) / Math.max(Math.min(ew, eh), 1e-9)
+    if (aspect > maxAspect) {
       continue
     }
     boxes.push(entry.extents)

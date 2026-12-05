@@ -10,6 +10,9 @@ export const pdfExportDialogCopy: Record<AcApLocale, Record<string, string>> = {
     modelSpaceExtents: 'Extents',
     modelSpaceExtentsHint:
       'Export the extents of all objects in the current space',
+    modelSpaceSmart: 'Smart',
+    modelSpaceSmartHint:
+      'Export the primary drawing area, ignoring far outlier geometry',
     paperSpaceSection: 'Paper space',
     exportLayouts: 'Export layouts',
     exportLayoutsHint: 'Include paper-space layouts as additional PDF pages',
@@ -40,6 +43,8 @@ export const pdfExportDialogCopy: Record<AcApLocale, Record<string, string>> = {
     modelSpaceDisplayHint: '导出当前视口中显示的内容',
     modelSpaceExtents: '范围',
     modelSpaceExtentsHint: '导出当前空间中所有对象的范围',
+    modelSpaceSmart: '智能',
+    modelSpaceSmartHint: '自动过滤离群几何，导出主要图形区域',
     paperSpaceSection: '图纸空间',
     exportLayouts: '导出布局',
     exportLayoutsHint: '将图纸空间布局作为额外的 PDF 页面导出',
@@ -70,6 +75,9 @@ export const pdfExportDialogCopy: Record<AcApLocale, Record<string, string>> = {
     modelSpaceExtents: 'オブジェクト範囲',
     modelSpaceExtentsHint:
       '現在の空間にあるすべてのオブジェクトの範囲を書き出します',
+    modelSpaceSmart: 'スマート',
+    modelSpaceSmartHint:
+      '離れた外れ値ジオメトリを除外し、主要な作図範囲を書き出します',
     paperSpaceSection: 'ペーパー空間',
     exportLayouts: 'レイアウトを書き出す',
     exportLayoutsHint:
@@ -101,6 +109,8 @@ export const pdfExportDialogCopy: Record<AcApLocale, Record<string, string>> = {
     modelSpaceDisplayHint: '현재 뷰포트에 표시된 내용 내보내기',
     modelSpaceExtents: '범위',
     modelSpaceExtentsHint: '현재 공간에 있는 모든 객체의 범위 내보내기',
+    modelSpaceSmart: '스마트',
+    modelSpaceSmartHint: '멀리 떨어진 이상 기하를 제외하고 주요 도면 영역 내보내기',
     paperSpaceSection: '도면 공간',
     exportLayouts: '배치 내보내기',
     exportLayoutsHint: '도면 공간 배치를 추가 PDF 페이지로 포함',
@@ -133,6 +143,9 @@ export const pdfExportDialogCopy: Record<AcApLocale, Record<string, string>> = {
     modelSpaceExtents: 'Kapsam',
     modelSpaceExtentsHint:
       'Geçerli alandaki tüm nesnelerin kapsamını dışa aktar',
+    modelSpaceSmart: 'Akıllı',
+    modelSpaceSmartHint:
+      'Uzak aykırı geometriyi yok sayarak ana çizim alanını dışa aktar',
     paperSpaceSection: 'Kağıt alanı',
     exportLayouts: 'Yerleşimleri dışa aktar',
     exportLayoutsHint:
@@ -165,6 +178,9 @@ export const pdfExportDialogCopy: Record<AcApLocale, Record<string, string>> = {
     modelSpaceExtents: 'Rozsah',
     modelSpaceExtentsHint:
       'Exportovat rozsah všech objektů v aktuálním prostoru',
+    modelSpaceSmart: 'Chytrý',
+    modelSpaceSmartHint:
+      'Exportovat hlavní oblast výkresu a ignorovat odlehlou geometrii',
     paperSpaceSection: 'Výkresový prostor',
     exportLayouts: 'Exportovat rozvržení',
     exportLayoutsHint:
@@ -196,6 +212,9 @@ export const pdfExportDialogCopy: Record<AcApLocale, Record<string, string>> = {
     modelSpaceDisplayHint: 'تصدير المحتوى المعروض حاليًا في نافذة العرض',
     modelSpaceExtents: 'الامتدادات',
     modelSpaceExtentsHint: 'تصدير امتدادات جميع الكائنات في المساحة الحالية',
+    modelSpaceSmart: 'ذكي',
+    modelSpaceSmartHint:
+      'تصدير منطقة الرسم الرئيسية مع تجاهل الأشكال الهندسية الشاذة البعيدة',
     paperSpaceSection: 'مساحة الورق',
     exportLayouts: 'تصدير المخططات',
     exportLayoutsHint: 'تضمين مخططات مساحة الورق كصفحات PDF إضافية',

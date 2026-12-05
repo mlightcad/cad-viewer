@@ -49,7 +49,7 @@ export class AcUiPdfExportDialog extends AcUiDialog {
     })
   }
 
-  private modelSpaceFit: 'display' | 'extents' = 'extents'
+  private modelSpaceFit: 'display' | 'extents' | 'smart' = 'smart'
   private exportLayouts = true
   private exportEmptyLayouts = false
   private textMode: 'text' | 'vector' = 'text'
@@ -84,6 +84,11 @@ export class AcUiPdfExportDialog extends AcUiDialog {
             value: 'extents' as const,
             title: t('modelSpaceExtents'),
             hint: t('modelSpaceExtentsHint')
+          },
+          {
+            value: 'smart' as const,
+            title: t('modelSpaceSmart'),
+            hint: t('modelSpaceSmartHint')
           }
         ],
         this.modelSpaceFit,

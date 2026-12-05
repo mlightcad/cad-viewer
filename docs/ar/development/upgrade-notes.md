@@ -12,6 +12,12 @@ title: 'سجل تغييرات الترقية حسب الإصدار'
 يمكن لعارضات HTML دون اتصال المُصدَّرة الاشتراك في جسر `postMessage` يتحقق من الأصل لتضمينها في تطبيق أب. مرّر `hostBridge: { parentOrigin }` إلى `AcApHtmlExportOptions` / مصدّر HTML (أصل `http:` / `https:` دقيق فقط). التصدير المستقل يحذف الخيار ويبقى كما كان. يمكن للمضيف إلحاق `?toolbar=host` لإخفاء شريط الأدوات المدمج بعد اتصال ناجح. راجع [جسر مضيف عارض HTML](./html-viewer-host-bridge).
 :::
 
+::: info رسم PDF لمخطط الورق وتأطير Smart في مساحة النموذج
+تستخدم صفحات PDF في مساحة الورق **حجم الورق** من إعداد الصفحة عند توافره (AutoCAD Plot Area = Layout: MediaBox من `plotPaperSize`، وحدات الورق 1:1، الأصل عند `(0,0)` في المخطط). يتطلب `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter` اللذين يستوردان `LAYOUT.plotsettings`. عند غياب حجم الورق يُرجع إلى نطاق الرسم المجمّع (أُزيل مرشّح INSERT لإطار العرض 1.5× القديم الذي كان يقتطع كتل العنوان).
+
+`AcExPdfExportOptions.modelSpaceFit` أصبح `'display' | 'extents' | 'smart'`. **`'extents'`** اتحاد هندسي حقيقي (AutoCAD Extents). **`'smart'`** هو سلوك تجميع القيم الشاذة السابق وهو **الافتراضي** (يحل محل الافتراضي القديم المسمّى خطأً `'extents'`). إن كنت تعتمد على التجميع تحت الاسم القديم `'extents'` فمرّر `'smart'` صراحةً.
+:::
+
 ::: info وضع Write مع Auto يتراجع عن عروض النموذج المحفوظة خارج الشاشة
 عند **حذف** `openViewMode` وحل وضع Write إلى Saved (خيار **Auto** في العرض التوضيحي)، إذا كان VPORT `*ACTIVE` في مساحة النموذج **خارج** نطاق الرسم المحوَّل بالكامل، يُعاد التأطير إلى ذلك النطاق بعد جاهزية الهندسة. تمرير `openViewMode: AcApOpenViewMode.Saved` صراحةً ما زال يستعيد العرض المحفوظ حتى لو كان خارج الشاشة. إعدادات Read/Review الافتراضية (Extents) لم تتغير. راجع [دمج عارض CAD البسيط](./integrate-simple-cad-viewer.md#viewer-options).
 :::

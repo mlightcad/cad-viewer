@@ -186,8 +186,17 @@ export class AcApConvertToPdfCmd extends AcEdCommand {
       AcApI18n.t('jig.cpdf.keywords.display.global'),
       AcApI18n.t('jig.cpdf.keywords.display.local')
     )
+    const smart = prompt.keywords.add(
+      AcApI18n.t('jig.cpdf.keywords.smart.display'),
+      AcApI18n.t('jig.cpdf.keywords.smart.global'),
+      AcApI18n.t('jig.cpdf.keywords.smart.local')
+    )
     prompt.keywords.default =
-      defaults.modelSpaceFit === 'display' ? display : extents
+      defaults.modelSpaceFit === 'display'
+        ? display
+        : defaults.modelSpaceFit === 'extents'
+          ? extents
+          : smart
 
     const result = await AcApDocManager.instance.editor.getKeywords(prompt)
     if (result.status === AcEdPromptStatus.Cancel) {
@@ -203,7 +212,13 @@ export class AcApConvertToPdfCmd extends AcEdCommand {
       if (!result.stringResult) {
         return defaults.modelSpaceFit
       }
-      return result.stringResult === 'Display' ? 'display' : 'extents'
+      if (result.stringResult === 'Display') {
+        return 'display'
+      }
+      if (result.stringResult === 'Extents') {
+        return 'extents'
+      }
+      return 'smart'
     }
     return undefined
   }

@@ -2268,6 +2268,11 @@ export default {
         local: 'Görüntü',
         global: 'Display'
       },
+      smart: {
+        display: 'Akıllı(S)',
+        local: 'Akıllı',
+        global: 'Smart'
+      },
       text: {
         display: 'Metin(M)',
         local: 'Metin',

@@ -6,7 +6,11 @@
 
 export { convertDatabaseToPdf } from './convertDatabase.js'
 export { exportFileToPdf } from './exportFile.js'
-export type { AcPdfExporterOptions, AcPdfExportResult } from './exportOptions.js'
+export type {
+  AcPdfExporterModelSpaceFit,
+  AcPdfExporterOptions,
+  AcPdfExportResult
+} from './exportOptions.js'
 export {
   createNodeTextFontResolver,
   DEFAULT_EXPORT_FONTS_URL,

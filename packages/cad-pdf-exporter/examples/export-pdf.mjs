@@ -6,6 +6,7 @@
  *
  *   node examples/export-pdf.mjs drawing.dwg drawing.pdf
  *   node examples/export-pdf.mjs drawing.dwg drawing.pdf --color-mode monochrome
+ *   node examples/export-pdf.mjs drawing.dwg drawing.pdf --model-space-fit extents
  *   node examples/export-pdf.mjs drawing.dwg drawing.pdf --text-mode vector --no-layouts
  *   node examples/export-pdf.mjs drawing.dwg drawing.pdf --fonts-dir D:/cad-data
  *
@@ -23,6 +24,7 @@ function usage() {
   return `Usage: node ${path.relative(process.cwd(), path.join(here, 'export-pdf.mjs'))} <input.dwg|dxf> <output.pdf> [options]
 
 Options:
+  --model-space-fit smart|extents  Default: smart (outlier-aware cluster)
   --color-mode color|monochrome  Default: color.
                        monochrome = white paper, all drawing content black
   --text-mode text|vector   Default: text (selectable text, smaller file)
@@ -40,6 +42,7 @@ Options:
 }
 
 const CHOICES = {
+  modelSpaceFit: ['smart', 'extents'],
   colorMode: ['color', 'monochrome'],
   textMode: ['text', 'vector'],
   dwgParser: ['libredwg', 'dwg']
@@ -52,6 +55,8 @@ function parseArgs(argv) {
     const arg = argv[i]
     if (arg === '--help' || arg === '-h') {
       options.help = true
+    } else if (arg === '--model-space-fit') {
+      options.modelSpaceFit = argv[++i]
     } else if (arg === '--color-mode') {
       options.colorMode = argv[++i]
     } else if (arg === '--text-mode') {
