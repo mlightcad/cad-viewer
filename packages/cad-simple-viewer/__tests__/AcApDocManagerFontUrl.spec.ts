@@ -404,6 +404,7 @@ jest.mock('@mlightcad/data-model', () => ({
 }))
 
 import { AcApDocManager } from '../src/app/AcApDocManager'
+import { AcApProgress } from '../src/app/AcApProgress'
 import { acapDisposeNotificationService } from '../src/app/notification'
 
 describe('AcApDocManager font URL configuration', () => {
@@ -422,6 +423,28 @@ describe('AcApDocManager font URL configuration', () => {
     mockLoadFonts.mockClear()
     mockLoadFonts.mockResolvedValue([])
   })
+
+  it.each([
+    ['default', undefined, true],
+    ['disabled', false, false]
+  ])(
+    'configures %s open-file branding without changing the busy indicator',
+    (_description, showBrand, expected) => {
+      const progress = jest.mocked(AcApProgress)
+      progress.mockClear()
+
+      AcApDocManager.createInstance({
+        simpleUi: false,
+        openFileProgressShowBrand: showBrand
+      })
+
+      expect(progress).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({ showBrand: expected })
+      )
+      expect(progress).toHaveBeenNthCalledWith(2, { host: expect.anything() })
+    }
+  )
 
   it('configures the font loader to download fonts from the custom base URL', async () => {
     const baseUrl = 'https://cdn.example.com/cad-data/'

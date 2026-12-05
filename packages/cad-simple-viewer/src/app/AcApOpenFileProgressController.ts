@@ -55,10 +55,12 @@ export class AcApOpenFileProgressController {
 
   /**
    * @param host - Canvas container that receives the progress overlay
+   * @param showBrand - Whether to display the mlightcad logo (default: true)
    */
-  constructor(host: HTMLElement) {
+  constructor(host: HTMLElement, showBrand = true) {
     this._progress = new AcApProgress({
       host,
+      showBrand,
       overlayColor: AcApOpenFileProgressController.OVERLAY_DEFAULT
     })
     this._progress.hide()
