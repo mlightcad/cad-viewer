@@ -12,14 +12,24 @@ export default {
 
   example: {
     fileUpload: {
-      title: '볼 CAD 파일 선택',
-      subtitle: 'DWG 또는 DXF 도면을 뷰어로 가져옵니다',
+      productMark: 'M',
+      productName: 'MLightCAD',
+      productAccent: '편집기',
+      versionTag: 'v{version}',
+      title: '브라우저에서 DWG 및 DXF 도면 열기',
+      subtitle: '로컬에서 해석·렌더링하며 CAD 서버가 필요 없습니다',
       fontCdnNotice:
         '네트워크 접속이 제한된 국가나 지역에 있다면 VPN을 켜 주세요. 기본 글꼴 파일은 GitHub에 호스팅되어 있어, 접속이 제한되면 매우 느리게 로드되며 도면이 느리게 열리거나 문자가 올바르게 표시되지 않을 수 있습니다.',
       newDrawing: '새 도면',
       or: '또는',
       dropFile: '파일을 여기에 놓거나',
       browse: '찾아보기',
+
+      language: '언어',
+      website: '공식 웹사이트',
+      docs: '문서 센터',
+      github: 'GitHub',
+      copyright: '© MLightCAD',
 
       openOptions: '열기 옵션',
 

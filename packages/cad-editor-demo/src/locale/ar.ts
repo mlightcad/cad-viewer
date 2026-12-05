@@ -12,14 +12,24 @@ export default {
 
   example: {
     fileUpload: {
-      title: 'اختر ملف CAD لعرضه',
-      subtitle: 'استورد رسومات DWG أو DXF إلى العارض',
+      productMark: 'M',
+      productName: 'MLightCAD',
+      productAccent: 'المحرر',
+      versionTag: 'v{version}',
+      title: 'افتح رسومات DWG و DXF في المتصفح',
+      subtitle: 'تحليل محلي — دون الحاجة إلى خادم CAD',
       fontCdnNotice:
         'إذا كنت في بلد أو منطقة تفرض قيودًا على الوصول إلى الشبكة، فيرجى تشغيل VPN. ملفات الخطوط الافتراضية مستضافة على GitHub؛ وعند تقييد الوصول يكون تحميلها بطيئًا جدًا، مما قد يبطئ فتح الرسومات أو يمنع عرض النصوص بشكل صحيح.',
       newDrawing: 'رسم جديد',
       or: 'أو',
       dropFile: 'أسقط الملف هنا أو',
       browse: 'تصفح',
+
+      language: 'اللغة',
+      website: 'الموقع الرسمي',
+      docs: 'مركز التوثيق',
+      github: 'GitHub',
+      copyright: '© MLightCAD',
 
       openOptions: 'خيارات الفتح',
 

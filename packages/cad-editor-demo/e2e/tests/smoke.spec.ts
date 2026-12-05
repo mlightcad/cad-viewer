@@ -111,7 +111,10 @@ test('shows upload screen on first load', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.upload-screen')).toBeVisible()
   await expect(
-    page.getByRole('heading', { name: 'Select CAD File to View' })
+    page.getByRole('heading', { name: /MLightCAD/ })
+  ).toBeVisible()
+  await expect(
+    page.getByText('Open DWG and DXF drawings in the browser')
   ).toBeVisible()
   await expect(
     page.getByRole('radiogroup', { name: 'UCS icon', exact: true })
