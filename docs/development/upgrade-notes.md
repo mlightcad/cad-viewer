@@ -8,6 +8,12 @@ This page records public API and module-level upgrade changes for `@mlightcad/ca
 
 ## Latest: Options, PICKBOX, and default navigation quality
 
+::: info PDF paper Layout plot and model-space Smart fit
+Paper-space PDF pages use the layout page-setup **paper size** when present (AutoCAD Plot Area = Layout: MediaBox from `plotPaperSize`, 1:1 paper units, origin at layout `(0,0)`). This requires `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter` versions that import `LAYOUT.plotsettings`. When paper size is missing, framing falls back to clustered drawable extents (the old 1.5× viewport INSERT filter that cropped title blocks is removed).
+
+`AcExPdfExportOptions.modelSpaceFit` is now `'display' | 'extents' | 'smart'`. **`'extents'`** is a true geometric union (AutoCAD Extents). **`'smart'`** is the former outlier-cluster behaviour and is the **default** (replacing the old default of misnamed `'extents'`). Pass `'smart'` explicitly if you relied on clustering under the old `'extents'` name.
+:::
+
 ::: info Write-mode Auto falls back from off-screen saved model views
 When `openViewMode` is **omitted** and Write mode resolves to Saved (the demo **Auto** choice), a model-space VPORT `*ACTIVE` that lies **entirely outside** converted drawing extents is reframed to those extents after geometry is ready. Passing `openViewMode: AcApOpenViewMode.Saved` explicitly still restores the saved view even when it is off-screen. Read/Review defaults (Extents) are unchanged. See [Integrate the Simple CAD Viewer](./integrate-simple-cad-viewer.md#viewer-options).
 :::

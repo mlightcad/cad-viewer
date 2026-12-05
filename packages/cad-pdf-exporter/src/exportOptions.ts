@@ -8,15 +8,24 @@ import type { AcGiFontMapping } from '@mlightcad/data-model'
 import type { AcExDwgParser } from './registerDwg.js'
 
 /**
+ * Headless model-space framing. `'display'` is not offered — there is no live
+ * view; callers that pass it are coerced to `'smart'`.
+ */
+export type AcPdfExporterModelSpaceFit = 'smart' | 'extents'
+
+/**
  * Options shared by {@link convertDatabaseToPdf} and {@link exportFileToPdf}.
- *
- * Model-space framing is always `'extents'`: a headless export has no live
- * view to frame.
  */
 export interface AcPdfExporterOptions extends Omit<
   AcExPdfExportOptions,
   'modelSpaceFit'
 > {
+  /**
+   * How to frame model-space pages. Defaults to `'smart'` (outlier-aware
+   * cluster). `'extents'` is the true union of drawable AABBs. There is no
+   * live viewport, so `'display'` is not supported.
+   */
+  modelSpaceFit?: AcPdfExporterModelSpaceFit
   /**
    * When `true` (default), every layout (model + paper space) becomes a PDF
    * page. When `false`, only the drawing's current space is exported.

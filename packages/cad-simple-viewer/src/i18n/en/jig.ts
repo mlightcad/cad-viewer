@@ -2170,6 +2170,11 @@ export default {
         local: 'Display',
         global: 'Display'
       },
+      smart: {
+        display: 'Smart(S)',
+        local: 'Smart',
+        global: 'Smart'
+      },
       text: {
         display: 'Text(T)',
         local: 'Text',

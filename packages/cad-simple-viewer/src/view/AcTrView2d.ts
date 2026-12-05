@@ -2496,6 +2496,13 @@ export class AcTrView2d extends AcEdBaseView {
   }
 
   /**
+   * @inheritdoc
+   */
+  getSmartDrawingExtents(): Promise<AcGeBox2d | undefined> {
+    return this.resolveSmartFitBox()
+  }
+
+  /**
    * Resolves intelligent zoom extents from spatial-index entity boxes.
    * Reuses the layout cache until entity geometry extents are invalidated.
    * Collects and clusters cooperatively so the UI thread stays responsive.

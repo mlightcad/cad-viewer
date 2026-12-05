@@ -2,6 +2,7 @@ import {
   accmYieldForPaint,
   type AcDbBlockTableRecord,
   AcDbDatabase,
+  type AcDbLayout,
   AcDbRenderingCache,
   AcDbViewport,
   acgiIsLightBackground
@@ -11,6 +12,10 @@ import { PDFDocument, PDFImage } from 'pdf-lib'
 import type { AcPdfExportOptions } from './AcPdfExportOptions.js'
 import { createPdfFormRegistry } from './pdf/AcPdfContentWriter.js'
 import { AcPdfFontManager } from './pdf/AcPdfFontManager.js'
+import {
+  acPdfFindLayoutForBlock,
+  acPdfLayoutPlotFromLayout
+} from './pdf/AcPdfLayoutPlot.js'
 import { AcPdfOcgManager } from './pdf/AcPdfOcgManager.js'
 import { AcPdfEntity } from './renderer/AcPdfEntity.js'
 import { AcPdfRenderer } from './renderer/AcPdfRenderer.js'
@@ -64,10 +69,19 @@ export async function exportDatabaseToPdf(
     const ocg = new AcPdfOcgManager(doc, {
       initiallyOffLayers: layerVisibility.frozenLayers
     })
+    const modelSpaceId = db.tables.blockTable.modelSpace.objectId
+    const isModel = block.objectId === modelSpaceId
+    const layoutPlot = isModel
+      ? undefined
+      : acPdfLayoutPlotFromLayout(
+          acPdfFindLayoutForBlock(db, block.objectId)
+        )
     await renderer.renderToDocument(doc, roots, {
       ocg,
       revealFrozenLayersForOcg: layerVisibility.frozenLayers,
-      fitBox: options.fitBox
+      fitBox: isModel ? options.fitBox : undefined,
+      layoutPlot,
+      frameMode: resolveFrameMode(options)
     })
     await renderer.textFontManager?.finalize()
     return doc.save({ useObjectStreams: true })
@@ -80,6 +94,25 @@ interface ExportLayoutEntry {
   layoutName?: string
   blockTableRecordId: string
   tabOrder?: number
+}
+
+function resolveFrameMode(
+  options: AcPdfExportOptions
+): 'cluster' | 'union' {
+  return options.fit === 'extents' ? 'union' : 'cluster'
+}
+
+function acPdfLayoutFromEntry(
+  layout: ExportLayoutEntry
+): AcDbLayout | undefined {
+  // Layout-table iterators yield AcDbLayout; duck-type plotPaperSize.
+  if (
+    layout &&
+    typeof (layout as { plotPaperSize?: unknown }).plotPaperSize === 'object'
+  ) {
+    return layout as AcDbLayout
+  }
+  return undefined
 }
 
 /**
@@ -362,13 +395,22 @@ async function exportLayoutsToPdf(
     seenBlocks.add(block.objectId)
     const isModel = layout.blockTableRecordId === modelSpaceId
     const roots = await collectLayoutRoots(db, renderer, block, modelCache)
+    const layoutPlot = isModel
+      ? undefined
+      : acPdfLayoutPlotFromLayout(
+          // Entries from the layout table are AcDbLayout instances.
+          acPdfLayoutFromEntry(layout) ??
+            acPdfFindLayoutForBlock(db, layout.blockTableRecordId)
+        )
     await renderer.renderToDocument(doc, roots, {
       ocg,
       imageCache,
       formRegistry,
       revealFrozenLayersForOcg: layerVisibility.frozenLayers,
       // Model-space “Display” framing must not clip paper-space pages.
-      fitBox: isModel ? options.fitBox : undefined
+      fitBox: isModel ? options.fitBox : undefined,
+      layoutPlot,
+      frameMode: isModel ? resolveFrameMode(options) : 'cluster'
     })
     // Explicit roots were handed to the page; release renderer-side
     // drawables so only the page's pdf-lib objects stay resident.

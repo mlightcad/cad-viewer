@@ -5,6 +5,7 @@ import {
   drawingUnitsToPdfPoints,
   mmToPdfPoints,
   PDF_MAX_PAGE_SIZE,
+  PDF_OVERFLOW_PAPER_LONG_MM,
   PDF_POINTS_PER_MM
 } from '../AcPdfUnits.js'
 
@@ -67,10 +68,56 @@ export function pdfCoordinateDecimals(scale: number): number {
  */
 export const PDF_MIN_STROKE_PT = 0.35
 
+/**
+ * AutoCAD Layout plot framing: fixed MediaBox from page-setup paper size,
+ * 1:1 in paper units, layout (0,0) at the printable origin (no fit/center).
+ */
+export interface AcPdfLayoutPlotSpec {
+  /** Physical paper width in millimetres (DXF 44). */
+  widthMm: number
+  /** Physical paper height in millimetres (DXF 45). */
+  heightMm: number
+  /**
+   * Drawing-unit → paper-unit scale basis.
+   * - `'mm'`: 1 paper-space unit = 1 mm
+   * - `'inch'`: 1 paper-space unit = 1 inch
+   */
+  paperUnits: 'mm' | 'inch'
+  /**
+   * Plot rotation (0/90/180/270). MediaBox stays the physical sheet; content
+   * is rotated onto it (AutoCAD plot rotation).
+   */
+  rotation: 0 | 90 | 180 | 270
+  /** Unprintable left margin in millimetres (DXF 40). */
+  marginLeftMm?: number
+  /** Unprintable bottom margin in millimetres (DXF 41). */
+  marginBottomMm?: number
+  /** Unprintable right margin in millimetres (DXF 42). */
+  marginRightMm?: number
+  /** Unprintable top margin in millimetres (DXF 43). */
+  marginTopMm?: number
+}
+
+/**
+ * How to derive the framing box when {@link AcPdfPageLayoutInput.fitBox} and
+ * {@link AcPdfPageLayoutInput.layoutPlot} are absent.
+ *
+ * - `'cluster'` — outlier-aware drawable union (default; “smart”)
+ * - `'union'` — true union of visible drawable AABBs (AutoCAD Extents)
+ */
+export type AcPdfFrameMode = 'cluster' | 'union'
+
 export interface AcPdfPageLayoutInput {
   insunits: number
   paper?: 'extents' | { widthMm: number; heightMm: number }
   marginMm?: number
+  /**
+   * When set, sizes the page like AutoCAD Plot Area = Layout and ignores
+   * drawable extents / fitBox for MediaBox and CTM scale.
+   */
+  layoutPlot?: AcPdfLayoutPlotSpec
+  /** Framing when not using layoutPlot / fitBox. Defaults to `'cluster'`. */
+  frameMode?: AcPdfFrameMode
 }
 
 export interface AcPdfPageLayout {
@@ -80,6 +127,11 @@ export interface AcPdfPageLayout {
   scale: number
   offsetX: number
   offsetY: number
+  /**
+   * AutoCAD plot rotation applied in the page CTM. Only set for Layout plot
+   * pages; extents/fit framing stays unrotated (rotation = 0).
+   */
+  rotation?: 0 | 90 | 180 | 270
 }
 
 /**
@@ -113,16 +165,210 @@ export function pdfRebaseOrigin(
 }
 
 /**
- * Maps a drawing-space point through the page CTM.
+ * Maps a drawing-space point through the page CTM (including Layout plot
+ * rotation when {@link AcPdfPageLayout.rotation} is set).
  */
 export function mapDrawingToPage(
   layout: AcPdfPageLayout,
   x: number,
   y: number
 ): { x: number; y: number } {
+  const s = layout.scale
+  const rot = layout.rotation ?? 0
+  if (rot === 90) {
+    return {
+      x: -y * s + layout.offsetX,
+      y: x * s + layout.offsetY
+    }
+  }
+  if (rot === 180) {
+    return {
+      x: -x * s + layout.offsetX,
+      y: -y * s + layout.offsetY
+    }
+  }
+  if (rot === 270) {
+    return {
+      x: y * s + layout.offsetX,
+      y: -x * s + layout.offsetY
+    }
+  }
   return {
-    x: x * layout.scale + layout.offsetX,
-    y: y * layout.scale + layout.offsetY
+    x: x * s + layout.offsetX,
+    y: y * s + layout.offsetY
+  }
+}
+
+/**
+ * Builds the drawing→page affine used by {@link AcPdfDocumentWriter} for a
+ * Layout plot (scale + AutoCAD plot rotation + printable-origin translation).
+ *
+ * Matrix elements match {@link AcGeMatrix3d.set} / pdf-lib `cm` order:
+ * `x' = a·x + c·y + e`, `y' = b·x + d·y + f`.
+ *
+ * When `origin` is set (page-local rebase), path coordinates are written
+ * relative to that point; the translation is adjusted so the page placement
+ * matches the unrebased CTM.
+ */
+export function layoutPlotDrawingToPageMatrix(
+  layout: AcPdfPageLayout,
+  origin?: { x: number; y: number }
+): {
+  a: number
+  b: number
+  c: number
+  d: number
+  e: number
+  f: number
+} {
+  const s = layout.scale
+  const rot = layout.rotation ?? 0
+  let e = layout.offsetX
+  let f = layout.offsetY
+  if (origin) {
+    if (rot === 90) {
+      e -= origin.y * s
+      f += origin.x * s
+    } else if (rot === 180) {
+      e -= origin.x * s
+      f -= origin.y * s
+    } else if (rot === 270) {
+      e += origin.y * s
+      f -= origin.x * s
+    } else {
+      e += origin.x * s
+      f += origin.y * s
+    }
+  }
+  if (rot === 90) {
+    return { a: 0, b: s, c: -s, d: 0, e, f }
+  }
+  if (rot === 180) {
+    return { a: -s, b: 0, c: 0, d: -s, e, f }
+  }
+  if (rot === 270) {
+    return { a: 0, b: -s, c: s, d: 0, e, f }
+  }
+  return { a: s, b: 0, c: 0, d: s, e, f }
+}
+
+/**
+ * Fits paper-space content onto the page-setup sheet with plot rotation.
+ *
+ * Used when Plot Area = Layout would miss geometry drawn far from paper
+ * (0,0): keep the physical MediaBox and margins, but scale/center like
+ * AutoCAD Extents onto that paper.
+ */
+export function computeFitToLayoutPaper(
+  bbox: AcGeBox2d,
+  spec: AcPdfLayoutPlotSpec
+): AcPdfPageLayout {
+  const pageWidth = clampPageSize(mmToPdfPoints(spec.widthMm))
+  const pageHeight = clampPageSize(mmToPdfPoints(spec.heightMm))
+  const rotation = spec.rotation ?? 0
+  const marginL = Math.max(0, spec.marginLeftMm ?? 0) * PDF_POINTS_PER_MM
+  const marginB = Math.max(0, spec.marginBottomMm ?? 0) * PDF_POINTS_PER_MM
+  const marginR =
+    Math.max(0, spec.marginRightMm ?? spec.marginLeftMm ?? 0) *
+    PDF_POINTS_PER_MM
+  const marginT =
+    Math.max(0, spec.marginTopMm ?? spec.marginBottomMm ?? 0) *
+    PDF_POINTS_PER_MM
+  const printableW = Math.max(pageWidth - marginL - marginR, 1e-6)
+  const printableH = Math.max(pageHeight - marginB - marginT, 1e-6)
+
+  const bw = Math.max(bbox.max.x - bbox.min.x, 1e-6)
+  const bh = Math.max(bbox.max.y - bbox.min.y, 1e-6)
+  const rotatedW = rotation === 90 || rotation === 270 ? bh : bw
+  const rotatedH = rotation === 90 || rotation === 270 ? bw : bh
+  const pad = PDF_PAGE_PADDING_FRACTION
+  const usableW = printableW * (1 - 2 * pad)
+  const usableH = printableH * (1 - 2 * pad)
+  const scale = Math.min(usableW / rotatedW, usableH / rotatedH)
+
+  const cx = (bbox.min.x + bbox.max.x) / 2
+  const cy = (bbox.min.y + bbox.max.y) / 2
+  const pcx = marginL + printableW / 2
+  const pcy = marginB + printableH / 2
+
+  if (rotation === 90) {
+    return {
+      pageWidth,
+      pageHeight,
+      scale,
+      offsetX: pcx + cy * scale,
+      offsetY: pcy - cx * scale,
+      rotation
+    }
+  }
+  if (rotation === 180) {
+    return {
+      pageWidth,
+      pageHeight,
+      scale,
+      offsetX: pcx + cx * scale,
+      offsetY: pcy + cy * scale,
+      rotation
+    }
+  }
+  if (rotation === 270) {
+    return {
+      pageWidth,
+      pageHeight,
+      scale,
+      offsetX: pcx - cy * scale,
+      offsetY: pcy + cx * scale,
+      rotation
+    }
+  }
+  return {
+    pageWidth,
+    pageHeight,
+    scale,
+    offsetX: pcx - cx * scale,
+    offsetY: pcy - cy * scale,
+    rotation: 0
+  }
+}
+
+/**
+ * AutoCAD Layout plot: fixed paper MediaBox, 1:1 paper-unit scale, layout
+ * (0,0) at the printable lower-left. Plot rotation is stored on the result so
+ * the page CTM can rotate landscape sheets onto portrait paper (and vice
+ * versa) the way AutoCAD does.
+ */
+export function computeLayoutPlotPage(
+  spec: AcPdfLayoutPlotSpec
+): AcPdfPageLayout {
+  const pageWidth = clampPageSize(mmToPdfPoints(spec.widthMm))
+  const pageHeight = clampPageSize(mmToPdfPoints(spec.heightMm))
+  const scale = spec.paperUnits === 'inch' ? 72 : PDF_POINTS_PER_MM
+  const left = Math.max(0, spec.marginLeftMm ?? 0) * scale
+  const bottom = Math.max(0, spec.marginBottomMm ?? 0) * scale
+  const rotation = spec.rotation ?? 0
+
+  // Translation places layout (0,0) on the printable lower-left *after*
+  // rotation, matching AutoCAD Layout plot with plot origin (0,0).
+  let offsetX = left
+  let offsetY = bottom
+  if (rotation === 90) {
+    offsetX = pageWidth - left
+    offsetY = bottom
+  } else if (rotation === 180) {
+    offsetX = pageWidth - left
+    offsetY = pageHeight - bottom
+  } else if (rotation === 270) {
+    offsetX = left
+    offsetY = pageHeight - bottom
+  }
+
+  return {
+    pageWidth,
+    pageHeight,
+    scale,
+    offsetX,
+    offsetY,
+    rotation
   }
 }
 
@@ -130,15 +376,23 @@ export function mapDrawingToPage(
  * Chooses MediaBox and a uniform scale so the drawing extents (plus padding)
  * lie inside the page.
  *
- * FitExtents uses INSUNITS 1:1 mapping until Adobe's 14400-point page cap,
- * then scales down. World-space padding is never multiplied by an unclamped
- * 1:1 scale — that combination pushed kilometre-scale drawings completely
- * off the MediaBox.
+ * FitExtents uses INSUNITS 1:1 mapping while the page stays under a soft cap
+ * (ISO A0 long edge, still below Adobe's 14400-point hard limit). Larger
+ * drawings keep the content aspect and shrink uniformly — not letterboxed onto
+ * a fixed A0 sheet — so the page matches canvas Zoom Extents instead of
+ * opening as a ~200-inch PDF that looks blank at typical viewer zoom.
+ *
+ * When {@link AcPdfPageLayoutInput.layoutPlot} is set, uses
+ * {@link computeLayoutPlotPage} instead (AutoCAD Layout plot).
  */
 export function computePageLayout(
   bbox: AcGeBox2d,
   options: AcPdfPageLayoutInput
 ): AcPdfPageLayout {
+  if (options.layoutPlot) {
+    return computeLayoutPlotPage(options.layoutPlot)
+  }
+
   const naturalScale = drawingUnitsToPdfPoints(options.insunits)
   const marginPt = mmToPdfPoints(options.marginMm ?? 0)
 
@@ -171,28 +425,32 @@ export function computePageLayout(
   }
 
   const innerFrac = 1 - 2 * PDF_PAGE_PADDING_FRACTION
-  let pageWidth = (width * naturalScale) / innerFrac + marginPt * 2
-  let pageHeight = (height * naturalScale) / innerFrac + marginPt * 2
+  const naturalWidth = (width * naturalScale) / innerFrac + marginPt * 2
+  const naturalHeight = (height * naturalScale) / innerFrac + marginPt * 2
+  // Prefer a viewer-friendly max (A0 long edge) over Adobe's 200-inch hard
+  // cap. Keep the content aspect so the sheet has only the usual 2% pad —
+  // fitting onto a fixed A0 portrait/landscape sheet would letterbox survey
+  // drawings and look like the "large blank" users report vs canvas Extents.
+  const softCap = Math.min(
+    PDF_MAX_PAGE_SIZE,
+    mmToPdfPoints(PDF_OVERFLOW_PAPER_LONG_MM)
+  )
   const overflow = Math.max(
-    pageWidth / PDF_MAX_PAGE_SIZE,
-    pageHeight / PDF_MAX_PAGE_SIZE,
+    naturalWidth / softCap,
+    naturalHeight / softCap,
     1
   )
-  pageWidth = clampPageSize(pageWidth / overflow)
-  pageHeight = clampPageSize(pageHeight / overflow)
-
   return fitToPage(
     bbox,
     width,
     height,
-    pageWidth,
-    pageHeight,
+    clampPageSize(naturalWidth / overflow),
+    clampPageSize(naturalHeight / overflow),
     marginPt,
     naturalScale,
     true
   )
 }
-
 function fitToPage(
   bbox: AcGeBox2d,
   width: number,

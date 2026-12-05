@@ -173,7 +173,7 @@ cad.file.savePdf(path?) writes the current drawing as PDF after the script succe
 Pass a path string or { path?, fileName?, exportLayouts?, exportEmptyLayouts?,
   colorMode?, textMode?, modelSpaceFit? }. .pdf is appended when missing.
   Defaults: exportLayouts true, exportEmptyLayouts false,
-colorMode 'color', textMode 'text', modelSpaceFit 'extents'. File bytes are not
+colorMode 'color', textMode 'text', modelSpaceFit 'smart'. File bytes are not
 returned to the model. Returns { queued: true, index, fileName }.
 cad.file.saveHtml(path?) writes offline HTML (or a multi-file zip) after success.
 Pass a path string or { path?, fileName?, exportFormat?, exportLayouts?,

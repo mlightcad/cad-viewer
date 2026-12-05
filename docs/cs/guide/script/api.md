@@ -287,10 +287,13 @@ cad.file.saveDxf('./plan-out.dxf')
 
 ### `cad.file.savePdf(path?)`
 
-Queues a PDF export after the script succeeds. Pass a path string or `{ path?, fileName?, exportLayouts?, exportEmptyLayouts?, colorMode?, textMode?, modelSpaceFit? }`. `.pdf` is appended when missing. Returns `{ queued: true, index, fileName }`.
+Po úspěšném skriptu zařadí export PDF. Předá se cesta jako řetězec, nebo `{ path?, fileName?, exportLayouts?, exportEmptyLayouts?, colorMode?, textMode?, modelSpaceFit? }`. Chybí-li přípona, doplní se `.pdf`. Výchozí hodnoty: `exportLayouts: true`, `exportEmptyLayouts: false`, `colorMode: 'color'`, `textMode: 'text'`, `modelSpaceFit: 'smart'`. Vrací `{ queued: true, index, fileName }`.
+
+Doručení je stejné jako u `saveDxf` (stažení v prohlížeči nebo zápis na disk přes MCP).
 
 ```javascript
 cad.file.savePdf('./plan.pdf')
+// or: cad.file.savePdf({ path: './plan.pdf', colorMode: 'monochrome' })
 ```
 
 ### `cad.file.saveHtml(path?)`

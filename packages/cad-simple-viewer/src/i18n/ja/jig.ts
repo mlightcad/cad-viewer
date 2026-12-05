@@ -2155,6 +2155,11 @@ export default {
         local: '画面表示',
         global: 'Display'
       },
+      smart: {
+        display: 'スマート(S)',
+        local: 'スマート',
+        global: 'Smart'
+      },
       text: {
         display: '文字(T)',
         local: '文字',

@@ -8,6 +8,12 @@ title: 'リリース別アップグレード変更履歴'
 
 ## 最新バージョン: オプション、PICKBOX、既定のナビゲーション品質
 
+::: info PDF のペーパ Layout プロットとモデル空間 Smart フィット
+ペーパ空間の PDF ページは、ページ設定の**用紙サイズ**がある場合 AutoCAD の Plot Area = Layout と同様に扱います（MediaBox は `plotPaperSize`、用紙単位 1:1、原点はレイアウト `(0,0)`）。`LAYOUT.plotsettings` を取り込む `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter` が必要です。用紙サイズがない場合は、クラスタ化した描画範囲にフォールバックします（タイトルブロックを切り落としていた旧来の 1.5× ビューポート INSERT フィルタは削除済み）。
+
+`AcExPdfExportOptions.modelSpaceFit` は `'display' | 'extents' | 'smart'` になりました。**`'extents'`** は真の幾何和集合（AutoCAD Extents）です。**`'smart'`** は従来の外れ値クラスタ動作で、**デフォルト**です（旧デフォルトの誤称 `'extents'` を置き換え）。旧 `'extents'` 名でクラスタを使っていた場合は `'smart'` を明示してください。
+:::
+
 ::: info Write モードの Auto は画面外の保存モデルビューからフォールバックします
 `openViewMode` を省略し Write モードが Saved に解決される場合（デモの **Auto**）、モデル空間の VPORT `*ACTIVE` が変換済み図面範囲の**完全に外側**にあると、ジオメトリ準備後にその範囲へ再フレーミングします。`openViewMode: AcApOpenViewMode.Saved` を明示した場合は、画面外でも保存ビューを復元します。Read/Review の既定（Extents）は変わりません。詳細は[シンプル CAD ビューアの統合](./integrate-simple-cad-viewer.md#viewer-options)を参照してください。
 :::
