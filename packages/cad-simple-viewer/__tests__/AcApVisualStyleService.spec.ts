@@ -70,4 +70,48 @@ describe('AcApVisualStyleService', () => {
     vport.renderMode = AcGiRenderMode.GOURAUD_SHADED
     expect(AcApVisualStyleService.currentKind(db)).toBe('Realistic')
   })
+
+  it('falls back to renderMode when visual style soft-pointer is dangling during a transaction', () => {
+    const db = createWorkingDb()
+    const vport = db.ensureActiveVport()
+    // Typical converted-drawing handle that is not present in ACAD_VISUALSTYLE.
+    vport.visualStyleObjectId = 'A3'
+    vport.renderMode = AcGiRenderMode.WIREFRAME
+
+    // SHADEMODE / VSCURRENT run inside a Write-mode command transaction.
+    db.transactionManager.startTransaction()
+    try {
+      expect(AcApVisualStyleService.currentKind(db)).toBe('Wireframe')
+    } finally {
+      db.transactionManager.abortTransaction()
+    }
+  })
+
+  it('falls back to 2dWireframe for dangling soft-pointer with default renderMode', () => {
+    const db = createWorkingDb()
+    const vport = db.ensureActiveVport()
+    vport.visualStyleObjectId = 'A3'
+    vport.renderMode = AcGiRenderMode.OPTIMIZED_2D
+
+    db.transactionManager.startTransaction()
+    try {
+      expect(AcApVisualStyleService.currentKind(db)).toBe('2dWireframe')
+    } finally {
+      db.transactionManager.abortTransaction()
+    }
+  })
+
+  it('falls back to Realistic for dangling soft-pointer with shaded renderMode', () => {
+    const db = createWorkingDb()
+    const vport = db.ensureActiveVport()
+    vport.visualStyleObjectId = 'A3'
+    vport.renderMode = AcGiRenderMode.GOURAUD_SHADED
+
+    db.transactionManager.startTransaction()
+    try {
+      expect(AcApVisualStyleService.currentKind(db)).toBe('Realistic')
+    } finally {
+      db.transactionManager.abortTransaction()
+    }
+  })
 })
