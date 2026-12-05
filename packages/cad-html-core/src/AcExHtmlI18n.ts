@@ -48,6 +48,7 @@ export type AcExHtmlMessageKey =
   | 'toolbar.view2D'
   | 'toolbar.mouseBindings'
   | 'mouseBindings.hint'
+  | 'mouseBindings.hint2D'
   | 'mouseBindings.storageError'
   | 'toolbar.zoom'
   | 'toolbar.zoomExtents'
@@ -338,6 +339,7 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       moreOverflow: 'More tools'
     },
     mouseBindings: {
+      hint2D: 'Assign mouse buttons for 2D navigation. The wheel zooms.',
       hint: 'The wheel zooms. In 3D, selection and confirmation are unavailable; return to 2D for measurements and markups.',
       storageError:
         'Mouse settings could not be stored. Check browser storage permissions.'
@@ -615,6 +617,7 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       moreOverflow: '更多工具'
     },
     mouseBindings: {
+      hint2D: '设置二维导航的鼠标按键。滚轮用于缩放。',
       hint: '滚轮用于缩放。三维视图不支持选择和确认；请返回二维视图进行测量和批注。',
       storageError: '无法保存鼠标设置。请检查浏览器存储权限。'
     },
@@ -881,6 +884,7 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       moreOverflow: 'Další nástroje'
     },
     mouseBindings: {
+      hint2D: 'Nastavte tlačítka myši pro 2D navigaci. Kolečko mění měřítko.',
       hint: 'Kolečko mění měřítko. Ve 3D nelze vybírat ani potvrzovat; pro měření a poznámky se vraťte do 2D.',
       storageError:
         'Nastavení myši nelze uložit. Zkontrolujte oprávnění úložiště prohlížeče.'
@@ -1158,6 +1162,8 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       moreOverflow: 'Diğer araçlar'
     },
     mouseBindings: {
+      hint2D:
+        '2B gezinme için fare düğmelerini atayın. Tekerlek yakınlaştırır.',
       hint: 'Tekerlek yakınlaştırır. 3B görünümde seçme ve onaylama kullanılamaz; ölçüm ve notlar için 2B görünümüne dönün.',
       storageError:
         'Fare ayarları kaydedilemedi. Tarayıcı depolama izinlerini kontrol edin.'
@@ -1628,6 +1634,7 @@ const AR_MESSAGES: AcExMessageTree = {
     loadFailed: 'تعذر فتح الحزمة: {error}'
   },
   mouseBindings: {
+    hint2D: 'عيّن أزرار الفأرة للتنقل ثنائي الأبعاد. تتحكم العجلة في التكبير.',
     hint: 'تتحكم العجلة في التكبير. لا يتوفر التحديد أو التأكيد في العرض ثلاثي الأبعاد؛ عُد إلى العرض ثنائي الأبعاد للقياسات والملاحظات.',
     storageError: 'تعذر حفظ إعدادات الفأرة. تحقق من أذونات تخزين المتصفح.'
   },

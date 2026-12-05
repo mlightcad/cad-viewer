@@ -36,7 +36,8 @@ export class AcExHtmlMouseSettings extends AcUiDialog {
     host: HTMLElement,
     private readonly i18n: AcExHtmlI18n,
     bindings: AcApMouseBindings,
-    private readonly apply: (bindings: AcApMouseBindings) => void
+    private readonly apply: (bindings: AcApMouseBindings) => void,
+    enable3DNavigation: boolean
   ) {
     super({
       host,
@@ -46,7 +47,10 @@ export class AcExHtmlMouseSettings extends AcUiDialog {
     })
     this.panel = new AcUiMouseBindingsPanel({
       value: bindings,
-      hint: i18n.t('mouseBindings.hint')
+      show3D: enable3DNavigation,
+      hint: i18n.t(
+        enable3DNavigation ? 'mouseBindings.hint' : 'mouseBindings.hint2D'
+      )
     })
     this.bodyEl.append(this.panel.root)
 
@@ -76,10 +80,17 @@ export class AcExHtmlMouseSettings extends AcUiDialog {
     host: HTMLElement,
     i18n: AcExHtmlI18n,
     bindings: AcApMouseBindings,
-    apply: (bindings: AcApMouseBindings) => void
+    apply: (bindings: AcApMouseBindings) => void,
+    enable3DNavigation = false
   ): void {
     this.current?.close()
-    const dialog = new AcExHtmlMouseSettings(host, i18n, bindings, apply)
+    const dialog = new AcExHtmlMouseSettings(
+      host,
+      i18n,
+      bindings,
+      apply,
+      enable3DNavigation
+    )
     this.current = dialog
     void dialog.show()
   }

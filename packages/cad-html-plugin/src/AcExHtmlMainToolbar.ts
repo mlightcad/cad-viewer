@@ -142,6 +142,8 @@ export interface AcExHtmlMainToolbarOptions {
   themeHost?: HTMLElement
   i18n: AcExHtmlI18n
   viewerMode: AcExHtmlViewerMode
+  /** Include the model-space orbit toggle only when explicitly enabled. */
+  enable3DNavigation?: boolean
   /** When false, the layout switcher is omitted. */
   exportLayouts: boolean
   /** Snapshot layouts for the layout menu (may be empty). */
@@ -764,24 +766,27 @@ export function acexHtmlCreateMainToolbarItems(
     )
   }
 
-  items.push(createZoomItem(handlers), {
-    id: 'orbit-3d',
-    label: 'toolbar.orbit3D',
-    icon: ACEX_HTML_3D_ORBIT_ICON,
-    requiresDocument: true,
-    disabled: () => !handlers.canOrbit3D(),
-    toggle: {
-      getValue: () => handlers.is3DOrbit(),
-      on: {
-        label: 'toolbar.view2D',
-        action: () => handlers.toggle3DOrbit()
-      },
-      off: {
-        label: 'toolbar.orbit3D',
-        action: () => handlers.toggle3DOrbit()
+  items.push(createZoomItem(handlers))
+  if (options.enable3DNavigation === true) {
+    items.push({
+      id: 'orbit-3d',
+      label: 'toolbar.orbit3D',
+      icon: ACEX_HTML_3D_ORBIT_ICON,
+      requiresDocument: true,
+      disabled: () => !handlers.canOrbit3D(),
+      toggle: {
+        getValue: () => handlers.is3DOrbit(),
+        on: {
+          label: 'toolbar.view2D',
+          action: () => handlers.toggle3DOrbit()
+        },
+        off: {
+          label: 'toolbar.orbit3D',
+          action: () => handlers.toggle3DOrbit()
+        }
       }
-    }
-  })
+    })
+  }
 
   if (viewerMode === 'measure') {
     items.push(

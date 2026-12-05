@@ -67,6 +67,8 @@ export const acexHtmlJaMessages = {
     moreOverflow: 'その他のツール'
   },
   mouseBindings: {
+    hint2D:
+      '2D ナビゲーションのマウスボタンを割り当てます。ホイールでズームします。',
     hint: 'ホイールでズームします。3D表示では選択と確定はできません。計測や注釈には2D表示に戻ってください。',
     storageError:
       'マウス設定を保存できません。ブラウザーのストレージ権限を確認してください。'

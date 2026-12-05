@@ -2093,6 +2093,7 @@ export default {
     background: 'Background color',
     initialView: 'Initial view when opening HTML',
     viewerMode: 'Offline viewer mode',
+    enable3DNavigation: 'Enable 3D navigation in exported HTML',
     chunkSizeMiB: 'Chunk size in MiB (multi-file package)',
     compressChunks: 'Compress chunks (multi-file package)',
     keywords: {

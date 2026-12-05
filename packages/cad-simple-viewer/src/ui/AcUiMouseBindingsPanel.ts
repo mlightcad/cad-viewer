@@ -19,6 +19,8 @@ export interface AcUiMouseBindingsPanelOptions {
   value: AcApMouseBindings
   /** Show the "restore built-in defaults" button below the fields. */
   showReset?: boolean
+  /** Include 3D assignments. Defaults to `true`; 2D-only hosts may omit them. */
+  show3D?: boolean
   /** Override the explanatory hint for hosts with limited actions. */
   hint?: string
   /**
@@ -50,6 +52,7 @@ export class AcUiMouseBindingsPanel {
   private readonly content: HTMLDivElement
   private readonly error: HTMLDivElement
   private draft: AcApMouseBindings
+  private readonly show3D: boolean
 
   /**
    * @param options - Initial bindings and whether to show the reset button.
@@ -57,6 +60,7 @@ export class AcUiMouseBindingsPanel {
   constructor(options: AcUiMouseBindingsPanelOptions) {
     AcUiMouseBindingsPanel.ensureStyles()
     this.draft = cloneBindings(options.value)
+    this.show3D = options.show3D !== false
 
     this.root = document.createElement('div')
     this.root.className = 'ml-ui-mouse-bindings'
@@ -128,6 +132,7 @@ export class AcUiMouseBindingsPanel {
   private render(): void {
     this.content.replaceChildren()
     for (const mode of ['2d', '3d'] as const) {
+      if (mode === '3d' && !this.show3D) continue
       const section = document.createElement('fieldset')
       section.className = 'ml-ui-mouse-bindings-section'
       const title = document.createElement('legend')

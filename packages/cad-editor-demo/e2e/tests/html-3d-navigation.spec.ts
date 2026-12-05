@@ -21,7 +21,8 @@ const runtimePath = path.resolve(
 function drawingSnapshot(
   height = 60,
   projectionFixture = false,
-  layerFixture = false
+  layerFixture = false,
+  enable3DNavigation?: boolean
 ) {
   const layouts = [
     { layoutName: 'Model', tabOrder: 1, blockTableRecordId: 'ms' },
@@ -133,7 +134,12 @@ function drawingSnapshot(
       activeLayoutBtrId: 'ms',
       modelSpaceBtrId: 'ms'
     },
-    { title: '3D navigation fixture', locale: 'en', viewerMode: 'measure' }
+    {
+      title: '3D navigation fixture',
+      locale: 'en',
+      viewerMode: 'measure',
+      ...(enable3DNavigation === undefined ? {} : { enable3DNavigation })
+    }
   )
   if (!projectionFixture) {
     expect(snapshot.layouts[0].meshBatches.length).toBeGreaterThan(0)
@@ -153,7 +159,7 @@ function exportedDrawing(
   layerFixture = false
 ): string {
   return acexHtmlPackHtml(
-    drawingSnapshot(height, projectionFixture, layerFixture),
+    drawingSnapshot(height, projectionFixture, layerFixture, true),
     { viewerRuntime: readFileSync(runtimePath, 'utf8') }
   )
 }
@@ -334,6 +340,55 @@ async function openMouseSettings(page: Page) {
   const dialog = page.getByRole('dialog', { name: 'Mouse bindings' })
   await expect(dialog).toBeVisible()
   return dialog
+}
+
+for (const setting of ['default', 'disabled', 'legacy'] as const) {
+  test(`keeps ${setting} exports 2D-only without orbit or ViewCube`, async ({
+    page
+  }) => {
+    const snapshot = drawingSnapshot(
+      60,
+      false,
+      false,
+      setting === 'disabled' ? false : undefined
+    )
+    if (setting === 'legacy') delete snapshot.meta.enable3DNavigation
+    const html = acexHtmlPackHtml(snapshot, {
+      viewerRuntime: readFileSync(runtimePath, 'utf8')
+    })
+    await page.route('**/html-2d-fixture', route =>
+      route.fulfill({ contentType: 'text/html', body: html })
+    )
+    await page.goto('/html-2d-fixture')
+    await expect(page.locator('#mlcad-canvas-host canvas')).toBeVisible()
+    await expect(page.locator('[data-toolbar-item-id="orbit-3d"]')).toHaveCount(
+      0
+    )
+    await expect(page.locator('.ml-viewcube-compass')).toHaveCount(0)
+    const mouseSettings = await openMouseSettings(page)
+    await expect(mouseSettings.locator('[data-mode="2d"]')).toHaveCount(3)
+    await expect(mouseSettings.locator('[data-mode="3d"]')).toHaveCount(0)
+    await mouseSettings
+      .getByRole('button', { name: 'Cancel', exact: true })
+      .click()
+
+    const before = await canvasPixels(page)
+    expect(before.colored).toBeGreaterThan(1000)
+    await dragCanvas(page, 'right', 100, 60)
+    expect((await canvasPixels(page)).hash).toBe(before.hash)
+    await dragCanvas(page, 'middle', 60, 40)
+    const panned = await canvasPixels(page)
+    expect(panned.hash).not.toBe(before.hash)
+    expect(panned.maxX - panned.minX).toBeCloseTo(before.maxX - before.minX, -1)
+    await page.mouse.wheel(0, -100)
+    await expect
+      .poll(async () => {
+        const pixels = await canvasPixels(page)
+        return pixels.maxX - pixels.minX
+      })
+      .toBeGreaterThan(panned.maxX - panned.minX)
+    await expect(page.locator('.ml-viewcube-compass')).toHaveCount(0)
+  })
 }
 
 test('exports the normal ViewCube and navigates a 3D model', async ({
@@ -664,7 +719,7 @@ test('localizes the shared cube and mouse dialog after changing language', async
 test('waits for progressive geometry and restores navigation across layouts', async ({
   page
 }) => {
-  const pkg = acexHtmlBuildPackage(drawingSnapshot(6000), {
+  const pkg = acexHtmlBuildPackage(drawingSnapshot(6000, false, false, true), {
     viewerRuntime: readFileSync(runtimePath, 'utf8'),
     maxChunkBytes: 512,
     maxBatchBytes: 128

@@ -745,6 +745,7 @@ async function startViewer(): Promise<void> {
   }
 
   const viewerMode: AcExHtmlViewerMode = snapshot.meta.viewerMode ?? 'measure'
+  const enable3DNavigation = snapshot.meta.enable3DNavigation === true
   const measureEnabled = viewerMode === 'measure'
 
   if (snapshot.meta.docsBaseUrl) {
@@ -2303,6 +2304,7 @@ async function startViewer(): Promise<void> {
   }
 
   const toggle3DOrbit = () => {
+    if (!enable3DNavigation) return
     if (is3DOrbitEnabled) {
       is3DOrbitEnabled = false
       orbitControls.enabled = false
@@ -2448,30 +2450,36 @@ async function startViewer(): Promise<void> {
     updateCameraZoomUniform()
   }
 
-  viewCubeOverlay = new AcApViewCubeCompassOverlay(canvasHost)
-  viewCube = new AcApViewCubeCompassController(viewCubeOverlay, {
-    getViewOrientation: getOrbitOrientation,
-    setViewOrientation: (orientation, options) => {
-      if (!is3DOrbitEnabled) toggle3DOrbit()
-      applyOrbitOrientation(orientation, options?.persistVportTwist === true)
-      render()
-    },
-    isModelSpace: () => layout.isModelSpace,
-    isFreeOrbitEnabled: () => is3DOrbitEnabled,
-    isCompassEnabled: () => geometryReady,
-    getWidth: () => getCanvasSize().width,
-    getTop: () => {
-      const shortcut = root.querySelector<HTMLElement>(
-        '.ml-ui-shortcut-toolbar-shell'
-      )
-      const bar = shortcut?.getBoundingClientRect()
-      return bar && bar.width > 0
-        ? Math.max(12, bar.bottom - canvasHost.getBoundingClientRect().top + 8)
-        : 12
-    },
-    getCanvas: () => renderer.domElement,
-    worldOnly: true
-  })
+  if (enable3DNavigation) {
+    viewCubeOverlay = new AcApViewCubeCompassOverlay(canvasHost)
+    viewCube = new AcApViewCubeCompassController(viewCubeOverlay, {
+      getViewOrientation: getOrbitOrientation,
+      setViewOrientation: (orientation, options) => {
+        if (!is3DOrbitEnabled) toggle3DOrbit()
+        if (!is3DOrbitEnabled) return
+        applyOrbitOrientation(orientation, options?.persistVportTwist === true)
+        render()
+      },
+      isModelSpace: () => layout.isModelSpace,
+      isFreeOrbitEnabled: () => is3DOrbitEnabled,
+      isCompassEnabled: () => geometryReady,
+      getWidth: () => getCanvasSize().width,
+      getTop: () => {
+        const shortcut = root.querySelector<HTMLElement>(
+          '.ml-ui-shortcut-toolbar-shell'
+        )
+        const bar = shortcut?.getBoundingClientRect()
+        return bar && bar.width > 0
+          ? Math.max(
+              12,
+              bar.bottom - canvasHost.getBoundingClientRect().top + 8
+            )
+          : 12
+      },
+      getCanvas: () => renderer.domElement,
+      worldOnly: true
+    })
+  }
 
   orbitControls.addEventListener('change', onOrbitControlsChange)
 
@@ -2743,6 +2751,7 @@ async function startViewer(): Promise<void> {
       themeHost: root,
       i18n,
       viewerMode,
+      enable3DNavigation,
       exportLayouts: snapshot.meta.exportLayouts !== false,
       layouts: snapshot.layouts.map(item => ({
         btrId: item.btrId,
@@ -2752,12 +2761,18 @@ async function startViewer(): Promise<void> {
       handlers: {
         toggle3DOrbit,
         is3DOrbit: () => is3DOrbitEnabled,
-        canOrbit3D: () => layout.isModelSpace,
+        canOrbit3D: () => enable3DNavigation && layout.isModelSpace,
         openMouseBindings: () => {
-          AcExHtmlMouseSettings.open(root, i18n, mouseBindings, value => {
-            mouseBindings = value
-            setLeftPanForTools()
-          })
+          AcExHtmlMouseSettings.open(
+            root,
+            i18n,
+            mouseBindings,
+            value => {
+              mouseBindings = value
+              setLeftPanForTools()
+            },
+            enable3DNavigation
+          )
         },
         setNavMode: mode => {
           if (is3DOrbitEnabled && mode !== 'pan') toggle3DOrbit()

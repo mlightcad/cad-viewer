@@ -276,6 +276,7 @@ export class AcApHtmlConvertor {
               exportEmptyLayouts: resolved.exportEmptyLayouts,
               initialView: resolved.initialView,
               viewerMode: resolved.viewerMode,
+              enable3DNavigation: resolved.enable3DNavigation,
               // Skip camera capture when the active empty paper tab will be
               // remapped to model space — otherwise `initialView: 'current'`
               // would open model with paper-space pan/zoom.

@@ -149,6 +149,7 @@ describe('AcExHtmlMainToolbar readiness', () => {
       host,
       i18n: fakeI18n(),
       viewerMode: 'measure',
+      enable3DNavigation: true,
       exportLayouts: false,
       layouts: [],
       getActiveLayoutBtrId: () => '1',
@@ -240,6 +241,7 @@ describe('AcExHtmlMainToolbar readiness', () => {
       host: document.createElement('div'),
       i18n: fakeI18n(),
       viewerMode: 'measure',
+      enable3DNavigation: true,
       exportLayouts: false,
       layouts: [],
       getActiveLayoutBtrId: () => '1',
@@ -260,4 +262,25 @@ describe('AcExHtmlMainToolbar readiness', () => {
     modelSpace = false
     expect((orbit?.disabled as () => boolean)()).toBe(true)
   })
+
+  it.each([undefined, false])(
+    'omits orbit controls without the export opt-in (%s)',
+    enable3DNavigation => {
+      const options = {
+        host: document.createElement('div'),
+        i18n: fakeI18n(),
+        viewerMode: 'view' as const,
+        enable3DNavigation,
+        exportLayouts: false,
+        layouts: [],
+        getActiveLayoutBtrId: () => '1',
+        handlers: fakeHandlers()
+      }
+      const items = acexHtmlCreateMainToolbarItems(options)
+
+      expect(items.some(item => item.id === 'orbit-3d')).toBe(false)
+      expect(items.some(item => item.id === 'zoom')).toBe(true)
+      expect(items.some(item => item.id === 'pan')).toBe(true)
+    }
+  )
 })

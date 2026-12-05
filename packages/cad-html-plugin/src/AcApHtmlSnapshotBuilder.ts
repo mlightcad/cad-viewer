@@ -5,10 +5,12 @@ import {
   type AcExHtmlExportSceneInput,
   acexHtmlGetDocsBaseUrl,
   type AcExHtmlInitialViewMode,
-  acexHtmlListDatabaseLayouts,  acexHtmlSetDocsBaseUrl,
+  acexHtmlListDatabaseLayouts,
+  acexHtmlSetDocsBaseUrl,
   type AcExHtmlSnapshot,
   type AcExHtmlViewerMode,
-  type AcExHtmlViewState} from '@mlightcad/cad-html-core'
+  type AcExHtmlViewState
+} from '@mlightcad/cad-html-core'
 import {
   acapGetDocsBaseUrl,
   AcApI18n,
@@ -63,6 +65,8 @@ export interface AcApHtmlSnapshotBuilderOptions {
    * Offline viewer capability profile. When `'view'`, OSNAP catalogs are omitted.
    */
   viewerMode?: AcExHtmlViewerMode
+  /** Enable model-space orbit and ViewCube navigation. Defaults to `false`. */
+  enable3DNavigation?: boolean
   /**
    * Canvas width/height used when resolving model-space VPORT `*ACTIVE` into
    * layout `savedView`. Defaults to 16:9 when omitted.
@@ -128,6 +132,7 @@ function toCoreOptions(
     initialView: options.initialView,
     viewState: options.viewState,
     viewerMode: options.viewerMode,
+    enable3DNavigation: options.enable3DNavigation,
     canvasAspectRatio: options.canvasAspectRatio,
     docsBaseUrl: resolveDocsBaseUrlForExport()
   }

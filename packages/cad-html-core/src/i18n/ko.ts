@@ -67,6 +67,7 @@ export const acexHtmlKoMessages = {
     moreOverflow: '추가 도구'
   },
   mouseBindings: {
+    hint2D: '2D 탐색에 사용할 마우스 버튼을 지정합니다. 휠로 확대/축소합니다.',
     hint: '휠로 확대/축소합니다. 3D에서는 선택과 확인을 사용할 수 없으므로 측정과 주석은 2D로 돌아가서 수행하세요.',
     storageError:
       '마우스 설정을 저장할 수 없습니다. 브라우저 저장소 권한을 확인하세요.'

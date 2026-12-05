@@ -93,6 +93,8 @@ export interface AcExHtmlBuildSnapshotOptions {
   initialView?: AcExHtmlInitialViewMode
   viewState?: AcExHtmlViewState
   viewerMode?: AcExHtmlViewerMode
+  /** Enable model-space orbit and ViewCube navigation. Defaults to `false`. */
+  enable3DNavigation?: boolean
   canvasAspectRatio?: number
   /** Docs base URL embedded in snapshot meta. Defaults to Acex default. */
   docsBaseUrl?: string
@@ -321,6 +323,7 @@ function buildSnapshotMeta(
     initialView,
     viewState: initialView === 'current' ? options.viewState : undefined,
     viewerMode: options.viewerMode ?? 'measure',
+    enable3DNavigation: options.enable3DNavigation === true,
     exportLayouts: options.exportLayouts !== false,
     docsBaseUrl: options.docsBaseUrl ?? acexHtmlGetDocsBaseUrl()
   }

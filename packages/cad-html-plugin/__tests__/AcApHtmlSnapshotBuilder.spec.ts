@@ -2,6 +2,11 @@ jest.mock('@mlightcad/cad-simple-viewer', () => ({
   AcApI18n: { currentLocale: 'en' }
 }))
 
+import {
+  acexHtmlBuildPackage,
+  acexHtmlDecodeSnapshotBinary,
+  acexHtmlEncodeSnapshotBinary
+} from '@mlightcad/cad-html-core'
 import type { AcTrScene } from '@mlightcad/cad-simple-viewer'
 import type { AcDbDatabase } from '@mlightcad/data-model'
 
@@ -95,6 +100,38 @@ describe('acexHtmlListDatabaseLayouts', () => {
 })
 
 describe('AcApHtmlSnapshotBuilder', () => {
+  it.each([
+    [undefined, false],
+    [false, false],
+    [true, true]
+  ])('preserves the 3D navigation opt-in (%s)', async (enabled, expected) => {
+    const database = fakeDatabase([
+      { layoutName: 'Model', tabOrder: 1, blockTableRecordId: 'ms' }
+    ])
+    const scene = fakeScene(['ms'], 'ms', 'ms')
+    const options = {
+      viewerMode: 'view' as const,
+      enable3DNavigation: enabled
+    }
+    const builder = new AcApHtmlSnapshotBuilder()
+
+    for (const snapshot of [
+      builder.build(scene, database, options),
+      await builder.buildAsync(scene, database, options)
+    ]) {
+      expect(snapshot.meta).toEqual(
+        expect.objectContaining({ enable3DNavigation: expected })
+      )
+      expect(
+        acexHtmlDecodeSnapshotBinary(acexHtmlEncodeSnapshotBinary(snapshot))
+          .meta
+      ).toEqual(expect.objectContaining({ enable3DNavigation: expected }))
+      expect(
+        acexHtmlBuildPackage(snapshot, { viewerRuntime: '' }).manifest.meta
+      ).toEqual(expect.objectContaining({ enable3DNavigation: expected }))
+    }
+  })
+
   it('exports every layout-table tab even when the scene is missing one', () => {
     const database = fakeDatabase([
       { layoutName: 'Layout1', tabOrder: 2, blockTableRecordId: 'ps1' },

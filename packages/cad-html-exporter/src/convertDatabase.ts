@@ -33,7 +33,10 @@ import * as THREE from 'three'
 import type { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
 
 import type { AcExHtmlExporterOptions } from './exportOptions.js'
-import { preloadDrawingFonts, setupExportTextRendering } from './nodeFontLoader.js'
+import {
+  preloadDrawingFonts,
+  setupExportTextRendering
+} from './nodeFontLoader.js'
 import { withWorkingDatabase } from './withWorkingDatabase.js'
 
 /** @internal Exported for unit tests. */
@@ -307,6 +310,7 @@ async function convertOpenDatabaseToSnapshot(
     exportEmptyLayouts,
     initialView: options.initialView,
     viewerMode: options.viewerMode ?? 'measure',
+    enable3DNavigation: options.enable3DNavigation,
     canvasAspectRatio: width / height
   })
   acexHtmlApplyBackground(snapshot, background, backgroundMode)

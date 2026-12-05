@@ -68,6 +68,11 @@ export interface AcExHtmlExporterOptions {
    */
   viewerMode?: AcExHtmlViewerMode
   /**
+   * Enable model-space 3D orbit and ViewCube navigation in the exported viewer.
+   * Defaults to `false` (2D-only). Enabled viewers still open in 2D.
+   */
+  enable3DNavigation?: boolean
+  /**
    * How long a single-file HTML remains valid. Defaults to `'never'`.
    * Ignored when {@link AcExHtmlExporterOptions.exportFormat} is `'multi'`.
    */

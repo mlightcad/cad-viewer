@@ -2191,6 +2191,7 @@ export default {
     background: 'Arka plan rengi',
     initialView: 'HTML açılırken başlangıç görünümü',
     viewerMode: 'Çevrimdışı görüntüleyici modu',
+    enable3DNavigation: 'Dışa aktarılan HTML içinde 3B gezinmeyi etkinleştir',
     chunkSizeMiB: 'Parça boyutu (MiB, çok dosyalı paket)',
     compressChunks: 'Parçaları sıkıştır (çok dosyalı paket)',
     keywords: {

@@ -114,6 +114,7 @@ const defaultExportOptions = {
   background: 'black',
   initialView: 'fit',
   viewerMode: 'measure',
+  enable3DNavigation: false,
   expiryDays: 'never',
   expiresAt: null,
   password: '',
@@ -137,6 +138,7 @@ describe('AcApExportHtmlCmd prompt defaults', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    getKeywords.mockResolvedValue(none())
   })
 
   test('accepts empty Enter (None) for all prompts and exports with defaults', async () => {
@@ -151,7 +153,7 @@ describe('AcApExportHtmlCmd prompt defaults', () => {
 
     await cmd.execute(context)
 
-    expect(getKeywords).toHaveBeenCalledTimes(7)
+    expect(getKeywords).toHaveBeenCalledTimes(8)
     expect(getInteger).not.toHaveBeenCalled()
     expect(getKeywords.mock.calls[0][0].allowNone).toBe(true)
     expect(getKeywords.mock.calls[1][0].allowNone).toBe(true)
@@ -226,7 +228,7 @@ describe('AcApExportHtmlCmd prompt defaults', () => {
     await cmd.execute(context)
 
     expect(getInteger).toHaveBeenCalledTimes(1)
-    expect(getKeywords).toHaveBeenCalledTimes(8)
+    expect(getKeywords).toHaveBeenCalledTimes(9)
     expect(convert()).toHaveBeenCalledWith(
       'drawing.dwg',
       defaultMultiExportOptions,
@@ -240,6 +242,7 @@ describe('AcApExportHtmlCmd prompt defaults', () => {
         status: AcEdPromptStatus.OK,
         stringResult: 'Multi'
       })
+      .mockResolvedValueOnce(none())
       .mockResolvedValueOnce(none())
       .mockResolvedValueOnce(none())
       .mockResolvedValueOnce(none())
@@ -348,7 +351,7 @@ describe('AcApExportHtmlCmd prompt defaults', () => {
 
     await cmd.execute(context)
 
-    expect(getKeywords).toHaveBeenCalledTimes(6)
+    expect(getKeywords).toHaveBeenCalledTimes(7)
     expect(convert()).toHaveBeenCalledWith(
       'drawing.dwg',
       { ...defaultExportOptions, exportLayouts: false },
@@ -362,6 +365,38 @@ describe('AcApExportHtmlCmd prompt defaults', () => {
     await cmd.execute(context)
 
     expect(getKeywords).toHaveBeenCalledTimes(1)
+    expect(AcApHtmlConvertor).not.toHaveBeenCalled()
+  })
+
+  test('enables 3D navigation only when explicitly requested', async () => {
+    for (let index = 0; index < 7; index++) {
+      getKeywords.mockResolvedValueOnce(none())
+    }
+    getKeywords.mockResolvedValueOnce({
+      status: AcEdPromptStatus.OK,
+      stringResult: 'Yes'
+    })
+
+    await cmd.execute(context)
+
+    expect(convert()).toHaveBeenCalledWith(
+      'drawing.dwg',
+      { ...defaultExportOptions, enable3DNavigation: true },
+      context.view
+    )
+    expect(getKeywords.mock.calls[7][0].keywords.default).toEqual(
+      expect.objectContaining({ global: 'No' })
+    )
+  })
+
+  test('cancels export when the 3D navigation prompt is cancelled', async () => {
+    for (let index = 0; index < 7; index++) {
+      getKeywords.mockResolvedValueOnce(none())
+    }
+    getKeywords.mockResolvedValueOnce({ status: AcEdPromptStatus.Cancel })
+
+    await cmd.execute(context)
+
     expect(AcApHtmlConvertor).not.toHaveBeenCalled()
   })
 
@@ -432,6 +467,7 @@ describe('AcApExportHtmlCmd prompt defaults', () => {
     const backgroundPrompt = getKeywords.mock.calls[4][0]
     const initialViewPrompt = getKeywords.mock.calls[5][0]
     const viewerModePrompt = getKeywords.mock.calls[6][0]
+    const enable3DNavigationPrompt = getKeywords.mock.calls[7][0]
 
     expect(exportFormatPrompt.keywords.default).toEqual(
       expect.objectContaining({ global: 'Single' })
@@ -453,6 +489,9 @@ describe('AcApExportHtmlCmd prompt defaults', () => {
     )
     expect(viewerModePrompt.keywords.default).toEqual(
       expect.objectContaining({ global: 'Measure' })
+    )
+    expect(enable3DNavigationPrompt.keywords.default).toEqual(
+      expect.objectContaining({ global: 'No' })
     )
   })
 })
