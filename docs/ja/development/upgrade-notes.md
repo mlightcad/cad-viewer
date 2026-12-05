@@ -8,6 +8,10 @@ title: 'リリース別アップグレード変更履歴'
 
 ## 最新バージョン: オプション、PICKBOX、既定のナビゲーション品質
 
+::: info オプトインの HTML ビューア ホスト ブリッジ
+エクスポートしたオフライン HTML ビューアは、親アプリ埋め込み用に origin 検証付き `postMessage` ブリッジをオプトインできます。`AcApHtmlExportOptions` / HTML エクスポーターに `hostBridge: { parentOrigin }` を渡します（正確な `http:` / `https:` origin のみ）。スタンドアロン出力ではオプションを省略し、従来どおりです。ホストは `?toolbar=host` を付けると、接続成功後に組み込みオフライン ツールバーを隠せます。詳細は [HTML ビューア ホストブリッジ](./html-viewer-host-bridge) を参照してください。
+:::
+
 ::: info Write モードの Auto は画面外の保存モデルビューからフォールバックします
 `openViewMode` を省略し Write モードが Saved に解決される場合（デモの **Auto**）、モデル空間の VPORT `*ACTIVE` が変換済み図面範囲の**完全に外側**にあると、ジオメトリ準備後にその範囲へ再フレーミングします。`openViewMode: AcApOpenViewMode.Saved` を明示した場合は、画面外でも保存ビューを復元します。Read/Review の既定（Extents）は変わりません。詳細は[シンプル CAD ビューアの統合](./integrate-simple-cad-viewer.md#viewer-options)を参照してください。
 :::

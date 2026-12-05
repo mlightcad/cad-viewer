@@ -195,6 +195,10 @@ function developmentSidebar(prefix: string, labels: Record<string, string>) {
         {
           text: labels.fileOpenPanel,
           link: `${prefix}/development/file-open-panel`
+        },
+        {
+          text: labels.htmlHostBridge,
+          link: `${prefix}/development/html-viewer-host-bridge`
         }
       ]
     },
@@ -452,6 +456,7 @@ export default withMermaid({
               builtInPlugins: '内置插件',
               dataSourcePlugin: '数据源插件',
               fileOpenPanel: '文件打开面板',
+              htmlHostBridge: 'HTML 查看器宿主桥接',
               debugging: '多仓库联合调试',
               tianzheng: '支持天正 DWG 图纸',
               cloudViewer: '构建云端 DWG Web 查看器',
@@ -543,6 +548,7 @@ export default withMermaid({
               builtInPlugins: 'Built-in Plugins',
               dataSourcePlugin: 'Data Source Plugin',
               fileOpenPanel: 'File Open Panel',
+              htmlHostBridge: 'HTML Viewer Host Bridge',
               debugging: 'Debugging with Multiple Repo Changes',
               tianzheng: 'Supporting Tianzheng DWG Drawings',
               cloudViewer: 'Build a Cloud DWG Web Viewer',
@@ -634,6 +640,7 @@ export default withMermaid({
               builtInPlugins: '組み込みプラグイン',
               dataSourcePlugin: 'データソースプラグイン',
               fileOpenPanel: 'ファイルオープンパネル',
+              htmlHostBridge: 'HTML ビューア ホストブリッジ',
               debugging: '複数リポジトリでのデバッグ',
               tianzheng: '天正 DWG 図面のサポート',
               cloudViewer: 'クラウド DWG Web ビューアの構築',
@@ -725,6 +732,7 @@ export default withMermaid({
               builtInPlugins: '내장 플러그인',
               dataSourcePlugin: '데이터 소스 플러그인',
               fileOpenPanel: '파일 열기 패널',
+              htmlHostBridge: 'HTML 뷰어 호스트 브리지',
               debugging: '다중 저장소 디버깅',
               tianzheng: '톈정(Tianzheng) DWG 도면 지원',
               cloudViewer: '클라우드 DWG 웹 뷰어 구축',
@@ -817,6 +825,7 @@ export default withMermaid({
               builtInPlugins: 'الإضافات المدمجة',
               dataSourcePlugin: 'إضافة مصدر البيانات',
               fileOpenPanel: 'لوحة فتح الملفات',
+              htmlHostBridge: 'جسر مضيف عارض HTML',
               debugging: 'تصحيح الأخطاء مع تغييرات متعددة للمستودعات',
               tianzheng: 'دعم رسومات Tianzheng DWG',
               cloudViewer: 'إنشاء عارض ويب سحابي لملفات DWG',
@@ -909,6 +918,7 @@ export default withMermaid({
               builtInPlugins: 'Vestavěné pluginy',
               dataSourcePlugin: 'Plugin datového zdroje',
               fileOpenPanel: 'Panel pro otevření souboru',
+              htmlHostBridge: 'Hostitelský most HTML prohlížeče',
               debugging: 'Ladění se změnami ve více repozitářích',
               tianzheng: 'Podpora výkresů Tianzheng DWG',
               cloudViewer: 'Vytvoření cloudového webového prohlížeče DWG',
@@ -1002,6 +1012,7 @@ export default withMermaid({
               builtInPlugins: 'Yerleşik Eklentiler',
               dataSourcePlugin: 'Veri Kaynağı Eklentisi',
               fileOpenPanel: 'Dosya Açma Paneli',
+              htmlHostBridge: 'HTML Görüntüleyici Ana Bilgisayar Köprüsü',
               debugging: 'Birden Fazla Depo Değişikliğiyle Hata Ayıklama',
               tianzheng: 'Tianzheng DWG Çizimlerini Destekleme',
               cloudViewer: 'Bulut DWG Web Görüntüleyici Oluşturma',

@@ -8,6 +8,10 @@ title: '릴리스별 업그레이드 변경 기록'
 
 ## 최신 버전: 옵션, PICKBOX 및 기본 탐색 품질
 
+::: info 선택적 HTML 뷰어 호스트 브리지
+내보낸 오프라인 HTML 뷰어는 부모 앱 임베딩을 위해 origin 검증 `postMessage` 브리지를 선택할 수 있습니다. `AcApHtmlExportOptions` / HTML exporter에 `hostBridge: { parentOrigin }`을 전달하세요(정확한 `http:` / `https:` origin만). 단독 내보내기는 옵션을 생략하면 이전과 동일합니다. 호스트는 `?toolbar=host`를 붙이면 연결 성공 후 내장 오프라인 도구 모음을 숨길 수 있습니다. [HTML 뷰어 호스트 브리지](./html-viewer-host-bridge)를 참고하세요.
+:::
+
 ::: info Write 모드 Auto는 화면 밖 저장 모델 뷰에서 폴백합니다
 `openViewMode`를 생략하고 Write 모드가 Saved로 해석되는 경우(데모의 **Auto**), 모델 공간 VPORT `*ACTIVE`가 변환된 도면 범위**완전히 밖**에 있으면 지오메트리가 준비된 뒤 해당 범위로 다시 프레이밍합니다. `openViewMode: AcApOpenViewMode.Saved`를 명시하면 화면 밖이어도 저장된 뷰를 복원합니다. Read/Review 기본값(Extents)은 그대로입니다. [Simple CAD Viewer 통합](./integrate-simple-cad-viewer.md#viewer-options)을 참고하세요.
 :::

@@ -8,6 +8,10 @@ title: '版本升级变更记录'
 
 ## 最新版本：选项、PICKBOX 与默认导航质量
 
+::: info 可选的 HTML 查看器宿主桥接
+导出的离线 HTML 查看器可选择启用经 origin 校验的 `postMessage` 桥接，便于嵌进父页面应用。向 `AcApHtmlExportOptions` / HTML 导出器传入 `hostBridge: { parentOrigin }`（仅接受精确的 `http:` / `https:` origin）。独立导出省略该选项，行为与以前相同。宿主可附加 `?toolbar=host`，在成功连接后隐藏内置离线工具条。详见 [HTML 查看器宿主桥接](./html-viewer-host-bridge)。
+:::
+
 ::: info Write 模式 Auto 会从偏离图形的保存模型视图回退
 当省略 `openViewMode` 且 Write 模式解析为 Saved（演示中的 **Auto**）时，若模型空间 VPORT `*ACTIVE` **完全落在**已转换图形范围之外，则在几何就绪后改为按该范围取景。显式传入 `openViewMode: AcApOpenViewMode.Saved` 仍会恢复保存的视图，即使它偏离画面。Read/Review 默认（Extents）不变。详见[集成 Simple CAD Viewer](./integrate-simple-cad-viewer.md#viewer-options)。
 :::

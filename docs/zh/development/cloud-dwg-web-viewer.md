@@ -90,6 +90,8 @@ my-drawing/
 
 查看器运行时已内联在 `viewer.html` 中，因此该目录**不包含额外 JavaScript 依赖**。功能包括：选择 / 平移 / 缩放（范围、窗口、原始视图）、图层面板、布局切换、测量、标记（Design Review 标记）、对象捕捉，以及内置的中文 / 英文 / 捷克文 / 土耳其文多语言界面。
 
+若要通过 `postMessage` 从父级 Web 应用驱动该查看器（图层、工具、主题等），请在导出时传入 `hostBridge`，并参阅 [HTML 查看器宿主桥接](./html-viewer-host-bridge)。
+
 ---
 
 ## 3. 生成多文件包的三种方式

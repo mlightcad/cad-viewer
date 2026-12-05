@@ -8,6 +8,10 @@ This page records public API and module-level upgrade changes for `@mlightcad/ca
 
 ## Latest: Options, PICKBOX, and default navigation quality
 
+::: info Opt-in HTML viewer host bridge
+Exported offline HTML viewers can opt into an origin-validated `postMessage` bridge for embedding in a parent app. Pass `hostBridge: { parentOrigin }` to `AcApHtmlExportOptions` / the HTML exporter (exact `http:` / `https:` origin only). Standalone exports omit the option and behave as before. Hosts may append `?toolbar=host` so a successful connect hides the built-in offline toolbar. See [HTML Viewer Host Bridge](./html-viewer-host-bridge).
+:::
+
 ::: info Write-mode Auto falls back from off-screen saved model views
 When `openViewMode` is **omitted** and Write mode resolves to Saved (the demo **Auto** choice), a model-space VPORT `*ACTIVE` that lies **entirely outside** converted drawing extents is reframed to those extents after geometry is ready. Passing `openViewMode: AcApOpenViewMode.Saved` explicitly still restores the saved view even when it is off-screen. Read/Review defaults (Extents) are unchanged. See [Integrate the Simple CAD Viewer](./integrate-simple-cad-viewer.md#viewer-options).
 :::
