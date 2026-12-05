@@ -52,6 +52,10 @@ import { AcTrBatchGeometryUserData } from './AcTrBatchedGeometryInfo.js'
 import { AcTrBatchedLine } from './AcTrBatchedLine.js'
 import { AcTrBatchedLine2 } from './AcTrBatchedLine2.js'
 import { AcTrBatchedMesh } from './AcTrBatchedMesh.js'
+import {
+  getBatchGrowthFactorOverride,
+  setBatchGrowthFactorOverride
+} from './AcTrBatchedMixin.js'
 import { AcTrBatchedPoint } from './AcTrBatchedPoint.js'
 import {
   AcTrSharedGeometryBatch,
@@ -317,6 +321,24 @@ export class AcTrBatchedGroup extends THREE.Group {
   private static readonly INITIAL_MESH_VERTEX_CAPACITY = 128
   private static readonly INITIAL_MESH_INDEX_CAPACITY = 256
   private static readonly INITIAL_POINT_VERTEX_CAPACITY = 16
+
+  /**
+   * How much line/mesh/point batch buffers grow when they fill up, for every
+   * batched group in this process. `undefined` (the default) keeps each batch
+   * class's 1.25x factor, tuned for interactive memory use.
+   *
+   * Headless exporters that snapshot and drop their batches can set `2` to
+   * copy far less while batches grow, at the cost of more spare capacity.
+   * Restore the previous value afterwards when sharing the process.
+   *
+   * @throws {Error} When set to a number that is not greater than 1.
+   */
+  static get bufferGrowthFactor(): number | undefined {
+    return getBatchGrowthFactorOverride()
+  }
+  static set bufferGrowthFactor(factor: number | undefined) {
+    setBatchGrowthFactorOverride(factor)
+  }
   /**
    * Cached highlight material clones keyed by source material and highlight kind.
    *
@@ -2948,13 +2970,13 @@ export class AcTrBatchedGroup extends THREE.Group {
 
     // Bake rotation/scale into geometry, but keep world translation as offset.
     // This preserves block reference transforms while avoiding large Float32 coords.
-    const geometry = object.geometry.clone()
-    const matrixNoTranslation = object.matrixWorld.clone()
-    matrixNoTranslation.setPosition(0, 0, 0)
-    if (
-      !AcTrBufferGeometryUtil.safeApplyMatrix4(geometry, matrixNoTranslation, 2)
-    ) {
-      geometry.dispose()
+    _matrixNoTranslation.copy(object.matrixWorld).setPosition(0, 0, 0)
+    const geometry = AcTrBufferGeometryUtil.transformForAppend(
+      object.geometry,
+      _matrixNoTranslation,
+      2
+    )
+    if (!geometry) {
       return null
     }
     if (geometry.hasAttribute('lineDistance')) {
@@ -3071,13 +3093,13 @@ export class AcTrBatchedGroup extends THREE.Group {
         return batch
       }
     )
-    const geometry = object.geometry.clone()
-    const matrixNoTranslation = object.matrixWorld.clone()
-    matrixNoTranslation.setPosition(0, 0, 0)
-    if (
-      !AcTrBufferGeometryUtil.safeApplyMatrix4(geometry, matrixNoTranslation, 3)
-    ) {
-      geometry.dispose()
+    _matrixNoTranslation.copy(object.matrixWorld).setPosition(0, 0, 0)
+    const geometry = AcTrBufferGeometryUtil.transformForAppend(
+      object.geometry,
+      _matrixNoTranslation,
+      3
+    )
+    if (!geometry) {
       return null
     }
     const geometryId = batchedMesh.addGeometry(geometry, -1, -1, worldOffset)
@@ -3115,13 +3137,13 @@ export class AcTrBatchedGroup extends THREE.Group {
         return batch
       }
     )
-    const geometry = object.geometry.clone()
-    const matrixNoTranslation = object.matrixWorld.clone()
-    matrixNoTranslation.setPosition(0, 0, 0)
-    if (
-      !AcTrBufferGeometryUtil.safeApplyMatrix4(geometry, matrixNoTranslation, 2)
-    ) {
-      geometry.dispose()
+    _matrixNoTranslation.copy(object.matrixWorld).setPosition(0, 0, 0)
+    const geometry = AcTrBufferGeometryUtil.transformForAppend(
+      object.geometry,
+      _matrixNoTranslation,
+      2
+    )
+    if (!geometry) {
       return null
     }
     const geometryId = batchedPoint.addGeometry(geometry, -1, worldOffset)
@@ -4065,3 +4087,4 @@ const _v1 = /*@__PURE__*/ new THREE.Vector3()
 const _v2 = /*@__PURE__*/ new THREE.Vector3()
 const _intersectBox = /*@__PURE__*/ new THREE.Box3()
 const _intersectScratchBox = /*@__PURE__*/ new THREE.Box3()
+const _matrixNoTranslation = /*@__PURE__*/ new THREE.Matrix4()

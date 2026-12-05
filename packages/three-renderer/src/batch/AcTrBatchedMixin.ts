@@ -329,6 +329,34 @@ export function assertReservedCapacity(params: {
   }
 }
 
+/** Process-wide override for every batch class's growth factor. */
+let _growthFactorOverride: number | undefined
+
+/**
+ * Overrides the buffer growth factor of every batch class, or restores each
+ * class's default (1.25) when `factor` is `undefined`.
+ *
+ * Growing by 1.25x keeps spare capacity low for interactive viewers, but a
+ * batch that ends at N elements has re-copied about 5N elements on the way.
+ * Headless exports, which discard their batches right after snapshotting,
+ * can trade transient memory for less copying by growing 2x.
+ *
+ * @param factor - Multiplier greater than 1, or `undefined` to reset.
+ */
+export function setBatchGrowthFactorOverride(factor: number | undefined) {
+  if (factor !== undefined && !(factor > 1)) {
+    throw new Error('Batch growth factor must be greater than 1.')
+  }
+  _growthFactorOverride = factor
+}
+
+/**
+ * Returns the value set by {@link setBatchGrowthFactorOverride}, if any.
+ */
+export function getBatchGrowthFactorOverride(): number | undefined {
+  return _growthFactorOverride
+}
+
 /**
  * Computes a grown capacity if the requested append range does not fit.
  *
@@ -340,7 +368,8 @@ export function assertReservedCapacity(params: {
  * @param params.currentMaxCount - Current buffer capacity.
  * @param params.nextStart - Next free offset in the buffer.
  * @param params.requiredCount - Count needed for the incoming geometry.
- * @param params.growthFactor - Multiplier applied when growth is required (typically `1.25`).
+ * @param params.growthFactor - Multiplier applied when growth is required (typically `1.25`);
+ *   replaced by {@link setBatchGrowthFactorOverride} when set.
  * @returns Either unchanged `currentMaxCount` or the new larger capacity.
  */
 export function growCapacityIfNeeded(params: {
@@ -354,7 +383,7 @@ export function growCapacityIfNeeded(params: {
   if (totalRequiredCount <= currentMaxCount) {
     return currentMaxCount
   }
-  return Math.ceil(totalRequiredCount * growthFactor)
+  return Math.ceil(totalRequiredCount * (_growthFactorOverride ?? growthFactor))
 }
 
 /**

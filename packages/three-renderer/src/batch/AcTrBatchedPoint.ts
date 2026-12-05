@@ -523,16 +523,19 @@ export class AcTrBatchedPoint extends AcTrBatchedPointBase {
       this._initializeGeometry(oldGeometry)
     }
 
-    // copy data from the previous geometry
+    // copy data from the previous geometry. Only the packed extent holds
+    // data; the new buffers are zero-filled, so unused capacity is skipped.
     const geometry = this.geometry
     if (oldGeometry.index) {
       copyArrayContents(oldGeometry.index.array, geometry.index!.array)
     }
 
     for (const key in oldGeometry.attributes) {
+      const oldAttribute = oldGeometry.attributes[key]
       copyArrayContents(
-        oldGeometry.attributes[key].array,
-        geometry.attributes[key].array
+        oldAttribute.array,
+        geometry.attributes[key].array,
+        this._nextVertexStart * oldAttribute.itemSize
       )
     }
 

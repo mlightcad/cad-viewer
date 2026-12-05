@@ -161,12 +161,17 @@ export function copyAttributeData(
  * The copy is capped to `Math.min(src.length, target.length)` and supports
  * different array constructors (for example index upsize from `Uint16Array`
  * to `Uint32Array`).
+ *
+ * @param count - Optional number of leading elements that hold data. Batch
+ *   resizes pass the packed extent so unused capacity is not copied (the
+ *   target is freshly zero-filled).
  */
 export function copyArrayContents(
   src: THREE.TypedArray,
-  target: THREE.TypedArray
+  target: THREE.TypedArray,
+  count: number = src.length
 ) {
-  const len = Math.min(src.length, target.length)
+  const len = Math.max(0, Math.min(count, src.length, target.length))
   if (src.constructor !== target.constructor) {
     // if arrays are of a different type (eg due to index size increasing) then data must be per-element copied
     for (let i = 0; i < len; i++) {

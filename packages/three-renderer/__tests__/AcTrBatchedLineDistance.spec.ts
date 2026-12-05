@@ -1,6 +1,9 @@
 import * as THREE from 'three'
 
-import { copyAttributeData } from '../src/batch/AcTrBatchedGeometryInfo'
+import {
+  copyArrayContents,
+  copyAttributeData
+} from '../src/batch/AcTrBatchedGeometryInfo'
 import { AcTrBatchedGroup } from '../src/batch/AcTrBatchedGroup'
 import { AcTrBatchedLine } from '../src/batch/AcTrBatchedLine'
 import { AcTrEntity } from '../src/object/AcTrEntity'
@@ -261,5 +264,91 @@ describe('AcTrBatchedGroup.updateMaterial unbatched lineDistance', () => {
         ).array as Float32Array
       )
     ).toEqual([0, 10])
+  })
+})
+
+describe('copyArrayContents packed extent', () => {
+  it('copies only the requested leading elements', () => {
+    const src = new Float32Array([1, 2, 3, 4, 5, 6])
+    const target = new Float32Array(16)
+    copyArrayContents(src, target, 3)
+    expect(Array.from(target)).toEqual([1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  })
+
+  it('widens Uint16 indices into Uint32 targets up to the extent', () => {
+    const src = new Uint16Array([1, 2, 3, 4])
+    const target = new Uint32Array(8)
+    copyArrayContents(src, target, 2)
+    expect(Array.from(target)).toEqual([1, 2, 0, 0, 0, 0, 0, 0])
+  })
+
+  it('clamps the extent to both arrays', () => {
+    const src = new Float32Array([1, 2, 3, 4])
+    const target = new Float32Array(2)
+    copyArrayContents(src, target, 4)
+    expect(Array.from(target)).toEqual([1, 2])
+  })
+})
+
+describe('batch buffer growth', () => {
+  const { setBatchGrowthFactorOverride, getBatchGrowthFactorOverride } =
+    jest.requireActual('../src/batch/AcTrBatchedMixin')
+
+  afterEach(() => {
+    setBatchGrowthFactorOverride(undefined)
+    AcTrBatchedGroup.bufferGrowthFactor = undefined
+  })
+
+  it('uses the configured factor and restores it', () => {
+    AcTrBatchedGroup.bufferGrowthFactor = 2
+    expect(getBatchGrowthFactorOverride()).toBe(2)
+
+    AcTrBatchedGroup.bufferGrowthFactor = undefined
+    expect(getBatchGrowthFactorOverride()).toBeUndefined()
+  })
+
+  it('rejects factors that would not grow the buffer', () => {
+    expect(() => {
+      AcTrBatchedGroup.bufferGrowthFactor = 1
+    }).toThrow()
+    expect(() => {
+      AcTrBatchedGroup.bufferGrowthFactor = 0.5
+    }).toThrow()
+    expect(getBatchGrowthFactorOverride()).toBeUndefined()
+  })
+
+  it('keeps packed geometry intact across buffer growth', () => {
+    AcTrBatchedGroup.bufferGrowthFactor = 2
+    const batch = new AcTrBatchedLine(2, 2, new THREE.LineBasicMaterial())
+    const ids: number[] = []
+    for (let i = 0; i < 40; i++) {
+      const geometry = new THREE.BufferGeometry()
+      geometry.setAttribute(
+        'position',
+        new THREE.Float32BufferAttribute([i, 0, 0, i + 0.5, 1, 0], 3)
+      )
+      geometry.setIndex([0, 1])
+      ids.push(batch.addGeometry(geometry, -1, -1, new THREE.Vector3()))
+    }
+
+    const packed = batch.geometry.getAttribute('position')
+      .array as Float32Array
+    const index = batch.geometry.getIndex()!.array
+    for (let i = 0; i < ids.length; i++) {
+      const info = (batch as unknown as {
+        _geometryInfo: Array<{
+          vertexStart: number
+          indexStart: number
+          vertexCount: number
+        }>
+      })._geometryInfo[ids[i]]
+      // Each slot keeps its own vertices after every regrowth copy:
+      // positions are rebased on the batch origin, so check the segment's
+      // own shape rather than absolute coordinates.
+      const x0 = packed[info.vertexStart * 3]
+      const x1 = packed[(info.vertexStart + 1) * 3]
+      expect(x1 - x0).toBeCloseTo(0.5, 5)
+      expect(index[info.indexStart]).toBe(info.vertexStart)
+    }
   })
 })
