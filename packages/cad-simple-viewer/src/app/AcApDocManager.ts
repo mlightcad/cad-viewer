@@ -6,6 +6,7 @@ import {
   AcDbOpenDatabaseOptions,
   AcDbSystemVariables,
   AcDbSysVarManager,
+  AcGeBox2d,
   log
 } from '@mlightcad/data-model'
 import { FontManager } from '@mlightcad/mtext-renderer'
@@ -2723,10 +2724,13 @@ export class AcApDocManager {
         acdbHostApplicationServices().layoutManager.getActiveLayout(db)
       const layoutLimits = activeLayout?.limits
       const openViewMode = this.resolveOpenViewMode(options)
-      view.setOpenViewMode(openViewMode)
+      const autoSavedViewFallback =
+        options?.openViewMode == null && openViewMode === AcApOpenViewMode.Saved
+      view.setOpenViewMode(openViewMode, autoSavedViewFallback)
 
       const progressiveRendering = options?.progressiveRendering ?? false
       let framedSynchronously = false
+      let savedModelViewBox: AcGeBox2d | undefined
       const startExtentsFit = () => {
         if (progressiveRendering) {
           view.beginProgressiveOpenFit()
@@ -2766,6 +2770,7 @@ export class AcApDocManager {
         if (activeModelViewBox) {
           view.zoomTo(activeModelViewBox)
           framedSynchronously = true
+          savedModelViewBox = activeModelViewBox
         } else {
           startExtentsFit()
         }
@@ -2785,6 +2790,9 @@ export class AcApDocManager {
       // its completion callback instead of here (pre-fit camera is wrong).
       if (framedSynchronously) {
         AcApZoomCmd.rememberOriginalView(view, db.currentSpaceId)
+      }
+      if (autoSavedViewFallback && savedModelViewBox) {
+        view.validateAutoSavedModelView(savedModelViewBox)
       }
       // R14 / remapped-handle opens can leave the active sheet with `isLoaded`
       // set but zero scene entities. After the open drain, force a BTR reload

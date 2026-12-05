@@ -139,7 +139,7 @@ const success = await docManager.openDocument(
 | --- | --- | --- | --- |
 | `mode` | `AcEdOpenMode` | – | 접근 모드: `Read`(0, 보기 전용), `Review`(4, 검토, Read와 호환), `Write`(8, 완전한 읽기/쓰기, 나머지와 호환). 값이 큰 모드는 작은 모드와 호환됩니다. 기본 `openViewMode`도 이 값으로 결정됩니다(아래 참조). |
 | `progressiveRendering` | `boolean` | `false` | 도면 변환 중에 점진적으로 그릴지 제어합니다. `false`: 모든 엔티티의 변환이 끝날 때까지 캔버스를 다시 그리지 않고, 지연된 텍스트/INSERT 글리프 작업이 끝날 때까지 열기 오버레이가 유지됩니다. `true`: 엔티티 변환이 이벤트 루프를 넘나들며 양보하여 배치 단위로 그려집니다. 파싱과 변환 진행 표시가 끝나면 팬/줌이 가능해지고, 나머지 지오메트리는 백그라운드에서 계속 변환됩니다. 큰 도면의 대화형 보기에는 `true`, 스크린샷이나 결정론적 첫 프레임이 필요하면 `false`를 사용하세요. |
-| `openViewMode` | `AcApOpenViewMode` | Read/Review는 `Extents`, Write는 `Saved` | 사용자가 아직 조작하지 않은 레이아웃을 어떻게 프레이밍할지 결정합니다. `Extents`(`'extents'`)는 변환된 지오메트리에 맞춰 줌합니다. `Saved`(`'saved'`)는 AutoCAD가 저장한 뷰를 복원합니다(모델 공간은 VPORT `*ACTIVE`, 페이퍼 공간은 실제 뷰포트가 있으면 레이아웃 한계, 없으면 뷰포트 상자). |
+| `openViewMode` | `AcApOpenViewMode` | Read/Review는 `Extents`, Write는 저장된 뷰 | 사용자가 아직 조작하지 않은 레이아웃을 어떻게 프레이밍할지 결정합니다. `Extents`(`'extents'`)는 변환된 지오메트리에 맞춰 줌합니다. `Saved`(`'saved'`)는 AutoCAD가 저장한 뷰를 복원합니다(모델 공간은 VPORT `*ACTIVE`, 페이퍼 공간은 실제 뷰포트가 있으면 레이아웃 한계, 없으면 뷰포트 상자). Write 모드에서 생략하면 저장된 모델 뷰가 도면 범위 밖에 있을 때 변환된 지오메트리에 맞춥니다. `Saved`를 명시하면 해당 뷰를 유지합니다. |
 | `sysVars` | `AcApOpenSysVars` | – | 데이터베이스를 열 때 재정의할 시스템 변수. 키는 시스템 변수 이름(대소문자 구분 없음), 값은 `number`, `boolean`, `string`, `AcCmColor`를 사용할 수 있습니다. 일반적인 예: `lwdisplay: false`로 선 가중치 숨기기, `paperbkcolor`로 페이퍼 공간 배경색 설정. |
 | `convertInvisibleLayers` | `boolean` | `false` | `true`이면 꺼짐/동결 레이어의 엔티티도 열기 시점에 변환하여 오프라인 HTML/PDF 내보내기에서 2차 변환이 필요 없게 됩니다. 대화형 보기에서는 `false`로 두세요(레이어를 켤 때 변환됩니다). |
 | `convertAllLayouts` | `boolean` | `false` | `true`이면 열기 중/직후 모든 페이퍼 공간 레이아웃을 등록·변환하여, 내보내기가 사용자가 각 레이아웃 탭을 방문하기를 기다리지 않아도 됩니다. |

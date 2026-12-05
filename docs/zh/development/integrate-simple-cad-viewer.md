@@ -139,7 +139,7 @@ const success = await docManager.openDocument(
 | --- | --- | --- | --- |
 | `mode` | `AcEdOpenMode` | – | 访问模式：`Read`（0，仅查看）、`Review`（4，审阅，兼容 Read）、`Write`（8，完全读写，兼容前两者）。高值模式向下兼容。同时决定默认的 `openViewMode`（见下）。 |
 | `progressiveRendering` | `boolean` | `false` | 控制图纸转换过程中是否边转换边绘制。`false`：所有实体转换完成前画布不重绘，打开遮罩会一直保留到延迟的文字/INSERT 字形任务结束。`true`：实体转换在事件循环中分片让出，几何体按批次落地即绘制；解析和转换进度完成后即可平移缩放，剩余几何继续在后台转换。交互查看大文件用 `true`，截图或需要确定性首帧时用 `false`。 |
-| `openViewMode` | `AcApOpenViewMode` | Read/Review 为 `Extents`，Write 为 `Saved` | 用户尚未操作过的布局如何取景。`Extents`（`'extents'`）缩放到已转换几何体的范围。`Saved`（`'saved'`）恢复 AutoCAD 保存的视图（模型空间用 VPORT `*ACTIVE`；图纸空间在包含真实视口时用布局界限，否则用视口框）。 |
+| `openViewMode` | `AcApOpenViewMode` | Read/Review 为 `Extents`，Write 为保存的视图 | 用户尚未操作过的布局如何取景。`Extents`（`'extents'`）缩放到已转换几何体的范围。`Saved`（`'saved'`）恢复 AutoCAD 保存的视图（模型空间用 VPORT `*ACTIVE`；图纸空间在包含真实视口时用布局界限，否则用视口框）。Write 模式下省略此选项时，若保存的模型视图完全偏离图形范围，则改为显示已转换几何体；显式指定 `Saved` 则保留该视图。 |
 | `sysVars` | `AcApOpenSysVars` | – | 打开数据库时要覆盖的系统变量。键为系统变量名（不区分大小写），值可以是 `number`、`boolean`、`string` 或 `AcCmColor`。常见示例：`lwdisplay: false` 隐藏线宽，`paperbkcolor` 设置图纸空间背景色。 |
 | `convertInvisibleLayers` | `boolean` | `false` | 为 `true` 时，打开过程中即转换关闭/冻结图层上的实体，离线 HTML/PDF 导出不再需要二次转换。交互查看保持 `false`（图层打开时会再转换）。 |
 | `convertAllLayouts` | `boolean` | `false` | 为 `true` 时，打开期间/紧随其后注册并转换所有图纸空间布局，导出时无需等待用户逐个访问布局页签。 |
