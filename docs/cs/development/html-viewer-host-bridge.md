@@ -14,9 +14,9 @@ Tento průvodce je pro vývojáře hostitelské aplikace. Balení vícesouborov�
 
 Vyzkoušejte nadřazenou stránku s hostitelským chrome proti HTML exportu jídelny s mostem:
 
-👉 [**Ukázka host bridge HTML prohlížeče**](https://mlightcad.github.io/mlightcad/host-bridge-demo/)
+👉 [**Ukázka host bridge HTML prohlížeče**](https://mlightcad.com/mlightcad/host-bridge-demo/)
 
-Galerie v CI vytvoří `canteen-bridge.html` s `hostBridge.parentOrigin=https://mlightcad.github.io`. Lokálně znovu exportujte pomocí `HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html` v `packages/cad-demo-gallery`.
+Galerie v CI vytvoří `canteen-bridge.html` s `hostBridge.parentOrigin=https://mlightcad.com` (GitHub Pages přesměrovává z github.io, takže origin prohlížeče je tato doména). Lokálně znovu exportujte pomocí `HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html` v `packages/cad-demo-gallery`.
 
 ---
 

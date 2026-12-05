@@ -108,7 +108,7 @@ The same sample as a multi-file ACEX package: shell HTML + manifest + per-chunk 
 A parent page with host-owned chrome that embeds `canteen-bridge.html` (same canteen sample, exported with `hostBridge: { parentOrigin }` and loaded with `?toolbar=host`). Use it to try zoom, layer toggles, measure Distance, and theme over the opt-in `postMessage` bridge.
 
 **How the offline HTML demos are built:**
-- CI on `main` downloads `canteen.dwg` from cad-data, runs `exportDemoHtml.js` (single HTML + multi zip + bridge HTML), then extracts the zip to `canteen-progressive/` for GitHub Pages
+- CI on `main` downloads `canteen.dwg` from cad-data, runs `exportDemoHtml.js` (single HTML + multi zip + bridge HTML with `HOST_BRIDGE_PARENT_ORIGIN=https://mlightcad.com`), then extracts the zip to `canteen-progressive/` for GitHub Pages. Use `https://mlightcad.com` — not `github.io` — because Pages redirects there and the browser origin must match the baked `parentOrigin`.
 - Locally: `HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html` from this package after `pnpm build` (also writes `canteen.zip` / `canteen-bridge.html` and extracts the progressive package)
 
 ## Getting Started

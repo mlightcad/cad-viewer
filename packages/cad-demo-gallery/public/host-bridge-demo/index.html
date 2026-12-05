@@ -242,7 +242,7 @@
         Parent chrome drives an offline HTML export over
         <code>postMessage</code>.
         <a
-          href="https://mlightcad.github.io/mlightcad/docs/development/html-viewer-host-bridge.html"
+          href="https://mlightcad.com/mlightcad/docs/development/html-viewer-host-bridge.html"
           target="_blank"
           rel="noopener"
           >Developer guide</a
@@ -433,12 +433,19 @@
         setStatus('Viewer failed to load', true)
       })
 
-      // Detect a missing child HTML (404) via a HEAD probe.
-      fetch(new URL(iframe.getAttribute('src'), location.href), {
-        method: 'HEAD'
+      // Probe without ?toolbar=… — `serve` may 301 strip `.html` when a query
+      // string is present, which falsely looks like a missing file.
+      fetch(new URL('../self-contained-html/canteen-bridge.html', location.href), {
+        method: 'HEAD',
+        redirect: 'manual'
       })
         .then(response => {
-          if (!response.ok) {
+          const ok =
+            response.ok ||
+            response.status === 301 ||
+            response.status === 302 ||
+            response.status === 308
+          if (!ok) {
             missingEl.classList.add('visible')
             setStatus(`Missing canteen-bridge.html (${response.status})`, true)
           }

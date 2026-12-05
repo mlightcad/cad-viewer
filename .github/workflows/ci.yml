@@ -120,7 +120,9 @@ jobs:
         run: node packages/cad-demo-gallery/exportDemoHtml.js
         env:
           PLAYWRIGHT_BROWSER_CHANNEL: chrome
-          HOST_BRIDGE_PARENT_ORIGIN: https://mlightcad.github.io
+          # Pages custom domain: github.io redirects to mlightcad.com, so the
+          # browser origin of the parent page is https://mlightcad.com.
+          HOST_BRIDGE_PARENT_ORIGIN: https://mlightcad.com
 
       - name: Verify progressive package extracted for Pages
         if: github.ref == 'refs/heads/main'

@@ -14,9 +14,9 @@ title: "جسر مضيف عارض HTML"
 
 جرّب صفحة أم بواجهة يملكها المضيف مقابل تصدير HTML للمقصف مفعّل بالجسر:
 
-👉 [**عرض جسر مضيف عارض HTML**](https://mlightcad.github.io/mlightcad/host-bridge-demo/)
+👉 [**عرض جسر مضيف عارض HTML**](https://mlightcad.com/mlightcad/host-bridge-demo/)
 
-تُنشئ المعرض في CI ملف `canteen-bridge.html` مع `hostBridge.parentOrigin=https://mlightcad.github.io`. محليًا أعد التصدير بـ `HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html` من `packages/cad-demo-gallery`.
+تُنشئ المعرض في CI ملف `canteen-bridge.html` مع `hostBridge.parentOrigin=https://mlightcad.com` (GitHub Pages يعيد التوجيه من github.io، لذلك أصل المتصفح هو هذا النطاق). محليًا أعد التصدير بـ `HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html` من `packages/cad-demo-gallery`.
 
 ---
 

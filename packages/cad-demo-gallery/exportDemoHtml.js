@@ -169,7 +169,8 @@ console.log(`Wrote ${multiViewerPath}`)
 if (!hostBridgeParentOrigin) {
   console.error(
     'HOST_BRIDGE_PARENT_ORIGIN is required for the host-bridge demo HTML.\n' +
-      '  CI / GitHub Pages: HOST_BRIDGE_PARENT_ORIGIN=https://mlightcad.github.io\n' +
+      '  CI / GitHub Pages: HOST_BRIDGE_PARENT_ORIGIN=https://mlightcad.com\n' +
+      '                    (github.io redirects there; browser origin is mlightcad.com)\n' +
       '  Local serve:       HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000'
   )
   process.exit(1)
