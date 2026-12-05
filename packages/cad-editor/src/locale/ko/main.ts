@@ -7,7 +7,8 @@ export default {
     export: 'DXF로 내보내기',
     exportImage: '이미지로 내보내기',
     options: '옵션',
-    about: '정보'
+    about: '정보',
+    quit: '끝내기'
   },
   ribbon: {
     tab: {

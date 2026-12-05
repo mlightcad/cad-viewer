@@ -78,18 +78,15 @@ function guideSidebar(prefix: string, labels: Record<string, string>) {
                       link: `${prefix}/guide/ai/smart-blocks`
                     }
                   ]
-                : [])
+                : []),
+              {
+                text: labels.aiPdfToCad,
+                link: `${prefix}/guide/ai/pdf-to-cad`
+              }
             ]
           }
         ]
       : []),
-    {
-      text: labels.pdfGroup,
-      collapsed: false,
-      items: [
-        { text: labels.pdfOverview, link: `${prefix}/guide/pdf/overview` }
-      ]
-    },
     {
       text: labels.scriptGroup,
       collapsed: false,
@@ -426,8 +423,7 @@ export default withMermaid({
               aiModelSettings: 'AI 模型设置',
               aiAgent: 'CAD 智能助手',
               aiSmartBlocks: '智能块',
-              pdfGroup: 'PDF 转 CAD',
-              pdfOverview: 'PDF 图纸转换'
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/zh/development/': developmentSidebar('/zh', {
               groupGettingStarted: '快速上手',
@@ -518,8 +514,7 @@ export default withMermaid({
               aiModelSettings: 'AI Model Settings',
               aiAgent: 'CAD Agent',
               aiSmartBlocks: 'Smart Blocks',
-              pdfGroup: 'PDF to CAD',
-              pdfOverview: 'Converting PDF Drawings'
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/development/': developmentSidebar('', {
               groupGettingStarted: 'Getting Started',
@@ -610,8 +605,7 @@ export default withMermaid({
               aiModelSettings: 'AI モデル設定',
               aiAgent: 'CAD エージェント',
               aiSmartBlocks: 'スマート ブロック',
-              pdfGroup: 'PDF から CAD へ',
-              pdfOverview: 'PDF 図面の変換'
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/ja/development/': developmentSidebar('/ja', {
               groupGettingStarted: 'はじめに',
@@ -702,8 +696,7 @@ export default withMermaid({
               aiModelSettings: 'AI 모델 설정',
               aiAgent: 'CAD 에이전트',
               aiSmartBlocks: '스마트 블록',
-              pdfGroup: 'PDF를 CAD로',
-              pdfOverview: 'PDF 도면 변환'
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/ko/development/': developmentSidebar('/ko', {
               groupGettingStarted: '시작하기',
@@ -795,8 +788,7 @@ export default withMermaid({
               aiModelSettings: 'إعدادات نموذج الذكاء الاصطناعي',
               aiAgent: 'وكيل CAD',
               aiSmartBlocks: 'الكتل الذكية',
-              pdfGroup: 'من PDF إلى CAD',
-              pdfOverview: 'تحويل رسومات PDF'
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/ar/development/': developmentSidebar('/ar', {
               groupGettingStarted: 'البدء',
@@ -887,8 +879,7 @@ export default withMermaid({
               aiModelSettings: 'Nastavení modelu AI',
               aiAgent: 'Agent AI',
               aiSmartBlocks: 'Chytré bloky',
-              pdfGroup: 'PDF do CAD',
-              pdfOverview: 'Převod výkresů PDF'
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/cs/development/': developmentSidebar('/cs', {
               groupGettingStarted: 'Začínáme',
@@ -980,8 +971,7 @@ export default withMermaid({
               aiModelSettings: 'Yapay Zekâ Modeli Ayarları',
               aiAgent: 'CAD Ajanı',
               aiSmartBlocks: 'Akıllı Bloklar',
-              pdfGroup: "PDF'ten CAD'e",
-              pdfOverview: 'PDF Çizimlerini Dönüştürme'
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/tr/development/': developmentSidebar('/tr', {
               groupGettingStarted: 'Başlangıç',

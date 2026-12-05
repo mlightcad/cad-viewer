@@ -7,7 +7,8 @@ export default {
     export: 'DXF に書き出し',
     exportImage: 'イメージに書き出し',
     options: 'オプション',
-    about: 'バージョン情報'
+    about: 'バージョン情報',
+    quit: '終了'
   },
   ribbon: {
     tab: {
