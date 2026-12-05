@@ -70,7 +70,15 @@ function guideSidebar(prefix: string, labels: Record<string, string>) {
                 text: labels.aiModelSettings,
                 link: `${prefix}/guide/ai/model-settings`
               },
-              { text: labels.aiAgent, link: `${prefix}/guide/ai/agent` }
+              { text: labels.aiAgent, link: `${prefix}/guide/ai/agent` },
+              ...(labels.aiSmartBlocks
+                ? [
+                    {
+                      text: labels.aiSmartBlocks,
+                      link: `${prefix}/guide/ai/smart-blocks`
+                    }
+                  ]
+                : [])
             ]
           }
         ]
@@ -417,6 +425,7 @@ export default withMermaid({
               aiGroup: 'AI 能力',
               aiModelSettings: 'AI 模型设置',
               aiAgent: 'CAD 智能助手',
+              aiSmartBlocks: '智能块',
               pdfGroup: 'PDF 转 CAD',
               pdfOverview: 'PDF 图纸转换'
             }),
@@ -508,6 +517,7 @@ export default withMermaid({
               aiGroup: 'AI Capabilities',
               aiModelSettings: 'AI Model Settings',
               aiAgent: 'CAD Agent',
+              aiSmartBlocks: 'Smart Blocks',
               pdfGroup: 'PDF to CAD',
               pdfOverview: 'Converting PDF Drawings'
             }),
@@ -599,6 +609,7 @@ export default withMermaid({
               aiGroup: 'AI 機能',
               aiModelSettings: 'AI モデル設定',
               aiAgent: 'CAD エージェント',
+              aiSmartBlocks: 'スマート ブロック',
               pdfGroup: 'PDF から CAD へ',
               pdfOverview: 'PDF 図面の変換'
             }),
@@ -690,6 +701,7 @@ export default withMermaid({
               aiGroup: 'AI 기능',
               aiModelSettings: 'AI 모델 설정',
               aiAgent: 'CAD 에이전트',
+              aiSmartBlocks: '스마트 블록',
               pdfGroup: 'PDF를 CAD로',
               pdfOverview: 'PDF 도면 변환'
             }),
@@ -782,6 +794,7 @@ export default withMermaid({
               aiGroup: 'إمكانات الذكاء الاصطناعي',
               aiModelSettings: 'إعدادات نموذج الذكاء الاصطناعي',
               aiAgent: 'وكيل CAD',
+              aiSmartBlocks: 'الكتل الذكية',
               pdfGroup: 'من PDF إلى CAD',
               pdfOverview: 'تحويل رسومات PDF'
             }),
@@ -873,6 +886,7 @@ export default withMermaid({
               aiGroup: 'Funkce AI',
               aiModelSettings: 'Nastavení modelu AI',
               aiAgent: 'Agent AI',
+              aiSmartBlocks: 'Chytré bloky',
               pdfGroup: 'PDF do CAD',
               pdfOverview: 'Převod výkresů PDF'
             }),
@@ -965,6 +979,7 @@ export default withMermaid({
               aiGroup: 'Yapay Zekâ Yetenekleri',
               aiModelSettings: 'Yapay Zekâ Modeli Ayarları',
               aiAgent: 'CAD Ajanı',
+              aiSmartBlocks: 'Akıllı Bloklar',
               pdfGroup: "PDF'ten CAD'e",
               pdfOverview: 'PDF Çizimlerini Dönüştürme'
             }),
