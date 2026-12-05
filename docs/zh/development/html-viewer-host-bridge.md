@@ -10,6 +10,14 @@ title: "HTML 查看器宿主桥接"
 
 本文面向宿主应用开发者。多文件 ACEX 包的打包与静态托管见[构建云端 DWG Web 查看器](./cloud-dwg-web-viewer)。协议类型位于 `@mlightcad/cad-html-core`（`AcExHtmlHostBridge.ts`）。
 
+## 在线演示
+
+在父页面用宿主自有界面操控桥接导出的食堂样例 HTML：
+
+👉 [**HTML 查看器宿主桥接演示**](https://mlightcad.com/mlightcad/host-bridge-demo/)
+
+图库在 CI 中用 `hostBridge.parentOrigin=https://mlightcad.com` 生成 `canteen-bridge.html`（GitHub Pages 会从 github.io 重定向到该域名，浏览器 origin 必须一致）。本地请在 `packages/cad-demo-gallery` 下运行 `HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html` 重新导出。
+
 ---
 
 ## 适用场景

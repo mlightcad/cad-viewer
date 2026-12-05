@@ -10,6 +10,14 @@ title: "HTML 뷰어 호스트 브리지"
 
 이 가이드는 호스트 앱 개발자용입니다. 다중 파일 ACEX 패키지 패키징 및 정적 호스팅은 [클라우드 DWG 웹 뷰어 구축](./cloud-dwg-web-viewer)을 참조하십시오. 프로토콜 타입은 `@mlightcad/cad-html-core`(`AcExHtmlHostBridge.ts`)에 있습니다.
 
+## 온라인 데모
+
+호스트 소유 크롬이 있는 부모 페이지에서 브리지가 켜진 canteen HTML을 조작해 보세요.
+
+👉 [**HTML 뷰어 호스트 브리지 데모**](https://mlightcad.com/mlightcad/host-bridge-demo/)
+
+갤러리는 CI에서 `hostBridge.parentOrigin=https://mlightcad.com`으로 `canteen-bridge.html`을 만듭니다(GitHub Pages가 github.io에서 리다이렉트하므로 브라우저 origin은 이 도메인입니다). 로컬에서는 `packages/cad-demo-gallery`에서 `HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html`을 실행하세요.
+
 ---
 
 ## 사용 시기

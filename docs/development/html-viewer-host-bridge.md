@@ -10,6 +10,14 @@ The **HTML viewer host bridge** is an opt-in, origin-validated `postMessage` cha
 
 This guide is for host-app developers. For packaging and static hosting of multi-file ACEX packages, see [Build a Cloud DWG Web Viewer](./cloud-dwg-web-viewer). Protocol types live in `@mlightcad/cad-html-core` (`AcExHtmlHostBridge.ts`).
 
+## Online demo
+
+Try a parent page with host-owned chrome against a bridge-enabled canteen HTML export:
+
+👉 [**HTML viewer host bridge demo**](https://mlightcad.com/mlightcad/host-bridge-demo/)
+
+The gallery builds `canteen-bridge.html` in CI with `hostBridge.parentOrigin` set to `https://mlightcad.com` (GitHub Pages redirects `*.github.io` there, so that is the browser origin). Locally, regenerate with `HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html` from `packages/cad-demo-gallery`.
+
 ---
 
 ## When to use it

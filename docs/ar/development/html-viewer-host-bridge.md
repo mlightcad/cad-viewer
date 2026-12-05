@@ -10,6 +10,14 @@ title: "جسر مضيف عارض HTML"
 
 هذا الدليل لمطوّري تطبيقات المضيف. لحزم ACEX متعددة الملفات والاستضافة الثابتة، راجع [إنشاء عارض ويب سحابي لملفات DWG](./cloud-dwg-web-viewer). أنواع البروتوكول في `@mlightcad/cad-html-core` (`AcExHtmlHostBridge.ts`).
 
+## عرض توضيحي عبر الإنترنت
+
+جرّب صفحة أم بواجهة يملكها المضيف مقابل تصدير HTML للمقصف مفعّل بالجسر:
+
+👉 [**عرض جسر مضيف عارض HTML**](https://mlightcad.com/mlightcad/host-bridge-demo/)
+
+تُنشئ المعرض في CI ملف `canteen-bridge.html` مع `hostBridge.parentOrigin=https://mlightcad.com` (GitHub Pages يعيد التوجيه من github.io، لذلك أصل المتصفح هو هذا النطاق). محليًا أعد التصدير بـ `HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html` من `packages/cad-demo-gallery`.
+
 ---
 
 ## متى تستخدمه

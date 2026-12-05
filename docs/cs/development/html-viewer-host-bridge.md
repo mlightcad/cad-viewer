@@ -10,6 +10,14 @@ Exportované offline HTML prohlížeče (`chtml` / `@mlightcad/cad-html-plugin`)
 
 Tento průvodce je pro vývojáře hostitelské aplikace. Balení vícesouborových balíčků ACEX a statické hostování viz [Sestavení cloudového DWG webového prohlížeče](./cloud-dwg-web-viewer). Typy protokolu jsou v `@mlightcad/cad-html-core` (`AcExHtmlHostBridge.ts`).
 
+## Online ukázka
+
+Vyzkoušejte nadřazenou stránku s hostitelským chrome proti HTML exportu jídelny s mostem:
+
+👉 [**Ukázka host bridge HTML prohlížeče**](https://mlightcad.com/mlightcad/host-bridge-demo/)
+
+Galerie v CI vytvoří `canteen-bridge.html` s `hostBridge.parentOrigin=https://mlightcad.com` (GitHub Pages přesměrovává z github.io, takže origin prohlížeče je tato doména). Lokálně znovu exportujte pomocí `HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html` v `packages/cad-demo-gallery`.
+
 ---
 
 ## Kdy ho použít
