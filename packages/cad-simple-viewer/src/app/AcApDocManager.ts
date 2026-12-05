@@ -386,6 +386,12 @@ export interface AcApDocManagerOptions {
   busyIndicatorHost?: HTMLElement
 
   /**
+   * Whether the open-file progress overlay displays the mlightcad logo.
+   * Does not affect the general busy indicator. Defaults to true.
+   */
+  openFileProgressShowBrand?: boolean
+
+  /**
    * Configuration for automatic plugin loading.
    *
    * Plugins can be loaded automatically during initialization from:
@@ -751,7 +757,10 @@ export class AcApDocManager {
     this._dataSourceManager.register(new AcApUrlDataSource())
     const busyHost = options.busyIndicatorHost ?? view.container
     this._busyIndicatorHost = busyHost
-    this._openFileProgress = new AcApOpenFileProgressController(busyHost)
+    this._openFileProgress = new AcApOpenFileProgressController(
+      busyHost,
+      options.openFileProgressShowBrand
+    )
     this._openFileProgress.setSceneBusyGate(() => {
       const view = this.openProgressView
       // Progressive open hides at CONVERSION END (see-through path) and does
