@@ -60,6 +60,21 @@ function guideSidebar(prefix: string, labels: Record<string, string>) {
         { text: labels.msResults, link: `${prefix}/guide/measure/results` }
       ]
     },
+    ...(labels.aiGroup
+      ? [
+          {
+            text: labels.aiGroup,
+            collapsed: false,
+            items: [
+              {
+                text: labels.aiModelSettings,
+                link: `${prefix}/guide/ai/model-settings`
+              },
+              { text: labels.aiAgent, link: `${prefix}/guide/ai/agent` }
+            ]
+          }
+        ]
+      : []),
     {
       text: labels.pdfGroup,
       collapsed: false,
@@ -399,6 +414,9 @@ export default withMermaid({
               scApi: '脚本 API',
               scExamples: '脚本示例',
               scWriteWithAi: '用 AI 编写脚本',
+              aiGroup: 'AI 能力',
+              aiModelSettings: 'AI 模型设置',
+              aiAgent: 'CAD 智能助手',
               pdfGroup: 'PDF 转 CAD',
               pdfOverview: 'PDF 图纸转换'
             }),
@@ -487,6 +505,9 @@ export default withMermaid({
               scApi: 'Script API',
               scExamples: 'Script Examples',
               scWriteWithAi: 'Write Scripts with AI',
+              aiGroup: 'AI Capabilities',
+              aiModelSettings: 'AI Model Settings',
+              aiAgent: 'CAD Agent',
               pdfGroup: 'PDF to CAD',
               pdfOverview: 'Converting PDF Drawings'
             }),
@@ -575,6 +596,9 @@ export default withMermaid({
               scApi: 'スクリプト API',
               scExamples: 'スクリプト例',
               scWriteWithAi: 'AI でスクリプトを作成',
+              aiGroup: 'AI 機能',
+              aiModelSettings: 'AI モデル設定',
+              aiAgent: 'CAD エージェント',
               pdfGroup: 'PDF から CAD へ',
               pdfOverview: 'PDF 図面の変換'
             }),
@@ -663,6 +687,9 @@ export default withMermaid({
               scApi: '스크립트 API',
               scExamples: '스크립트 예제',
               scWriteWithAi: 'AI로 스크립트 작성',
+              aiGroup: 'AI 기능',
+              aiModelSettings: 'AI 모델 설정',
+              aiAgent: 'CAD 에이전트',
               pdfGroup: 'PDF를 CAD로',
               pdfOverview: 'PDF 도면 변환'
             }),
@@ -752,6 +779,9 @@ export default withMermaid({
               scApi: 'API البرنامج النصي',
               scExamples: 'أمثلة البرنامج النصي',
               scWriteWithAi: 'كتابة البرامج النصية باستخدام الذكاء الاصطناعي',
+              aiGroup: 'إمكانات الذكاء الاصطناعي',
+              aiModelSettings: 'إعدادات نموذج الذكاء الاصطناعي',
+              aiAgent: 'وكيل CAD',
               pdfGroup: 'من PDF إلى CAD',
               pdfOverview: 'تحويل رسومات PDF'
             }),
@@ -840,6 +870,9 @@ export default withMermaid({
               scApi: 'API skriptů',
               scExamples: 'Příklady skriptů',
               scWriteWithAi: 'Psaní skriptů pomocí AI',
+              aiGroup: 'Funkce AI',
+              aiModelSettings: 'Nastavení modelu AI',
+              aiAgent: 'Agent AI',
               pdfGroup: 'PDF do CAD',
               pdfOverview: 'Převod výkresů PDF'
             }),
@@ -929,6 +962,9 @@ export default withMermaid({
               scApi: "Betik API'si",
               scExamples: 'Betik Örnekleri',
               scWriteWithAi: 'AI ile Betik Yazma',
+              aiGroup: 'Yapay Zekâ Yetenekleri',
+              aiModelSettings: 'Yapay Zekâ Modeli Ayarları',
+              aiAgent: 'CAD Ajanı',
               pdfGroup: "PDF'ten CAD'e",
               pdfOverview: 'PDF Çizimlerini Dönüştürme'
             }),
