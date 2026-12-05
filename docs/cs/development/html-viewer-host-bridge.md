@@ -100,7 +100,7 @@ Pokud můžete, hostujte exportovaný `viewer.html` (nebo jeden `.html` soubor) 
 ></iframe>
 ```
 
-`?toolbar=host` je volitelné. Po úspěšném připojení rodiče se odstraní vestavěný offline toolbar a zkratky UI, aby je vlastnil váš obal. Zásuvky (vrstvy, měření, markup) se stále otevírají v iframe, když host pošle příkazy panelu. Vynechte query (nebo použijte `?toolbar=native`), chcete-li offline toolbar ponechat a bridge používat.
+`?toolbar=host` je volitelné. Poté, co rodič úspěšně pošle `hello` (nebo první přijatý příkaz), prohlížeč odstraní vestavěný offline toolbar a zkratky UI, aby je vlastnil váš obal. Samotné čekání na počáteční `ready` nestačí — po načtení iframe jednou pošlete `hello`. Zásuvky (vrstvy, měření, markup) se stále otevírají v iframe, když host pošle příkazy panelu. Vynechte query (nebo použijte `?toolbar=native`), chcete-li offline toolbar ponechat a bridge používat.
 
 Minimální hostitelský kód:
 
@@ -282,11 +282,12 @@ Před interaktivními nástroji počkejte, až `readiness.geometry` (a při mě�
 ## 6. Bezpečnostní kontrolní seznam
 
 * Exportujte s **produkčním** originem rodiče — ne `*` a ne staging origin, na který později zapomenete rotovat
-* Origin hostitele a prohlížeče se mohou lišit; bridge při exportu připne origin **rodiče** do HTML
+* Origin hostitele a prohlížeče se mohou lišit; bridge při exportu připne origin **rodiče** do HTML. Vložená hodnota `#mlcad-host-bridge` je **klientská kotva důvěry**: kdo může přepsat statické HTML (kompromitace CDN, špatné nasazení, MITM), může přesměrovat `parentOrigin`. Chraňte artefakt (soukromé úložiště, podepsané URL, kontroly integrity) stejně jako ostatní publikované balíčky výkresů
 * Při změně originu rodiče znovu exportujte (nebo přestavte balíčky)
 * Nepřeposílejte nedůvěryhodné zprávy třetích stran do iframe
 * Prohlížeče chráněné heslem / s expirací hlásí `access-blocked`, dokud se brána neotevře; berete to jako tvrdé zastavení automatizace hostitele
 * Kreslení a výběr souborů nikdy neopustí iframe — výběr souborů zůstane pod originem prohlížeče a uživatelským gestem
+* Příkazy jsou serializované: pomalé `set-layout` blokuje další příkazy včetně `get-state`. Při načítání rozvržení raději čekejte na každý `result` místo pollování
 
 Neoprávnění rodiče **nedostanou** žádný provoz bridge. Offline toolbar zůstane viditelný, aby šlo kreslení používat i mimo váš obal.
 

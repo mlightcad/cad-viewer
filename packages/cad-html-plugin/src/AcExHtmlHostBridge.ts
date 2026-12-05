@@ -190,11 +190,11 @@ export function setupAcExHtmlHostBridge(
       sendReady()
       return
     }
-    if (
-      data.type !== 'command' ||
-      !isText(data.requestId) ||
-      data.requestId.length > 128
-    ) {
+    if (data.type !== 'command') {
+      sendError('invalid-message', 'Unsupported host bridge message type')
+      return
+    }
+    if (!isText(data.requestId) || data.requestId.length > 128) {
       sendError('invalid-message', 'A command requires a valid requestId')
       return
     }
@@ -237,8 +237,13 @@ export function setupAcExHtmlHostBridge(
         if (error instanceof AcExHtmlHostBridgeError) {
           sendError(error.code, error.message, requestId)
         } else {
+          // Keep exception details in the console; parents only get a stable code.
           console.error('HTML host bridge command failed', error)
-          sendError('operation-failed', String(error), requestId)
+          sendError(
+            'operation-failed',
+            'The host command failed inside the viewer',
+            requestId
+          )
         }
       }
     })

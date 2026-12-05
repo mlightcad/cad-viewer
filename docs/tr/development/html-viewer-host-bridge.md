@@ -100,7 +100,7 @@ Mümkünse dışa aktarılan `viewer.html`’i (veya tek `.html` dosyasını) ke
 ></iframe>
 ```
 
-`?toolbar=host` isteğe bağlıdır. Üst başarıyla bağlandıktan sonra yerleşik çevrimdışı araç çubuğu ve kısayol arayüzü kaldırılır; kabuğunuz bu denetimlere sahip olur. Çekmeceler (katmanlar, ölçüm, işaretleme) ana bilgisayar panel komutları gönderdiğinde hâlâ iframe içinde açılır. Sorguyu atlayın (veya `?toolbar=native` kullanın), köprüyü kullanırken çevrimdışı araç çubuğunu tutmak için.
+`?toolbar=host` isteğe bağlıdır. Üst sayfa başarılı bir `hello` gönderdikten sonra (veya kabul edilen ilk komuttan sonra) görüntüleyici yerleşik çevrimdışı araç çubuğunu ve kısayol arayüzünü kaldırır; böylece kabuğunuz bu denetimlere sahip olur. Yalnızca başlangıçtaki `ready` dinlemek yeterli değildir — iframe yüklendikten sonra bir kez `hello` gönderin. Çekmeceler (katmanlar, ölçüm, işaretleme) ana bilgisayar panel komutları gönderdiğinde hâlâ iframe içinde açılır. Sorguyu atlayın (veya `?toolbar=native` kullanın), köprüyü kullanırken çevrimdışı araç çubuğunu tutmak için.
 
 Minimal ana bilgisayar bağlantı kodu:
 
@@ -282,11 +282,12 @@ Etkileşimli araçlar göndermeden önce `readiness.geometry` (ölçümde `readi
 ## 6. Güvenlik kontrol listesi
 
 * **Üretim** üst kökeniyle dışa aktarın — `*` değil ve sonra döndürmeyi unutacağınız staging kökeni değil
-* Ana ve görüntüleyici kökenleri farklı olabilir; köprü dışa aktarmada **üst** kökeni HTML’e sabitler
+* Ana ve görüntüleyici kökenleri farklı olabilir; köprü dışa aktarmada **üst** kökeni HTML’e sabitler. Gömülü `#mlcad-host-bridge` değeri bir **istemci tarafı güven çapasıdır**: statik HTML’i yeniden yazabilen herkes (CDN ihlali, hatalı dağıtım, MITM) `parentOrigin` hedefini değiştirebilir. Diğer yayımlanmış çizim paketleri gibi çıktıyı koruyun (özel depolama, imzalı URL’ler, bütünlük denetimleri)
 * Üst köken değişince yeniden dışa aktarın (veya paketleri yeniden oluşturun)
 * Güvenilmeyen üçüncü taraf mesajlarını iframe’e iletmeyin
 * Parola korumalı / süresi dolmuş görüntüleyiciler kapı açılana kadar `access-blocked` bildirir; ana otomasyonu için bunu kesin durak olarak değerlendirin
 * Çizim ve dosya seçimi iframe’den asla çıkmaz — dosya seçicileri görüntüleyici kökeni ve kullanıcı hareketi altında kalır
+* Komutlar sıraya alınır: yavaş bir `set-layout`, `get-state` dahil sonraki komutları engeller. Düzen yüklenirken yoklama yerine her `result` için beklemeyi tercih edin
 
 Yetkisiz üstler **hiç** köprü trafiği almaz. Kabuğunuzun dışında açıldığında çizim kullanılabilir kalsın diye çevrimdışı araç çubuğu görünür kalır.
 

@@ -149,4 +149,87 @@ describe('HTML host bridge', () => {
       'https://trusted.example'
     )
   })
+
+  it('answers hello with ready and marks the parent connected', async () => {
+    send({
+      channel: ACEX_HTML_HOST_BRIDGE_CHANNEL,
+      version: ACEX_HTML_HOST_BRIDGE_VERSION,
+      type: 'hello'
+    })
+    expect(connected).toHaveBeenCalledTimes(1)
+    expect(post).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'ready',
+        state: expect.objectContaining({ activeLayoutId: 'model' })
+      }),
+      'https://trusted.example'
+    )
+  })
+
+  it('rejects unsupported message types and bridge versions', async () => {
+    send({
+      channel: ACEX_HTML_HOST_BRIDGE_CHANNEL,
+      version: ACEX_HTML_HOST_BRIDGE_VERSION,
+      type: 'ping'
+    })
+    send({
+      channel: ACEX_HTML_HOST_BRIDGE_CHANNEL,
+      version: ACEX_HTML_HOST_BRIDGE_VERSION + 1,
+      type: 'hello'
+    })
+    await Promise.resolve()
+    expect(post).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'error',
+        error: expect.objectContaining({
+          code: 'invalid-message',
+          message: 'Unsupported host bridge message type'
+        })
+      }),
+      'https://trusted.example'
+    )
+    expect(post).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'error',
+        error: expect.objectContaining({
+          code: 'invalid-message',
+          message: 'Unsupported host bridge version'
+        })
+      }),
+      'https://trusted.example'
+    )
+  })
+
+  it('hides unexpected exception details from the parent', async () => {
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {})
+    execute.mockImplementation(() => {
+      throw new Error('/secret/path failed while loading chunks')
+    })
+    send(command({ type: 'get-state' }))
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(post).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'result',
+        requestId: 'request-1',
+        ok: false,
+        error: {
+          code: 'operation-failed',
+          message: 'The host command failed inside the viewer'
+        }
+      }),
+      'https://trusted.example'
+    )
+    expect(consoleError).toHaveBeenCalled()
+    consoleError.mockRestore()
+  })
+
+  it('stops accepting commands after dispose', async () => {
+    dispose()
+    send(command({ type: 'get-state' }))
+    await Promise.resolve()
+    expect(execute).not.toHaveBeenCalled()
+    expect(post).not.toHaveBeenCalled()
+  })
 })

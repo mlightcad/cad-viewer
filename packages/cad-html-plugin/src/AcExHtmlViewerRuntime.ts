@@ -3200,7 +3200,13 @@ async function startViewer(): Promise<void> {
   })
 
   const requireGeometry = () => {
-    if (!readiness.geometry || layoutSwitchInProgress) {
+    if (layoutSwitchInProgress) {
+      throw new AcExHtmlHostBridgeError(
+        'busy',
+        'A layout switch is in progress'
+      )
+    }
+    if (!readiness.geometry) {
       throw new AcExHtmlHostBridgeError(
         'not-ready',
         'Drawing geometry is not ready'

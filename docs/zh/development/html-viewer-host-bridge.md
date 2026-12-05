@@ -100,7 +100,7 @@ await exportFileToHtml(inputPath, outputPath, {
 ></iframe>
 ```
 
-`?toolbar=host` 是可选的。父页面成功连接后，会移除内置离线工具条与快捷工具，以便由你的外壳接管这些控件。图层 / 测量 / 批注抽屉仍可在宿主发送面板命令时在 iframe 内打开。省略该查询参数（或使用 `?toolbar=native`）可在继续使用桥接的同时保留离线工具条。
+`?toolbar=host` 是可选的。父页面成功发送 `hello`（或第一条被接受的命令）后，查看器会移除内置离线工具条与快捷工具，以便由你的外壳接管这些控件。仅监听启动时的 `ready` 不够 — iframe 加载完成后请发送一次 `hello`。图层 / 测量 / 批注抽屉仍可在宿主发送面板命令时在 iframe 内打开。省略该查询参数（或使用 `?toolbar=native`）可在继续使用桥接的同时保留离线工具条。
 
 最小宿主粘合代码：
 
@@ -281,11 +281,12 @@ function renderHostUi(_state: AcExHtmlHostState) {
 ## 6. 安全清单
 
 * 用**生产环境**父页面 origin 导出 — 不要用 `*`，也不要长期留着事后忘记更换的预发 origin
-* 宿主与查看器 origin 可以不同；桥接在导出时把**父页面** origin 写入 HTML
+* 宿主与查看器 origin 可以不同；桥接在导出时把**父页面** origin 写入 HTML。嵌入的 `#mlcad-host-bridge` 是**客户端信任锚**：任何能改写静态 HTML 的人（CDN 失陷、错误部署、中间人）都可以改掉 `parentOrigin`。请像保护其他已发布图纸包一样保护该产物（私有存储、签名 URL、完整性校验）
 * 父页面 origin 变更后请重新导出（或重建包）
 * 不要把不可信的第三方消息转发进 iframe
 * 受密码 / 过期保护的查看器在门打开前会报告 `access-blocked`；宿主自动化应将其视为硬停止
 * 绘图与文件选择不会离开 iframe — 文件选择器留在查看器 origin 与用户手势之下
+* 命令会串行执行：较慢的 `set-layout` 会挡住后续命令（包括 `get-state`）。布局加载期间请等待每次 `result`，而不是轮询
 
 未授权的父页面**收不到**任何桥接流量。在外壳外打开时，离线工具条仍可见，图纸仍可使用。
 

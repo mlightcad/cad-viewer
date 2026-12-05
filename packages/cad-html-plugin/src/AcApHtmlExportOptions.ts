@@ -8,6 +8,7 @@ import type {
 } from '@mlightcad/cad-html-core'
 import {
   ACEX_DEFAULT_CHUNK_MAX_BYTES,
+  acexHtmlNormalizeHostBridgeConfig,
   acexHtmlResolveBackground
 } from '@mlightcad/cad-html-core'
 import type { AcTrView2d } from '@mlightcad/cad-simple-viewer'
@@ -184,7 +185,10 @@ export function resolveAcApHtmlExportOptions(
     background: acexHtmlResolveBackground(options.background),
     initialView: options.initialView ?? 'fit',
     viewerMode: options.viewerMode ?? 'measure',
-    hostBridge: options.hostBridge,
+    hostBridge:
+      options.hostBridge === undefined
+        ? undefined
+        : acexHtmlNormalizeHostBridgeConfig(options.hostBridge),
     expiryDays:
       exportFormat === 'multi' ? 'never' : (options.expiryDays ?? 'never'),
     expiresAt: exportFormat === 'multi' ? null : (options.expiresAt ?? null),

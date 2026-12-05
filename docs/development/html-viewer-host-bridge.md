@@ -100,7 +100,7 @@ Host the exported `viewer.html` (or single `.html` file) on its own origin if yo
 ></iframe>
 ```
 
-`?toolbar=host` is optional. After the parent successfully connects, it removes the built-in offline toolbar and shortcut chrome so your shell can own those controls. Drawers (layers, measure, markup) still open inside the iframe when the host sends panel commands. Omit the query (or use `?toolbar=native`) to keep the offline toolbar while still using the bridge.
+`?toolbar=host` is optional. After the parent sends a successful `hello` (or the first accepted command), the viewer removes the built-in offline toolbar and shortcut chrome so your shell can own those controls. Listening for the initial `ready` alone is not enough — send `hello` once the iframe has loaded. Drawers (layers, measure, markup) still open inside the iframe when the host sends panel commands. Omit the query (or use `?toolbar=native`) to keep the offline toolbar while still using the bridge.
 
 Minimal host glue:
 
@@ -282,11 +282,12 @@ Wait until `readiness.geometry` (and `readiness.osnap` when measuring) is `true`
 ## 6. Security checklist
 
 * Export with the **production** parent origin — not `*` and not a staging origin you later forget to rotate
-* Host and viewer origins may differ; the bridge pins the **parent** origin into the HTML at export time
+* Host and viewer origins may differ; the bridge pins the **parent** origin into the HTML at export time. That embedded `#mlcad-host-bridge` value is a **client-side trust anchor**: anyone who can rewrite the static HTML (CDN compromise, bad deploy, MITM) can retarget `parentOrigin`. Protect the artifact (private storage, signed URLs, integrity checks) the same way you protect other published drawing packages
 * Re-export (or rebuild packages) when the parent origin changes
 * Do not forward untrusted third-party messages into the iframe
 * Password-protected / expired viewers report `access-blocked` until the gate opens; treat that as a hard stop for host automation
 * Drawing and file selection never leave the iframe — that keeps file pickers under the viewer’s origin and user gesture
+* Commands are serialized: a slow `set-layout` blocks later commands including `get-state`. Prefer waiting on each `result` instead of polling during layout loads
 
 Unauthorized parents receive **no** bridge traffic. The offline toolbar stays visible so the drawing remains usable when opened outside your shell.
 
