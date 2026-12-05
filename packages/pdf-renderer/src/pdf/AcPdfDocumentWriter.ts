@@ -7,8 +7,8 @@ import { acPdfRevealFrozenLayersForOcg } from '../viewport/AcPdfLayerVisibility.
 import type { AcPdfFormRegistry } from './AcPdfContentWriter.js'
 import { AcPdfContentWriter } from './AcPdfContentWriter.js'
 import type { AcPdfFontManager } from './AcPdfFontManager.js'
-import { AcPdfOcgManager } from './AcPdfOcgManager.js'
 import { acPdfLayoutSheetIntersectsContent } from './AcPdfLayoutPlot.js'
+import { AcPdfOcgManager } from './AcPdfOcgManager.js'
 import {
   type AcPdfFrameMode,
   type AcPdfPageLayout,
