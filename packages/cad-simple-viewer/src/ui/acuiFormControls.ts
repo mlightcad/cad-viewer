@@ -98,7 +98,8 @@ export function acuiFormHint(text: string): HTMLParagraphElement {
 }
 
 /**
- * Two-column cards. The selected card gets `is-selected`.
+ * Choice cards in a row. Two options use two columns; three options stay on
+ * one row (`ml-ui-form-cards--3`). The selected card gets `is-selected`.
  *
  * @param name - Radio group name. A unique suffix is added when omitted.
  */
@@ -111,7 +112,10 @@ export function acuiFormChoiceCards<T extends string>(
   acuiEnsureFormStyles()
   const groupName = name ?? `ml-ui-form-${++radioGroupSeq}`
   const root = document.createElement('div')
-  root.className = 'ml-ui-form-cards'
+  root.className =
+    choices.length === 3
+      ? 'ml-ui-form-cards ml-ui-form-cards--3'
+      : 'ml-ui-form-cards'
   const inputs: HTMLInputElement[] = []
   let current = value
 
@@ -546,6 +550,9 @@ const FORM_CSS = `
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+.ml-ui-form-cards--3 {
+  grid-template-columns: 1fr 1fr 1fr;
 }
 .ml-ui-form-card {
   display: flex;

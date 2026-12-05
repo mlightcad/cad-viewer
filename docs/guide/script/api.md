@@ -329,7 +329,7 @@ cad.file.saveDxf('./plan-out.dxf')
 
 ### `cad.file.savePdf(path?)`
 
-Queues a PDF export that runs after the script succeeds. Pass a path string or `{ path?, fileName?, exportLayouts?, exportEmptyLayouts?, colorMode?, textMode?, modelSpaceFit? }`. `.pdf` is appended when missing. Defaults: `exportLayouts: true`, `exportEmptyLayouts: false`, `colorMode: 'color'`, `textMode: 'text'`, `modelSpaceFit: 'extents'`. Returns `{ queued: true, index, fileName }`.
+Queues a PDF export that runs after the script succeeds. Pass a path string or `{ path?, fileName?, exportLayouts?, exportEmptyLayouts?, colorMode?, textMode?, modelSpaceFit? }`. `.pdf` is appended when missing. Defaults: `exportLayouts: true`, `exportEmptyLayouts: false`, `colorMode: 'color'`, `textMode: 'text'`, `modelSpaceFit: 'smart'`. Returns `{ queued: true, index, fileName }`.
 
 Delivery matches `saveDxf` (browser download or MCP disk write).
 

@@ -287,10 +287,13 @@ cad.file.saveDxf('./plan-out.dxf')
 
 ### `cad.file.savePdf(path?)`
 
-Queues a PDF export after the script succeeds. Pass a path string or `{ path?, fileName?, exportLayouts?, exportEmptyLayouts?, colorMode?, textMode?, modelSpaceFit? }`. `.pdf` is appended when missing. Returns `{ queued: true, index, fileName }`.
+스크립트가 성공한 뒤 PDF 내보내기를 대기열에 넣습니다. 경로 문자열 또는 `{ path?, fileName?, exportLayouts?, exportEmptyLayouts?, colorMode?, textMode?, modelSpaceFit? }` 를 넘깁니다. 확장자가 없으면 `.pdf` 가 붙습니다. 기본값: `exportLayouts: true`, `exportEmptyLayouts: false`, `colorMode: 'color'`, `textMode: 'text'`, `modelSpaceFit: 'smart'`. 반환값은 `{ queued: true, index, fileName }` 입니다.
+
+전달 방식은 `saveDxf` 와 같습니다(브라우저 다운로드 또는 MCP 디스크 기록).
 
 ```javascript
 cad.file.savePdf('./plan.pdf')
+// or: cad.file.savePdf({ path: './plan.pdf', colorMode: 'monochrome' })
 ```
 
 ### `cad.file.saveHtml(path?)`

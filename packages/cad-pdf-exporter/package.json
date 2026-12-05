@@ -33,9 +33,9 @@
   },
   "dependencies": {
     "@mlightcad/cad-pdf-core": "workspace:*",
-    "@mlightcad/data-model": "1.16.14",
-    "@mlightcad/libredwg-converter": "3.16.14",
-    "@mlightcad/libredwg-web": "0.9.6",
+    "@mlightcad/data-model": "1.16.15",
+    "@mlightcad/libredwg-converter": "3.16.15",
+    "@mlightcad/libredwg-web": "0.9.10",
     "@mlightcad/mtext-parser": "1.5.7",
     "@mlightcad/mtext-renderer": "0.13.10",
     "@mlightcad/pdf-renderer": "workspace:*",

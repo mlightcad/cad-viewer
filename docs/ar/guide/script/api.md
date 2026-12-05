@@ -287,10 +287,13 @@ cad.file.saveDxf('./plan-out.dxf')
 
 ### `cad.file.savePdf(path?)`
 
-Queues a PDF export after the script succeeds. Pass a path string or `{ path?, fileName?, exportLayouts?, exportEmptyLayouts?, colorMode?, textMode?, modelSpaceFit? }`. `.pdf` is appended when missing. Returns `{ queued: true, index, fileName }`.
+يضع تصدير PDF في الانتظار بعد نجاح السكربت. مرّر مسارًا نصيًا أو `{ path?, fileName?, exportLayouts?, exportEmptyLayouts?, colorMode?, textMode?, modelSpaceFit? }`. تُضاف `.pdf` إن غابت اللاحقة. القيم الافتراضية: `exportLayouts: true`، `exportEmptyLayouts: false`، `colorMode: 'color'`، `textMode: 'text'`، `modelSpaceFit: 'smart'`. يُرجع `{ queued: true, index, fileName }`.
+
+التسليم مطابق لـ `saveDxf` (تنزيل المتصفح أو كتابة MCP على القرص).
 
 ```javascript
 cad.file.savePdf('./plan.pdf')
+// or: cad.file.savePdf({ path: './plan.pdf', colorMode: 'monochrome' })
 ```
 
 ### `cad.file.saveHtml(path?)`

@@ -36,6 +36,14 @@ export const PDF_POINTS_PER_MM = 72 / 25.4
 /** Adobe's practical MediaBox limit in user units. */
 export const PDF_MAX_PAGE_SIZE = 14400
 
+/**
+ * ISO A0 long / short edges in millimetres. When a 1:1 FitExtents page would
+ * exceed {@link PDF_MAX_PAGE_SIZE}, content is fitted onto A0 instead of a
+ * hostile ~200-inch sheet that PDF viewers open near 100% zoom (looks blank).
+ */
+export const PDF_OVERFLOW_PAPER_LONG_MM = 1189
+export const PDF_OVERFLOW_PAPER_SHORT_MM = 841
+
 export function mmPerDrawingUnit(insunits: number): number {
   if (!Number.isFinite(insunits)) {
     return 1

@@ -15,6 +15,7 @@ Uses `@mlightcad/data-model` + `@mlightcad/pdf-renderer` through
 
 | Option          | Values                  | Default   | Notes |
 | --------------- | ----------------------- | --------- | ----- |
+| `modelSpaceFit` | `smart` / `extents`     | `smart`   | Model-space framing; no `display` (no live view) |
 | `colorMode`     | `color` / `monochrome`  | `color`   | `monochrome`: white paper, all drawing content black |
 | `textMode`      | `text` / `vector`       | `text`    | `text` embeds fonts so text stays selectable |
 | `exportLayouts` | `true` / `false`        | `true`    | `true`: model space and every paper-space layout, one page each |
@@ -27,8 +28,10 @@ Uses `@mlightcad/data-model` + `@mlightcad/pdf-renderer` through
 | `dwgLicenseKey` | string                  | —         | License for `dwgParser: 'dwg'` |
 | `drawNoPlotLayers` | `true` / `false`     | `false`   | `false`: omit no-plot layers (matches cad-editor / AutoCAD plot) |
 
-Model space is always framed by drawable extents. A headless export has no
-live view, so the plugin's `Display` framing is not offered.
+`smart` peels far outlier geometry (same default as browser `cpdf`). `extents`
+is the true union of drawable boxes. There is no live viewport, so the plugin's
+`Display` framing is not offered (and is coerced to `smart` if it reaches the
+shared core).
 
 In `monochrome` mode, linework and text are black and solid/gradient fills
 become grey by luminance. Wipeouts still mask in white and raster images keep
@@ -42,6 +45,7 @@ After `pnpm build`, from this package:
 ```sh
 node examples/export-pdf.mjs drawing.dwg drawing.pdf
 node examples/export-pdf.mjs drawing.dwg drawing-bw.pdf --color-mode monochrome
+node examples/export-pdf.mjs drawing.dwg drawing.pdf --model-space-fit extents
 node examples/export-pdf.mjs drawing.dwg drawing.pdf --text-mode vector --no-layouts --fonts-dir D:/cad-data
 ```
 
@@ -55,6 +59,7 @@ import {
 
 // File → file
 await exportFileToPdf('drawing.dwg', 'drawing.pdf', {
+  modelSpaceFit: 'smart',
   colorMode: 'monochrome',
   // Local font library: a face folder, that folder with fonts.json, or a
   // cad-data checkout (faces resolved from its fonts/ directory).

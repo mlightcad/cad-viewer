@@ -8,6 +8,12 @@ title: '릴리스별 업그레이드 변경 기록'
 
 ## 최신 버전: 옵션, PICKBOX 및 기본 탐색 품질
 
+::: info PDF 용지 Layout 플롯과 모델 공간 Smart 맞춤
+용지 공간 PDF 페이지는 페이지 설정의 **용지 크기**가 있으면 AutoCAD Plot Area = Layout처럼 처리합니다(MediaBox는 `plotPaperSize`, 용지 단위 1:1, 원점은 배치 `(0,0)`). `LAYOUT.plotsettings`를 가져오는 `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter`가 필요합니다. 용지 크기가 없으면 클러스터된 그리기 범위로 폴백합니다(제목 블록을 잘라내던 기존 1.5× 뷰포트 INSERT 필터는 제거됨).
+
+`AcExPdfExportOptions.modelSpaceFit`은 이제 `'display' | 'extents' | 'smart'`입니다. **`'extents'`**는 진짜 기하 합집합(AutoCAD Extents)입니다. **`'smart'`**는 이전 이상치 클러스터 동작이며 **기본값**입니다(잘못 이름 붙였던 이전 기본 `'extents'`를 대체). 이전 `'extents'` 이름 아래 클러스터에 의존했다면 `'smart'`를 명시하세요.
+:::
+
 ::: info Write 모드 Auto는 화면 밖 저장 모델 뷰에서 폴백합니다
 `openViewMode`를 생략하고 Write 모드가 Saved로 해석되는 경우(데모의 **Auto**), 모델 공간 VPORT `*ACTIVE`가 변환된 도면 범위**완전히 밖**에 있으면 지오메트리가 준비된 뒤 해당 범위로 다시 프레이밍합니다. `openViewMode: AcApOpenViewMode.Saved`를 명시하면 화면 밖이어도 저장된 뷰를 복원합니다. Read/Review 기본값(Extents)은 그대로입니다. [Simple CAD Viewer 통합](./integrate-simple-cad-viewer.md#viewer-options)을 참고하세요.
 :::

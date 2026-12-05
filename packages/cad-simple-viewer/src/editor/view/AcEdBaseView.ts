@@ -728,6 +728,14 @@ export abstract class AcEdBaseView {
   abstract zoomToSmartExtents(timeout?: number): void | Promise<void>
 
   /**
+   * Resolves the same world box {@link zoomToSmartExtents} would frame, without
+   * changing the camera. Used by PDF/HTML export so “Smart” matches the toolbar.
+   *
+   * @returns Dominant-cluster box, or `undefined` when clustering cannot run.
+   */
+  abstract getSmartDrawingExtents(): Promise<AcGeBox2d | undefined>
+
+  /**
    * Moves the current view to the specified 2D point at the given scale.
    *
    * @param point - Target location in world coordinates to fly the view to.

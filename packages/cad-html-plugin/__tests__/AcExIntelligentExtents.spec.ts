@@ -51,6 +51,33 @@ describe('acexHtmlComputeIntelligentExtentsFromBatchEntries', () => {
     expect(smart!.minX).toBeGreaterThan(489000)
   })
 
+  it('drops needle-thin poison batch AABBs', () => {
+    const site = Array.from({ length: 12 }, (_, i) => ({
+      layer: 'site',
+      extents: {
+        minX: 3000 + (i % 6) * 20000,
+        minY: 1000 + Math.floor(i / 6) * 200000,
+        maxX: 20000 + (i % 6) * 20000,
+        maxY: 120000 + Math.floor(i / 6) * 200000
+      }
+    }))
+    const poison = {
+      layer: 'bad',
+      extents: {
+        minX: 124832,
+        minY: 65700,
+        maxX: 137626,
+        maxY: 37646184
+      }
+    }
+    const smart = acexHtmlComputeIntelligentExtentsFromBatchEntries([
+      ...site,
+      poison
+    ])
+    expect(smart).not.toBeNull()
+    expect(smart!.maxY).toBeLessThan(1e6)
+  })
+
   it('still peels outliers when only a few batches remain', () => {
     const entries = [
       {
