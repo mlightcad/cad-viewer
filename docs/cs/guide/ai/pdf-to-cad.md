@@ -10,7 +10,7 @@ Výkresy PDF uchovávají pouze to, co bylo vytištěno: křivky jsou Bézierovy
 
 | Tlačítko           | Příkaz                     | Co dělá                                                                   |
 | ------------------ | -------------------------- | ------------------------------------------------------------------------- |
-| Import PDF         | `pdfimport` / `-pdfimport` | Importuje stránku PDF a obnoví křivky, bloky, tloušťky čar a typy čar     |
+| Importovat PDF     | `pdfimport` / `-pdfimport` | Importuje stránku PDF a obnoví křivky, bloky, tloušťky čar a typy čar     |
 | Kalibrovat měřítko | `pdfscale`                 | Změní měřítko importu na skutečnou velikost podle jedné známé vzdálenosti |
 | Obnovit text       | `pdftext`                  | Převede rozložené tahy textu zpět na text                                 |
 | Obnovit kóty       | `pdfdim`                   | Převede rozložené kóty zpět na kótovací objekty                           |
@@ -24,7 +24,7 @@ Pracujte od celého výkresu k jednotlivým oblastem, nastavte styly před vytv�
 
 ```mermaid
 flowchart LR
-  A["1. Import PDF<br/>pdfimport"] --> B["2. Kalibrace měřítka<br/>pdfscale"]
+  A["1. Importovat PDF<br/>pdfimport"] --> B["2. Kalibrace měřítka<br/>pdfscale"]
   B --> C["3. Obnovení jednoduchých prvků<br/>Styl textu → pdftext<br/>pdfhatch"]
   C --> D["4. Obnovení složitých prvků<br/>Styl kót → pdfdim"]
   D --> E["5. Obnovení bloků<br/>BSEARCH / BDETECT"]
@@ -38,7 +38,7 @@ flowchart LR
 5. **Obnovte bloky**: pro opakující se symboly, které jsou stále volnou geometrií, použijte Chytré bloky. Pokud máte úplný vzorek, použijte **Vyhledat a převést** (`BSEARCH`); pokud nevíte, které symboly se opakují, použijte **Detekovat a převést** (`BDETECT`). Import PDF obvykle přiřazuje hladiny podle barvy, proto při hledání vypněte **Stejná hladina**.
 6. **Zkontrolujte a uložte**: porovnejte celkový vzhled a klíčové oblasti s původním PDF, bodově zkontrolujte známé vzdálenosti, obsah textů, hodnoty kót, hranice šraf, reference bloků a atributy a potom uložte jako DWG nebo DXF.
 
-## Import (`pdfimport`)
+## Importovat (`pdfimport`)
 
 1. Vyberte soubor PDF. Otevře se dialog **Importovat PDF**.
 2. V části **Stránka k importu** zvolte stránku (jen u vícestránkových souborů). Náhled zobrazí stránku; tlačítko miniatur vedle něj vypíše všechny stránky. **Procházet...** vybere jiný soubor.

@@ -7,7 +7,8 @@ export default {
     export: '导出为DXF',
     exportImage: '导出图片',
     options: '选项',
-    about: '关于'
+    about: '关于',
+    quit: '退出'
   },
   ribbon: {
     tab: {

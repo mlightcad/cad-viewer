@@ -7,7 +7,8 @@ export default {
     export: 'تصدير إلى DXF',
     exportImage: 'تصدير إلى صورة',
     options: 'خيارات',
-    about: 'حول'
+    about: 'حول',
+    quit: 'خروج'
   },
   ribbon: {
     tab: {
