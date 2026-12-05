@@ -1,3 +1,41 @@
+export const acapMouseBindingLabels = {
+  title: 'Přiřazení myši',
+  close: 'Zavřít',
+  mode2d: '2D pohled',
+  mode3d: 'Režim 3D oběžné dráhy',
+  select: 'Vybrat / určit bod',
+  pan: 'Posunout',
+  orbit: 'Otáčet pohled',
+  confirm: 'Potvrdit příkaz',
+  button: 'Tlačítko myši',
+  left: 'Levé tlačítko',
+  middle: 'Prostřední tlačítko',
+  right: 'Pravé tlačítko',
+  hint: 'Kolečko myši vždy mění přiblížení. Kliknutí potvrzuje; tažení posouvá nebo otáčí pohled.',
+  conflict: 'Tyto akce nemohou používat stejné tlačítko myši:',
+  reset: 'Obnovit vestavěné výchozí hodnoty',
+  cancel: 'Zrušit',
+  save: 'Uložit'
+}
+
+export const acapViewCubeLabels = {
+  top: 'HORNÍ',
+  bottom: 'DOLNÍ',
+  front: 'PŘEDNÍ',
+  back: 'ZADNÍ',
+  left: 'LEVÁ',
+  right: 'PRAVÁ',
+  compassAria: 'Kompas ViewCube',
+  home: 'Domovské zobrazení',
+  setHome: 'Nastavit aktuální zobrazení jako domovské',
+  rollCw: 'Otočit zobrazení po směru hodinových ručiček',
+  rollCcw: 'Otočit zobrazení proti směru hodinových ručiček',
+  ucsMenu: 'Nabídka UCS',
+  ucsWorld: 'Svět',
+  ucsPrevious: 'Předchozí',
+  ucsUnnamed: 'Bez názvu'
+}
+
 export default {
   document: {
     untitled: 'Bez názvu'
@@ -132,22 +170,7 @@ export default {
     copyright: '© {year} mlightcad. Všechna práva vyhrazena.',
     ok: 'OK'
   },
-  mouseBindings: {
-    title: 'Přiřazení myši',
-    mode2d: '2D pohled',
-    mode3d: 'Režim 3D oběžné dráhy',
-    select: 'Vybrat / určit bod',
-    pan: 'Posunout',
-    orbit: 'Otáčet pohled',
-    confirm: 'Potvrdit příkaz',
-    button: 'Tlačítko myši',
-    left: 'Levé tlačítko',
-    middle: 'Prostřední tlačítko',
-    right: 'Pravé tlačítko',
-    hint: 'Kolečko myši vždy mění přiblížení. Kliknutí potvrzuje; tažení posouvá nebo otáčí pohled.',
-    conflict: 'Tyto akce nemohou používat stejné tlačítko myši:',
-    reset: 'Obnovit vestavěné výchozí hodnoty'
-  },
+  mouseBindings: acapMouseBindingLabels,
   optionsDlg: {
     title: 'Možnosti',
     close: 'Zavřít',
@@ -289,21 +312,5 @@ export default {
       measurements: 'Měření'
     }
   },
-  viewCube: {
-    top: 'HORNÍ',
-    bottom: 'DOLNÍ',
-    front: 'PŘEDNÍ',
-    back: 'ZADNÍ',
-    left: 'LEVÁ',
-    right: 'PRAVÁ',
-    compassAria: 'Kompas ViewCube',
-    home: 'Domovské zobrazení',
-    setHome: 'Nastavit aktuální zobrazení jako domovské',
-    rollCw: 'Otočit zobrazení po směru hodinových ručiček',
-    rollCcw: 'Otočit zobrazení proti směru hodinových ručiček',
-    ucsMenu: 'Nabídka UCS',
-    ucsWorld: 'Svět',
-    ucsPrevious: 'Předchozí',
-    ucsUnnamed: 'Bez názvu'
-  }
+  viewCube: acapViewCubeLabels
 }

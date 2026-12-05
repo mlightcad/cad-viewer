@@ -8,6 +8,8 @@ export const acexHtmlJaMessages = {
     viewerTools: 'ビューア ツール',
     select: '選択',
     pan: '画面移動',
+    orbit3D: '3D回転',
+    view2D: '2D表示',
     zoom: 'ズーム',
     zoomExtents: '範囲',
     zoomSmartExtents: 'スマート',
@@ -46,6 +48,7 @@ export const acexHtmlJaMessages = {
     layers: '画層',
     layout: 'レイアウト',
     settings: '設定',
+    mouseBindings: 'マウスボタンの設定',
     simulatedMouseOn: 'マウス',
     simulatedMouseOff: 'ルーペ',
     themeLight: 'ライト',
@@ -62,6 +65,13 @@ export const acexHtmlJaMessages = {
     collapse: 'ツールバーを折りたたむ',
     expand: 'ツールバーを展開',
     moreOverflow: 'その他のツール'
+  },
+  mouseBindings: {
+    hint2D:
+      '2D ナビゲーションのマウスボタンを割り当てます。ホイールでズームします。',
+    hint: 'ホイールでズームします。3D表示では選択と確定はできません。計測や注釈には2D表示に戻ってください。',
+    storageError:
+      'マウス設定を保存できません。ブラウザーのストレージ権限を確認してください。'
   },
   settings: {
     ortho: '直交モードの切り替え',

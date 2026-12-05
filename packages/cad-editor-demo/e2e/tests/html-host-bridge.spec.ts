@@ -185,6 +185,18 @@ test.beforeAll(async () => {
     '/measure.html',
     acexHtmlPackHtml(snapshot(), { viewerRuntime, hostBridge })
   )
+  const orbitSnapshot = snapshot()
+  orbitSnapshot.meta.enable3DNavigation = true
+  orbitSnapshot.layouts[0]!.lineBatches[0]!.positions = Float32Array.from([
+    0, 0, 0, 10, 10, 50
+  ])
+  orbitSnapshot.layouts[0]!.lineBatches[1]!.positions = Float32Array.from([
+    80, 80, 0, 100, 100, 50
+  ])
+  html(
+    '/orbit.html',
+    acexHtmlPackHtml(orbitSnapshot, { viewerRuntime, hostBridge })
+  )
   html(
     '/view.html',
     acexHtmlPackHtml(snapshot('view', false), { viewerRuntime, hostBridge })
@@ -337,8 +349,13 @@ function success(response: AcExHtmlHostResponse): AcExHtmlHostState {
   return response.state
 }
 
-async function openHost(page: Page, viewer = 'measure.html') {
-  await page.goto(`${hostOrigin}/?viewer=${viewer}`)
+async function openHost(
+  page: Page,
+  viewer = 'measure.html',
+  nativeToolbar = false
+) {
+  const toolbar = nativeToolbar ? '&toolbar=native' : ''
+  await page.goto(`${hostOrigin}/?viewer=${viewer}${toolbar}`)
   await expect(
     page.frameLocator('#viewer').locator('#mlcad-canvas-host canvas')
   ).toBeVisible()
@@ -350,6 +367,100 @@ async function openHost(page: Page, viewer = 'measure.html') {
     })
     .toEqual({ geometry: true, osnap: true })
 }
+
+test('keeps hosted exports 2D-only unless 3D navigation is enabled', async ({
+  page
+}) => {
+  await openHost(page, 'measure.html', true)
+  const viewer = page.frameLocator('#viewer')
+  await expect(viewer.locator('[data-toolbar-item-id="orbit-3d"]')).toHaveCount(
+    0
+  )
+  await expect(viewer.locator('.ml-viewcube-compass')).toHaveCount(0)
+})
+
+test('combines host controls with opt-in 3D navigation', async ({ page }) => {
+  await openHost(page, 'orbit.html', true)
+  const viewer = page.frameLocator('#viewer')
+  const orbitButton = viewer.locator('[data-toolbar-item-id="orbit-3d"]')
+  const cube = viewer.locator('.ml-viewcube-compass')
+  const canvas = viewer.locator('#mlcad-canvas-host canvas')
+
+  await expect(cube).toBeVisible()
+  await orbitButton.click()
+  await expect(orbitButton).toHaveAttribute('aria-label', '2D View')
+
+  let state = success(await command(page, { type: 'get-state' }))
+  const beforeWheel = state.camera.zoom
+  await page.evaluate(() => {
+    window.bridgeMessages.length = 0
+  })
+  const bounds = await canvas.boundingBox()
+  if (!bounds) throw new Error('Canvas bounds unavailable')
+  await page.mouse.move(
+    bounds.x + bounds.width / 2,
+    bounds.y + bounds.height / 2
+  )
+  await page.mouse.wheel(0, -100)
+  await expect
+    .poll(() =>
+      page.evaluate(
+        previous =>
+          window.bridgeMessages.some(
+            message =>
+              message.type === 'state-changed' &&
+              message.state.camera.zoom !== previous
+          ),
+        beforeWheel
+      )
+    )
+    .toBe(true)
+  state = success(await command(page, { type: 'get-state' }))
+  expect(state.camera.zoom).not.toBe(beforeWheel)
+
+  const beforeZoom = state.camera.zoom
+  const beforeZoomImage = await canvas.screenshot()
+  state = success(await command(page, { type: 'zoom', mode: 'in' }))
+  expect(state.camera.zoom).toBeGreaterThan(beforeZoom)
+  expect((await canvas.screenshot()).equals(beforeZoomImage)).toBe(false)
+
+  const beforeLayerZoom = state.camera.zoom
+  state = success(await command(page, { type: 'zoom-layer', name: '0' }))
+  expect(state.camera.zoom).toBeGreaterThan(beforeLayerZoom)
+  expect(state.camera.centerX).toBeCloseTo(5)
+  expect(state.camera.centerY).toBeCloseTo(5)
+
+  await command(page, { type: 'set-navigation', mode: 'pan' })
+  await expect(orbitButton).toHaveAttribute('aria-label', '2D View')
+  state = success(
+    await command(page, { type: 'set-navigation', mode: 'select' })
+  )
+  expect(state.navigation).toBe('select')
+  await expect(orbitButton).toHaveAttribute('aria-label', '3D Orbit')
+
+  await orbitButton.click()
+  await command(page, { type: 'measure-mode', mode: 'distance' })
+  await expect(viewer.locator('#mlcad-measure-overlays')).not.toBeHidden()
+  await viewer.getByRole('button', { name: 'Got it' }).click()
+  await command(page, { type: 'cancel' })
+  await expect(orbitButton).toHaveAttribute('aria-label', '3D Orbit')
+
+  await orbitButton.click()
+  await command(page, { type: 'markup-mode', mode: 'arrow' })
+  await expect(viewer.locator('#mlcad-markup-overlays')).not.toBeHidden()
+  await command(page, { type: 'cancel' })
+  await expect(orbitButton).toHaveAttribute('aria-label', '3D Orbit')
+
+  await orbitButton.click()
+  state = success(await command(page, { type: 'set-layout', id: 'paper' }))
+  expect(state.activeLayoutId).toBe('paper')
+  await expect(cube).toBeHidden()
+  await expect(orbitButton).toBeDisabled()
+  state = success(await command(page, { type: 'set-layout', id: 'model' }))
+  expect(state.activeLayoutId).toBe('model')
+  await expect(cube).toBeVisible()
+  await expect(orbitButton).toHaveAttribute('aria-label', '3D Orbit')
+})
 
 test('host controls reuse viewer actions and leave drawing and file dialogs in the iframe', async ({
   page

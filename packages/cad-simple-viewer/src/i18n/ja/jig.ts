@@ -2078,6 +2078,7 @@ export default {
     background: '背景色',
     initialView: 'HTML を開いたときの初期ビュー',
     viewerMode: 'オフライン ビューアのモード',
+    enable3DNavigation: '書き出した HTML で 3D ナビゲーションを有効にする',
     chunkSizeMiB: 'チャンク サイズ (MiB、複数ファイル パッケージ)',
     compressChunks: 'チャンクを圧縮 (複数ファイル パッケージ)',
     keywords: {

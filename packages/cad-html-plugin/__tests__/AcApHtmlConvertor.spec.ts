@@ -21,6 +21,26 @@ describe('AcApHtmlConvertor', () => {
     ).toEqual({ parentOrigin: 'https://host.example' })
   })
 
+  it('resolves 3D navigation independently of the host bridge', () => {
+    expect(
+      resolveAcApHtmlExportOptions({
+        hostBridge: { parentOrigin: 'https://host.example/' }
+      })
+    ).toMatchObject({
+      enable3DNavigation: false,
+      hostBridge: { parentOrigin: 'https://host.example' }
+    })
+    expect(
+      resolveAcApHtmlExportOptions({
+        enable3DNavigation: true,
+        hostBridge: { parentOrigin: 'https://host.example/' }
+      })
+    ).toMatchObject({
+      enable3DNavigation: true,
+      hostBridge: { parentOrigin: 'https://host.example' }
+    })
+  })
+
   it('rejects an invalid host bridge origin while resolving export options', () => {
     expect(() =>
       resolveAcApHtmlExportOptions({

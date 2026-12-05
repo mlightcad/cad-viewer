@@ -17,6 +17,7 @@ describeIfBuilt('viewer-runtime.iife.js cad-simple-viewer surface', () => {
   it('keeps the trimmed UI toolbar / shortcut surface', () => {
     expect(source).toContain('ml-ex-ui-toolbar')
     expect(source).toContain('ml-ui-shortcut-toolbar')
+    expect(source).toContain('ml-viewcube-compass')
   })
 
   it('does not embed the full cad-simple-viewer application stack', () => {
@@ -29,9 +30,6 @@ describeIfBuilt('viewer-runtime.iife.js cad-simple-viewer surface', () => {
       'sendStringToExecute',
       'AcTrView2d',
       '@mlightcad/three-renderer',
-      // Compass UI DOM class — do not use the bare substring "ViewCube"
-      // (settings key isShowViewCubeCompass is intentionally in this bundle).
-      'ml-viewcube-compass',
       'LibreDWG',
       'parseDwgFile',
       'notification-center',

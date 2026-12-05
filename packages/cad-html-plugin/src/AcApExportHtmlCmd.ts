@@ -108,6 +108,14 @@ export class AcApExportHtmlCmd extends AcEdCommand {
       return undefined
     }
 
+    const enable3DNavigation = await this.promptYesNo(
+      'jig.chtml.enable3DNavigation',
+      defaults.enable3DNavigation
+    )
+    if (enable3DNavigation === undefined) {
+      return undefined
+    }
+
     let maxChunkBytes: number | undefined
     let compressChunks: boolean | undefined
     if (exportFormat === 'multi') {
@@ -133,6 +141,7 @@ export class AcApExportHtmlCmd extends AcEdCommand {
       background,
       initialView,
       viewerMode,
+      enable3DNavigation,
       ...(exportFormat === 'multi' ? { maxChunkBytes, compressChunks } : {})
     })
   }

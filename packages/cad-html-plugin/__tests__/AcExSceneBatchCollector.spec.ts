@@ -36,6 +36,17 @@ jest.mock('@mlightcad/three-renderer', () => {
   }
 })
 
+import {
+  acexHtmlCompactIndexedSlice,
+  acexHtmlReadBatchWorldOffset,
+  acexHtmlToWcsCoord
+} from '@mlightcad/cad-html-core'
+import {
+  acexHtmlCollectBatchesFromObject3D,
+  acexHtmlExportActiveBatchedLine2Slice,
+  acexHtmlExportActiveBatchedSlice,
+  acexHtmlExportBufferGeometrySlice
+} from '@mlightcad/cad-html-core'
 import * as THREE from 'three'
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
@@ -54,17 +65,6 @@ import {
   getHighlightUserData,
   getSceneDrawableUserData
 } from '../../three-renderer/src/util/AcTrObjectUserData'
-import {
-  acexHtmlCompactIndexedSlice,
-  acexHtmlReadBatchWorldOffset,
-  acexHtmlToWcsCoord
-} from '@mlightcad/cad-html-core'
-import {
-  acexHtmlCollectBatchesFromObject3D,
-  acexHtmlExportActiveBatchedLine2Slice,
-  acexHtmlExportActiveBatchedSlice,
-  acexHtmlExportBufferGeometrySlice
-} from '@mlightcad/cad-html-core'
 
 const BATCH_SLOT_ACTIVE = 0b11
 const BATCH_SLOT_HIDDEN = 0b01
@@ -377,11 +377,11 @@ function createRebasedLineSegments(
 
 describe('acexHtmlCollectBatchesFromObject3D rebase offsets', () => {
   it('exports batched line geometry with the batch origin offset', () => {
-    const worldOffset = new THREE.Vector3(1_000_000, 2_000_000, 0)
+    const worldOffset = new THREE.Vector3(1_000_000, 2_000_000, 300)
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute(
       'position',
-      new THREE.Float32BufferAttribute([0, 0, 0, 100, 50, 0], 3)
+      new THREE.Float32BufferAttribute([0, 0, 5, 100, 50, 15], 3)
     )
     geometry.setIndex([0, 1])
 
@@ -400,22 +400,25 @@ describe('acexHtmlCollectBatchesFromObject3D rebase offsets', () => {
     // Batch origin is the first geometry bbox center plus worldOffset.
     expect(exported.offset[0]).toBeCloseTo(1_000_050, 3)
     expect(exported.offset[1]).toBeCloseTo(2_000_025, 3)
-    expect(acexHtmlToWcsCoord(exported.positions[0]!, exported.offset[0]!)).toBeCloseTo(
-      1_000_000,
-      3
-    )
-    expect(acexHtmlToWcsCoord(exported.positions[1]!, exported.offset[1]!)).toBeCloseTo(
-      2_000_000,
-      3
-    )
-    expect(acexHtmlToWcsCoord(exported.positions[3]!, exported.offset[0]!)).toBeCloseTo(
-      1_000_100,
-      3
-    )
-    expect(acexHtmlToWcsCoord(exported.positions[4]!, exported.offset[1]!)).toBeCloseTo(
-      2_000_050,
-      3
-    )
+    expect(exported.offset[2]).toBeCloseTo(310, 3)
+    expect(
+      acexHtmlToWcsCoord(exported.positions[0]!, exported.offset[0]!)
+    ).toBeCloseTo(1_000_000, 3)
+    expect(
+      acexHtmlToWcsCoord(exported.positions[1]!, exported.offset[1]!)
+    ).toBeCloseTo(2_000_000, 3)
+    expect(
+      acexHtmlToWcsCoord(exported.positions[2]!, exported.offset[2]!)
+    ).toBeCloseTo(305, 3)
+    expect(
+      acexHtmlToWcsCoord(exported.positions[3]!, exported.offset[0]!)
+    ).toBeCloseTo(1_000_100, 3)
+    expect(
+      acexHtmlToWcsCoord(exported.positions[4]!, exported.offset[1]!)
+    ).toBeCloseTo(2_000_050, 3)
+    expect(
+      acexHtmlToWcsCoord(exported.positions[5]!, exported.offset[2]!)
+    ).toBeCloseTo(315, 3)
   })
 
   it('uses matrixWorld translation for rebased lines nested under a parent', () => {

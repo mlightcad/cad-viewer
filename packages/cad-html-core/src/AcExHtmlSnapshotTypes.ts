@@ -459,6 +459,12 @@ export interface AcExHtmlSnapshot {
      */
     viewerMode?: AcExHtmlViewerMode
     /**
+     * Whether model-space 3D orbit and ViewCube navigation are available.
+     * Defaults to `false`, including snapshots that omit this field.
+     * The viewer always opens in 2D.
+     */
+    enable3DNavigation?: boolean
+    /**
      * Absolute root URL for localized user-guide pages. When omitted, the
      * offline viewer uses the default mlightcad docs site.
      */

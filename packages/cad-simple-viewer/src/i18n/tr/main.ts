@@ -1,3 +1,41 @@
+export const acapMouseBindingLabels = {
+  title: 'Fare atamaları',
+  close: 'Kapat',
+  mode2d: '2B görünüm',
+  mode3d: '3B yörünge modu',
+  select: 'Seç / nokta belirle',
+  pan: 'Kaydır',
+  orbit: 'Yörüngede döndür',
+  confirm: 'Komutu onayla',
+  button: 'Fare düğmesi',
+  left: 'Sol düğme',
+  middle: 'Orta düğme',
+  right: 'Sağ düğme',
+  hint: 'Fare tekerleği her zaman yakınlaştırır. Tıklama onaylar; sürükleme kaydırır veya yörüngede döndürür.',
+  conflict: 'Bu eylemler aynı fare düğmesini kullanamaz:',
+  reset: 'Yerleşik varsayılanları geri yükle',
+  cancel: 'İptal',
+  save: 'Kaydet'
+}
+
+export const acapViewCubeLabels = {
+  top: 'ÜST',
+  bottom: 'ALT',
+  front: 'ÖN',
+  back: 'ARKA',
+  left: 'SOL',
+  right: 'SAĞ',
+  compassAria: 'ViewCube pusulası',
+  home: 'Ana görünüm',
+  setHome: 'Geçerli görünümü ana görünüm yap',
+  rollCw: 'Görünümü saat yönünde döndür',
+  rollCcw: 'Görünümü saat yönünün tersine döndür',
+  ucsMenu: 'UCS menüsü',
+  ucsWorld: 'Dünya',
+  ucsPrevious: 'Önceki',
+  ucsUnnamed: 'Adsız'
+}
+
 export default {
   document: {
     untitled: 'Adsız'
@@ -132,22 +170,7 @@ export default {
     copyright: '© {year} mlightcad. Tüm hakları saklıdır.',
     ok: 'Tamam'
   },
-  mouseBindings: {
-    title: 'Fare atamaları',
-    mode2d: '2B görünüm',
-    mode3d: '3B yörünge modu',
-    select: 'Seç / nokta belirle',
-    pan: 'Kaydır',
-    orbit: 'Yörüngede döndür',
-    confirm: 'Komutu onayla',
-    button: 'Fare düğmesi',
-    left: 'Sol düğme',
-    middle: 'Orta düğme',
-    right: 'Sağ düğme',
-    hint: 'Fare tekerleği her zaman yakınlaştırır. Tıklama onaylar; sürükleme kaydırır veya yörüngede döndürür.',
-    conflict: 'Bu eylemler aynı fare düğmesini kullanamaz:',
-    reset: 'Yerleşik varsayılanları geri yükle'
-  },
+  mouseBindings: acapMouseBindingLabels,
   optionsDlg: {
     title: 'Seçenekler',
     close: 'Kapat',
@@ -289,21 +312,5 @@ export default {
       measurements: 'Ölçümler'
     }
   },
-  viewCube: {
-    top: 'ÜST',
-    bottom: 'ALT',
-    front: 'ÖN',
-    back: 'ARKA',
-    left: 'SOL',
-    right: 'SAĞ',
-    compassAria: 'ViewCube pusulası',
-    home: 'Ana görünüm',
-    setHome: 'Geçerli görünümü ana görünüm yap',
-    rollCw: 'Görünümü saat yönünde döndür',
-    rollCcw: 'Görünümü saat yönünün tersine döndür',
-    ucsMenu: 'UCS menüsü',
-    ucsWorld: 'Dünya',
-    ucsPrevious: 'Önceki',
-    ucsUnnamed: 'Adsız'
-  }
+  viewCube: acapViewCubeLabels
 }

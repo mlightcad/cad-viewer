@@ -19,6 +19,10 @@ export interface AcUiMouseBindingsPanelOptions {
   value: AcApMouseBindings
   /** Show the "restore built-in defaults" button below the fields. */
   showReset?: boolean
+  /** Include 3D assignments. Defaults to `true`; 2D-only hosts may omit them. */
+  show3D?: boolean
+  /** Override the explanatory hint for hosts with limited actions. */
+  hint?: string
   /**
    * `split` places the 2D and 3D sections side by side (stacked again on
    * narrow screens). Defaults to `stacked`.
@@ -48,6 +52,7 @@ export class AcUiMouseBindingsPanel {
   private readonly content: HTMLDivElement
   private readonly error: HTMLDivElement
   private draft: AcApMouseBindings
+  private readonly show3D: boolean
 
   /**
    * @param options - Initial bindings and whether to show the reset button.
@@ -55,13 +60,14 @@ export class AcUiMouseBindingsPanel {
   constructor(options: AcUiMouseBindingsPanelOptions) {
     AcUiMouseBindingsPanel.ensureStyles()
     this.draft = cloneBindings(options.value)
+    this.show3D = options.show3D !== false
 
     this.root = document.createElement('div')
     this.root.className = 'ml-ui-mouse-bindings'
 
     const hint = document.createElement('p')
     hint.className = 'ml-ui-mouse-bindings-hint'
-    hint.textContent = t('hint')
+    hint.textContent = options.hint ?? t('hint')
 
     this.content = document.createElement('div')
     this.content.className =
@@ -105,6 +111,11 @@ export class AcUiMouseBindingsPanel {
     this.error.textContent = `${t('conflict')} ${this.modeLabel(conflict.mode)} — ${this.actionLabel(conflict.first)} / ${this.actionLabel(conflict.second)}`
   }
 
+  /** Shows a host-provided error message. */
+  showError(message: string): void {
+    this.error.textContent = message
+  }
+
   /** Clears the error line. */
   clearError(): void {
     this.error.textContent = ''
@@ -121,6 +132,7 @@ export class AcUiMouseBindingsPanel {
   private render(): void {
     this.content.replaceChildren()
     for (const mode of ['2d', '3d'] as const) {
+      if (mode === '3d' && !this.show3D) continue
       const section = document.createElement('fieldset')
       section.className = 'ml-ui-mouse-bindings-section'
       const title = document.createElement('legend')

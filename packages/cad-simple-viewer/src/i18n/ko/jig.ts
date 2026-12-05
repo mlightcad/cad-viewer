@@ -2067,6 +2067,7 @@ export default {
     background: '배경색',
     initialView: 'HTML을 열 때의 초기 뷰',
     viewerMode: '오프라인 뷰어 모드',
+    enable3DNavigation: '내보낸 HTML에서 3D 탐색 사용',
     chunkSizeMiB: '청크 크기(MiB) (다중 파일 패키지)',
     compressChunks: '청크 압축 (다중 파일 패키지)',
     keywords: {

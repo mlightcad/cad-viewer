@@ -8,6 +8,8 @@ export const acexHtmlKoMessages = {
     viewerTools: '뷰어 도구',
     select: '선택',
     pan: '초점이동',
+    orbit3D: '3D 궤도',
+    view2D: '2D 보기',
     zoom: '줌',
     zoomExtents: '범위',
     zoomSmartExtents: '스마트',
@@ -46,6 +48,7 @@ export const acexHtmlKoMessages = {
     layers: '도면층',
     layout: '배치',
     settings: '설정',
+    mouseBindings: '마우스 버튼 설정',
     simulatedMouseOn: '마우스',
     simulatedMouseOff: '돋보기',
     themeLight: '밝게',
@@ -62,6 +65,12 @@ export const acexHtmlKoMessages = {
     collapse: '도구막대 접기',
     expand: '도구막대 펼치기',
     moreOverflow: '추가 도구'
+  },
+  mouseBindings: {
+    hint2D: '2D 탐색에 사용할 마우스 버튼을 지정합니다. 휠로 확대/축소합니다.',
+    hint: '휠로 확대/축소합니다. 3D에서는 선택과 확인을 사용할 수 없으므로 측정과 주석은 2D로 돌아가서 수행하세요.',
+    storageError:
+      '마우스 설정을 저장할 수 없습니다. 브라우저 저장소 권한을 확인하세요.'
   },
   settings: {
     ortho: '직교 모드 전환',

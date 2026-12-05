@@ -8,7 +8,13 @@ import {
 import { AcApViewCubeCompassOverlay } from '../src/view/AcApViewCubeCompassOverlay'
 
 jest.mock('../src/service/AcApUcsService', () => ({
-  AcApUcsService: { getCurrentName: () => 'World' }
+  AcApUcsService: {
+    getCurrentName: jest.fn(() => 'Other drawing'),
+    listUcsNames: jest.fn(() => [{ name: 'Other drawing', kind: 'named' }])
+  },
+  UCS_WORLD_NAME: 'World',
+  UCS_PREVIOUS_NAME: 'Previous',
+  UCS_UNNAMED_NAME: 'Unnamed'
 }))
 
 describe('ViewCube navigation gate', () => {
@@ -42,6 +48,36 @@ describe('ViewCube navigation gate', () => {
   afterEach(() => {
     jest.useRealTimers()
     jest.restoreAllMocks()
+  })
+
+  it('shows only World for a snapshot without a live drawing database', () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const overlay = new AcApViewCubeCompassOverlay(container)
+    const controller = new AcApViewCubeCompassController(overlay, {
+      getViewOrientation: () => orientation,
+      setViewOrientation: jest.fn(),
+      isModelSpace: () => true,
+      worldOnly: true,
+      getWidth: () => 800,
+      getCanvas: () => document.createElement('canvas')
+    })
+    try {
+      controller.sync()
+      dispatchPointer(
+        overlay.element.querySelector('[data-action="ucs-menu"]')!,
+        'pointerdown',
+        0,
+        0
+      )
+      const menu = document.querySelector('.ml-viewcube-ucs-menu')!
+      expect(menu.textContent).not.toContain('Other drawing')
+      expect(menu.querySelectorAll('[role="menuitem"]')).toHaveLength(2)
+    } finally {
+      controller.dispose()
+      overlay.dispose()
+      container.remove()
+    }
   })
 
   it('keeps the cube visible and allows preset views while orbit is disabled', () => {

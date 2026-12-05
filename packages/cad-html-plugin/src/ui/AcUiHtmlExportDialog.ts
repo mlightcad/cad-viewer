@@ -153,6 +153,7 @@ export class AcUiHtmlExportDialog extends AcUiDialog {
   private background: HtmlBackground = 'black'
   private initialView: HtmlInitialView = 'fit'
   private viewerMode: HtmlViewerMode = 'measure'
+  private enable3DNavigation = false
   private chunkSizeMiB = CHUNK_DEFAULT
   private compressChunks = true
   private expiry: HtmlExpiry = 'never'
@@ -390,6 +391,19 @@ export class AcUiHtmlExportDialog extends AcUiDialog {
       ).root
     )
 
+    viewer.body.append(
+      acuiFormToggle({
+        label: t('enable3DNavigation'),
+        hint: t('enable3DNavigationHint'),
+        checked: this.enable3DNavigation,
+        yes: t('yes'),
+        no: t('no'),
+        onChange: checked => {
+          this.enable3DNavigation = checked
+        }
+      }).root
+    )
+
     return acuiFormStack(background.root, initial.root, viewer.root)
   }
 
@@ -574,6 +588,7 @@ export class AcUiHtmlExportDialog extends AcUiDialog {
       background: this.background,
       initialView: this.initialView,
       viewerMode: this.viewerMode,
+      enable3DNavigation: this.enable3DNavigation,
       expiryDays,
       expiresAt:
         this.exportFormat === 'single' && this.expiry === 'custom'

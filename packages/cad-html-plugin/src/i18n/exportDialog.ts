@@ -54,6 +54,9 @@ export const htmlExportDialogCopy: Record<
     viewerModeViewHint: 'Pan, zoom, and layer controls only',
     viewerModeMeasure: 'Measure & Review',
     viewerModeMeasureHint: 'View tools plus measurement and markup annotations',
+    enable3DNavigation: 'Enable 3D navigation',
+    enable3DNavigationHint:
+      'Allow model-space orbit and ViewCube navigation. Off keeps the exported viewer 2D-only',
     expirySection: 'Validity',
     expiry1Day: '1 day',
     expiry7Days: '7 days',
@@ -122,6 +125,9 @@ export const htmlExportDialogCopy: Record<
     viewerModeViewHint: '仅平移、缩放与图层控制',
     viewerModeMeasure: '测量与批注',
     viewerModeMeasureHint: '查看工具，以及测量与批注',
+    enable3DNavigation: '启用三维导航',
+    enable3DNavigationHint:
+      '允许模型空间三维环绕与 ViewCube 导航。关闭后，导出的查看器仅支持二维查看',
     expirySection: '有效期',
     expiry1Day: '1 天',
     expiry7Days: '7 天',
@@ -191,6 +197,9 @@ export const htmlExportDialogCopy: Record<
     viewerModeViewHint: '画面移動、ズーム、画層の操作のみ',
     viewerModeMeasure: '計測とレビュー',
     viewerModeMeasureHint: '表示ツールに加えて計測とマークアップ注釈',
+    enable3DNavigation: '3D ナビゲーションを有効にする',
+    enable3DNavigationHint:
+      'モデル空間のオービットと ViewCube ナビゲーションを使用できます。オフの場合、書き出したビューアは 2D 表示のみになります',
     expirySection: '有効期限',
     expiry1Day: '1 日',
     expiry7Days: '7 日',
@@ -260,6 +269,9 @@ export const htmlExportDialogCopy: Record<
     viewerModeViewHint: '초점이동, 줌 및 도면층 컨트롤만 사용',
     viewerModeMeasure: '측정 및 검토',
     viewerModeMeasureHint: '보기 도구와 측정 및 마크업 주석',
+    enable3DNavigation: '3D 탐색 사용',
+    enable3DNavigationHint:
+      '모형 공간에서 궤도 및 ViewCube 탐색을 허용합니다. 끄면 내보낸 뷰어는 2D 보기만 지원합니다',
     expirySection: '유효 기간',
     expiry1Day: '1일',
     expiry7Days: '7일',
@@ -333,6 +345,9 @@ export const htmlExportDialogCopy: Record<
     viewerModeMeasure: 'Ölçüm ve İnceleme',
     viewerModeMeasureHint:
       'Görüntüleme araçlarına ek olarak ölçüm ve işaretleme',
+    enable3DNavigation: '3B gezinmeyi etkinleştir',
+    enable3DNavigationHint:
+      'Model alanında yörünge ve ViewCube gezinmesine izin verir. Kapalıyken dışa aktarılan görüntüleyici yalnızca 2B görüntüleme sunar',
     expirySection: 'Geçerlilik',
     expiry1Day: '1 gün',
     expiry7Days: '7 gün',
@@ -406,6 +421,9 @@ export const htmlExportDialogCopy: Record<
     viewerModeViewHint: 'Pouze posun, přiblížení a ovládání hladin',
     viewerModeMeasure: 'Měření a kontrola',
     viewerModeMeasureHint: 'Nástroje prohlížení plus měření a poznámky',
+    enable3DNavigation: 'Povolit 3D navigaci',
+    enable3DNavigationHint:
+      'Umožní orbit a navigaci pomocí ViewCube v modelovém prostoru. Vypnutí ponechá exportovaný prohlížeč pouze ve 2D',
     expirySection: 'Platnost',
     expiry1Day: '1 den',
     expiry7Days: '7 dní',
@@ -478,6 +496,9 @@ export const htmlExportDialogCopy: Record<
     viewerModeMeasure: 'قياس ومراجعة',
     viewerModeMeasureHint:
       'أدوات العرض بالإضافة إلى القياسات وتعليقات المراجعة',
+    enable3DNavigation: 'تمكين التنقل ثلاثي الأبعاد',
+    enable3DNavigationHint:
+      'السماح بالدوران والتنقل باستخدام ViewCube في مساحة النموذج. عند الإيقاف يقتصر العارض المُصدَّر على العرض ثنائي الأبعاد',
     expirySection: 'مدة الصلاحية',
     expiry1Day: 'يوم واحد',
     expiry7Days: '7 أيام',

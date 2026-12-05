@@ -98,3 +98,4 @@ export {
   type AcApLocaleMessage
 }
 export { AcUiI18n, acuiRegisterSimpleUiI18n } from './AcUiI18n.js'
+export { acapRegisterHtmlViewerControlsI18n } from './acapRegisterHtmlViewerControlsI18n.js'
