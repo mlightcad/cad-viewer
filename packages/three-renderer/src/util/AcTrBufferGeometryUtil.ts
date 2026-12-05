@@ -3,6 +3,10 @@ import * as THREE from 'three'
 
 const _vector1 = /*@__PURE__*/ new THREE.Vector3()
 const _vector2 = /*@__PURE__*/ new THREE.Vector3()
+/** Largest position array (floats) kept in the shared append scratch. */
+const MAX_APPEND_SCRATCH_LENGTH = 3 * 1024 * 1024
+/** Reused by {@link AcTrBufferGeometryUtil.transformForAppend}. */
+let _appendScratch = new Float32Array(3 * 1024)
 
 /**
  * Internal utility class to handle buffer geometry.
@@ -684,6 +688,73 @@ export class AcTrBufferGeometryUtil {
   }
 
   /**
+   * Returns `source` with `matrix` applied to its positions, for callers that
+   * copy the result out immediately (batch appends). Equivalent to
+   * `source.clone()` followed by {@link safeApplyMatrix4}, without
+   * allocating per call and without mutating `source`.
+   *
+   * For plain finite `Float32Array` positions (the common case) the
+   * transformed positions are written into a scratch buffer shared by all
+   * calls, and the index and other attributes alias `source`. The result is
+   * therefore only valid until the next call, and callers may rewrite its
+   * positions or replace its attributes but must not write into the other
+   * attribute arrays. Anything else falls back to a real clone.
+   *
+   * @returns The transformed geometry, or `null` when no finite positions
+   *   remain.
+   */
+  static transformForAppend(
+    source: THREE.BufferGeometry,
+    matrix: THREE.Matrix4,
+    indexStride: 2 | 3 = 2
+  ): THREE.BufferGeometry | null {
+    const position = source.getAttribute('position') as
+      | THREE.BufferAttribute
+      | THREE.InterleavedBufferAttribute
+      | undefined
+    const canFuse =
+      position != null &&
+      position.count > 0 &&
+      !(position as THREE.InterleavedBufferAttribute)
+        .isInterleavedBufferAttribute &&
+      position.itemSize === 3 &&
+      !position.normalized &&
+      position.array instanceof Float32Array &&
+      Object.keys(source.morphAttributes).length === 0 &&
+      AcTrBufferGeometryUtil.hasFinitePositions(source)
+    if (!canFuse) {
+      const geometry = source.clone()
+      if (
+        !AcTrBufferGeometryUtil.safeApplyMatrix4(geometry, matrix, indexStride)
+      ) {
+        geometry.dispose()
+        return null
+      }
+      return geometry
+    }
+
+    const sourcePosition = position as THREE.BufferAttribute
+    const src = sourcePosition.array as Float32Array
+    let dst: Float32Array
+    if (src.length > MAX_APPEND_SCRATCH_LENGTH) {
+      // Do not pin one huge geometry's worth of memory for the session.
+      dst = new Float32Array(src.length)
+    } else {
+      if (_appendScratch.length < src.length) {
+        _appendScratch = new Float32Array(
+          Math.min(
+            MAX_APPEND_SCRATCH_LENGTH,
+            Math.max(src.length, _appendScratch.length * 2)
+          )
+        )
+      }
+      dst = _appendScratch.subarray(0, src.length)
+    }
+    transformPositions(src, dst, matrix.elements)
+    return aliasForAppend(source, dst)
+  }
+
+  /**
    * Applies a matrix to geometry positions without triggering THREE.js NaN
    * bounding-box warnings on corrupt CAD vertex data.
    *
@@ -711,4 +782,73 @@ export class AcTrBufferGeometryUtil {
     position.needsUpdate = true
     return true
   }
+}
+
+/**
+ * Writes `matrix * src` into `dst` with the same arithmetic as
+ * `Vector3.applyMatrix4` (including the w divide), so results match the
+ * clone + {@link AcTrBufferGeometryUtil.safeApplyMatrix4} path bit for bit.
+ *
+ * Kept as a tiny standalone function: inside a larger function with rarely
+ * taken branches, V8 repeatedly deoptimized it ("insufficient type
+ * feedback") and ran this loop in the interpreter.
+ */
+function transformPositions(
+  src: Float32Array,
+  dst: Float32Array,
+  e: THREE.Matrix4Tuple | number[]
+) {
+  const e0 = e[0]
+  const e1 = e[1]
+  const e2 = e[2]
+  const e3 = e[3]
+  const e4 = e[4]
+  const e5 = e[5]
+  const e6 = e[6]
+  const e7 = e[7]
+  const e8 = e[8]
+  const e9 = e[9]
+  const e10 = e[10]
+  const e11 = e[11]
+  const e12 = e[12]
+  const e13 = e[13]
+  const e14 = e[14]
+  const e15 = e[15]
+  for (let i = 0; i < src.length; i += 3) {
+    const x = src[i]
+    const y = src[i + 1]
+    const z = src[i + 2]
+    const w = 1 / (e3 * x + e7 * y + e11 * z + e15)
+    dst[i] = (e0 * x + e4 * y + e8 * z + e12) * w
+    dst[i + 1] = (e1 * x + e5 * y + e9 * z + e13) * w
+    dst[i + 2] = (e2 * x + e6 * y + e10 * z + e14) * w
+  }
+}
+
+/**
+ * Builds the transient append geometry: transformed `positions`, everything
+ * else aliased from `source`.
+ */
+function aliasForAppend(
+  source: THREE.BufferGeometry,
+  positions: Float32Array
+): THREE.BufferGeometry {
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  const attributes = source.attributes
+  for (const name of Object.keys(attributes)) {
+    if (name !== 'position') {
+      geometry.setAttribute(name, source.getAttribute(name))
+    }
+  }
+  if (source.index) {
+    geometry.setIndex(source.index)
+  }
+  for (const group of source.groups) {
+    geometry.addGroup(group.start, group.count, group.materialIndex)
+  }
+  geometry.drawRange.start = source.drawRange.start
+  geometry.drawRange.count = source.drawRange.count
+  geometry.userData = source.userData
+  return geometry
 }
