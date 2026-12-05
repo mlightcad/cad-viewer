@@ -81,6 +81,7 @@ const FACE_CORNERS: Record<AcApViewCubeFace, AcApViewCubeVec3[]> = {
   ]
 }
 
+/** Interactive region identified by a ViewCube pointer event. */
 export type AcApViewCubeCompassHitKind =
   | { kind: 'cardinal'; cardinal: AcApViewCubeCardinal }
   | { kind: 'ring' }
@@ -120,6 +121,7 @@ export class AcApViewCubeCompassOverlay {
   }
   private _matchedPart: AcApViewCubePart | null = null
 
+  /** Creates the overlay inside the host element. */
   constructor(private readonly _host: HTMLElement) {
     AcApViewCubeCompassOverlay.ensureStyles()
     const hostPosition = getComputedStyle(this._host).position
@@ -185,6 +187,7 @@ export class AcApViewCubeCompassOverlay {
     return WIDGET_SIZE
   }
 
+  /** Whether the hover / interaction chrome is visible. */
   get isActive(): boolean {
     return this._active
   }
@@ -205,6 +208,7 @@ export class AcApViewCubeCompassOverlay {
     }
   }
 
+  /** Shows or hides the hover / interaction chrome. */
   setActive(active: boolean): void {
     if (this._active === active) return
     this._active = active
@@ -222,13 +226,16 @@ export class AcApViewCubeCompassOverlay {
    * @param orientation - Current camera orientation (target → camera).
    * @param northAngleRad - Model North angle (`NORTHDIRECTION`).
    * @param containerWidth - View container width in CSS px.
+   * @param ucsName - Optional current coordinate-system label.
+   * @param topOffset - Optional top inset for overlapping host chrome.
    */
   update(
     visible: boolean,
     orientation: AcApViewCubeOrientation,
     northAngleRad: number,
     containerWidth: number,
-    ucsName?: string
+    ucsName?: string,
+    topOffset = MARGIN
   ): void {
     if (this._disposed) return
     if (!visible) {
@@ -251,7 +258,7 @@ export class AcApViewCubeCompassOverlay {
     const viewTwistRad = this.compassTwistFromOrientation(orientation)
     const ringRot = acapCompassRingRotationRad(viewTwistRad, northAngleRad)
     const left = Math.max(0, containerWidth - WIDGET_SIZE - MARGIN)
-    const top = MARGIN
+    const top = topOffset
     const aligned = this._matchedPart ? 1 : 0
     const state = [
       left.toFixed(1),
@@ -376,6 +383,7 @@ export class AcApViewCubeCompassOverlay {
     return { kind: 'none' }
   }
 
+  /** Removes the overlay from its host. */
   dispose(): void {
     this._disposed = true
     this._el.remove()

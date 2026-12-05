@@ -35,10 +35,11 @@ jest.mock('../src/AcExHtmlSimpleViewerUi', () => {
 })
 
 import type { AcExHtmlI18n } from '@mlightcad/cad-html-core'
+
 import {
   acexHtmlCreateMainToolbarItems,
-  setupAcExHtmlMainToolbar,
-  type AcExHtmlMainToolbarHandlers
+  type AcExHtmlMainToolbarHandlers,
+  setupAcExHtmlMainToolbar
 } from '../src/AcExHtmlMainToolbar'
 
 function fakeI18n(): AcExHtmlI18n {
@@ -53,6 +54,9 @@ function fakeI18n(): AcExHtmlI18n {
 
 function fakeHandlers(): AcExHtmlMainToolbarHandlers {
   return {
+    toggle3DOrbit: jest.fn(),
+    is3DOrbit: () => false,
+    canOrbit3D: () => true,
     setNavMode: jest.fn(),
     fit: jest.fn(),
     fitSmart: jest.fn(),
@@ -76,13 +80,32 @@ function fakeHandlers(): AcExHtmlMainToolbarHandlers {
     exportMarkups: jest.fn(),
     applyTheme: jest.fn(),
     getTheme: () => 'dark',
-    switchBackground: jest.fn()
+    switchBackground: jest.fn(),
+    openMouseBindings: jest.fn()
   }
 }
 
 describe('AcExHtmlMainToolbar readiness', () => {
   afterEach(() => {
     document.body.replaceChildren()
+  })
+
+  it('exposes mouse-button settings in the settings menu', () => {
+    const handlers = fakeHandlers()
+    const items = acexHtmlCreateMainToolbarItems({
+      host: document.createElement('div'),
+      i18n: fakeI18n(),
+      viewerMode: 'view',
+      exportLayouts: false,
+      layouts: [],
+      getActiveLayoutBtrId: () => '1',
+      handlers
+    })
+    const settings = items.find(item => item.id === 'settings')
+    const mouse = settings?.children?.find(item => item.id === 'mouse-bindings')
+    expect(mouse).toBeDefined()
+    mouse?.action?.()
+    expect(handlers.openMouseBindings).toHaveBeenCalledTimes(1)
   })
 
   it('disables measure and annotation until geometry and OSNAP are ready', () => {
@@ -137,22 +160,27 @@ describe('AcExHtmlMainToolbar readiness', () => {
     expect(toolbar.getReadiness()).toEqual({ geometry: false, osnap: false })
 
     expect(
-      host.querySelector<HTMLButtonElement>(
-        '[data-toolbar-item-id="measure"]'
-      )?.disabled
+      host.querySelector<HTMLButtonElement>('[data-toolbar-item-id="measure"]')
+        ?.disabled
+    ).toBe(true)
+    expect(
+      host.querySelector<HTMLButtonElement>('[data-toolbar-item-id="orbit-3d"]')
+        ?.disabled
     ).toBe(true)
 
     toolbar.setGeometryReady(true)
     expect(root?.classList.contains('is-disabled')).toBe(false)
     expect(
-      host.querySelector<HTMLButtonElement>(
-        '[data-toolbar-item-id="settings"]'
-      )?.disabled
+      host.querySelector<HTMLButtonElement>('[data-toolbar-item-id="settings"]')
+        ?.disabled
     ).toBe(false)
     expect(
-      host.querySelector<HTMLButtonElement>(
-        '[data-toolbar-item-id="measure"]'
-      )?.disabled
+      host.querySelector<HTMLButtonElement>('[data-toolbar-item-id="orbit-3d"]')
+        ?.disabled
+    ).toBe(false)
+    expect(
+      host.querySelector<HTMLButtonElement>('[data-toolbar-item-id="measure"]')
+        ?.disabled
     ).toBe(true)
     expect(
       host.querySelector<HTMLButtonElement>(
@@ -162,9 +190,8 @@ describe('AcExHtmlMainToolbar readiness', () => {
 
     toolbar.setOsnapReady(true)
     expect(
-      host.querySelector<HTMLButtonElement>(
-        '[data-toolbar-item-id="measure"]'
-      )?.disabled
+      host.querySelector<HTMLButtonElement>('[data-toolbar-item-id="measure"]')
+        ?.disabled
     ).toBe(false)
     expect(
       host.querySelector<HTMLButtonElement>(
@@ -196,5 +223,41 @@ describe('AcExHtmlMainToolbar readiness', () => {
       ])
     )
     expect(childIds).not.toContain('zoom-original')
+  })
+
+  it('exposes a model-space-only 3D orbit toggle', () => {
+    let orbitEnabled = false
+    let modelSpace = true
+    const handlers = {
+      ...fakeHandlers(),
+      toggle3DOrbit: jest.fn(() => {
+        orbitEnabled = !orbitEnabled
+      }),
+      is3DOrbit: () => orbitEnabled,
+      canOrbit3D: () => modelSpace
+    }
+    const items = acexHtmlCreateMainToolbarItems({
+      host: document.createElement('div'),
+      i18n: fakeI18n(),
+      viewerMode: 'measure',
+      exportLayouts: false,
+      layouts: [],
+      getActiveLayoutBtrId: () => '1',
+      handlers
+    })
+    const orbit = items.find(item => item.id === 'orbit-3d')
+
+    expect(orbit?.label).toBe('toolbar.orbit3D')
+    expect(orbit?.toggle?.getValue()).toBe(false)
+    expect(orbit?.disabled).toEqual(expect.any(Function))
+    expect((orbit?.disabled as () => boolean)()).toBe(false)
+
+    orbit?.toggle?.off.action?.()
+    expect(handlers.toggle3DOrbit).toHaveBeenCalledTimes(1)
+    expect(orbit?.toggle?.getValue()).toBe(true)
+    expect(orbit?.toggle?.on.label).toBe('toolbar.view2D')
+
+    modelSpace = false
+    expect((orbit?.disabled as () => boolean)()).toBe(true)
   })
 })

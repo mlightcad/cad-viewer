@@ -10,6 +10,25 @@
  */
 
 export {
+  acapDefaultMouseBindings,
+  acapMatchesMouseConfirm,
+  acapMatchesMouseSelection,
+  acapResolveMouseBindings,
+  acapResolveMouseNavigation
+} from './app/AcApMouseBindings.js'
+export type {
+  AcApMouseBindingMode,
+  AcApMouseBindings,
+  AcApMouseButton
+} from './app/AcApMouseBindings.js'
+export { AcApI18n } from './i18n/AcApI18n.js'
+export { acapRegisterHtmlViewerControlsI18n } from './i18n/acapRegisterHtmlViewerControlsI18n.js'
+export { AcUiDialog } from './ui/AcUiDialog.js'
+export { AcUiMouseBindingsPanel } from './ui/AcUiMouseBindingsPanel.js'
+export { AcApViewCubeCompassController } from './view/AcApViewCubeCompassController.js'
+export { AcApViewCubeCompassOverlay } from './view/AcApViewCubeCompassOverlay.js'
+export type { AcApViewCubeOrientation } from './view/AcApViewCubeOrientation.js'
+export {
   acedApplyCanvasTouchCalloutStyles,
   acedClearDomSelection,
   acedGuardCanvasTouchCallout

@@ -19,6 +19,8 @@ export interface AcUiMouseBindingsPanelOptions {
   value: AcApMouseBindings
   /** Show the "restore built-in defaults" button below the fields. */
   showReset?: boolean
+  /** Override the explanatory hint for hosts with limited actions. */
+  hint?: string
   /**
    * `split` places the 2D and 3D sections side by side (stacked again on
    * narrow screens). Defaults to `stacked`.
@@ -61,7 +63,7 @@ export class AcUiMouseBindingsPanel {
 
     const hint = document.createElement('p')
     hint.className = 'ml-ui-mouse-bindings-hint'
-    hint.textContent = t('hint')
+    hint.textContent = options.hint ?? t('hint')
 
     this.content = document.createElement('div')
     this.content.className =
@@ -103,6 +105,11 @@ export class AcUiMouseBindingsPanel {
   /** Shows the localized conflict message. */
   showConflict(conflict: AcApMouseBindingConflict): void {
     this.error.textContent = `${t('conflict')} ${this.modeLabel(conflict.mode)} — ${this.actionLabel(conflict.first)} / ${this.actionLabel(conflict.second)}`
+  }
+
+  /** Shows a host-provided error message. */
+  showError(message: string): void {
+    this.error.textContent = message
   }
 
   /** Clears the error line. */

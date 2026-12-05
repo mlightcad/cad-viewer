@@ -9,6 +9,7 @@
  * Direction vectors are from the orbit target toward the camera.
  */
 
+/** The six faces of the ViewCube. */
 export type AcApViewCubeFace =
   | 'top'
   | 'bottom'
@@ -17,14 +18,17 @@ export type AcApViewCubeFace =
   | 'left'
   | 'right'
 
+/** Shape of a ViewCube navigation target. */
 export type AcApViewCubePartKind = 'face' | 'edge' | 'corner'
 
+/** A three-dimensional vector used by ViewCube orientation helpers. */
 export interface AcApViewCubeVec3 {
   x: number
   y: number
   z: number
 }
 
+/** Camera orientation represented by view direction and screen-up vectors. */
 export interface AcApViewCubeOrientation {
   /** Unit vector from target toward the camera. */
   directionFromTarget: AcApViewCubeVec3
@@ -32,6 +36,7 @@ export interface AcApViewCubeOrientation {
   up: AcApViewCubeVec3
 }
 
+/** A ViewCube target and its associated orientation. */
 export interface AcApViewCubePart {
   id: string
   kind: AcApViewCubePartKind

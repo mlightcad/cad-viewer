@@ -1,3 +1,41 @@
+export const acapMouseBindingLabels = {
+  title: '마우스 동작 지정',
+  close: '닫기',
+  mode2d: '2D 뷰',
+  mode3d: '3D 궤도 모드',
+  select: '선택 / 점 지정',
+  pan: '초점이동',
+  orbit: '궤도 회전',
+  confirm: '명령 확인',
+  button: '마우스 버튼',
+  left: '왼쪽 버튼',
+  middle: '가운데 버튼',
+  right: '오른쪽 버튼',
+  hint: '마우스 휠은 항상 줌에 사용됩니다. 클릭하면 확인하고 드래그하면 초점이동 또는 궤도 회전합니다.',
+  conflict: '다음 동작에는 같은 마우스 버튼을 지정할 수 없습니다:',
+  reset: '내장 기본값 복원',
+  cancel: '취소',
+  save: '저장'
+}
+
+export const acapViewCubeLabels = {
+  top: '위',
+  bottom: '아래',
+  front: '앞',
+  back: '뒤',
+  left: '왼쪽',
+  right: '오른쪽',
+  compassAria: 'ViewCube 나침반',
+  home: '홈 뷰',
+  setHome: '현재 뷰를 홈으로 설정',
+  rollCw: '뷰 시계 방향 회전',
+  rollCcw: '뷰 반시계 방향 회전',
+  ucsMenu: 'UCS 메뉴',
+  ucsWorld: '월드',
+  ucsPrevious: '이전',
+  ucsUnnamed: '이름 없음'
+}
+
 export default {
   document: {
     untitled: '제목 없음'
@@ -133,25 +171,7 @@ export default {
     copyright: '© {year} mlightcad. 모든 권리 보유.',
     ok: '확인'
   },
-  mouseBindings: {
-    title: '마우스 동작 지정',
-    close: '닫기',
-    mode2d: '2D 뷰',
-    mode3d: '3D 궤도 모드',
-    select: '선택 / 점 지정',
-    pan: '초점이동',
-    orbit: '궤도 회전',
-    confirm: '명령 확인',
-    button: '마우스 버튼',
-    left: '왼쪽 버튼',
-    middle: '가운데 버튼',
-    right: '오른쪽 버튼',
-    hint: '마우스 휠은 항상 줌에 사용됩니다. 클릭하면 확인하고 드래그하면 초점이동 또는 궤도 회전합니다.',
-    conflict: '다음 동작에는 같은 마우스 버튼을 지정할 수 없습니다:',
-    reset: '내장 기본값 복원',
-    cancel: '취소',
-    save: '저장'
-  },
+  mouseBindings: acapMouseBindingLabels,
   optionsDlg: {
     title: '옵션',
     close: '닫기',
@@ -293,21 +313,5 @@ export default {
       measurements: '측정'
     }
   },
-  viewCube: {
-    top: '위',
-    bottom: '아래',
-    front: '앞',
-    back: '뒤',
-    left: '왼쪽',
-    right: '오른쪽',
-    compassAria: 'ViewCube 나침반',
-    home: '홈 뷰',
-    setHome: '현재 뷰를 홈으로 설정',
-    rollCw: '뷰 시계 방향 회전',
-    rollCcw: '뷰 반시계 방향 회전',
-    ucsMenu: 'UCS 메뉴',
-    ucsWorld: '월드',
-    ucsPrevious: '이전',
-    ucsUnnamed: '이름 없음'
-  }
+  viewCube: acapViewCubeLabels
 }

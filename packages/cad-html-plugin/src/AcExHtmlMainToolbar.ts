@@ -9,7 +9,10 @@
  * @packageDocumentation
  */
 
-import type { AcExHtmlLayoutSnapshot, AcExHtmlViewerMode } from '@mlightcad/cad-html-core'
+import type {
+  AcExHtmlLayoutSnapshot,
+  AcExHtmlViewerMode
+} from '@mlightcad/cad-html-core'
 import {
   ACEX_HTML_LOCALE_BADGES,
   ACEX_HTML_LOCALES,
@@ -41,8 +44,17 @@ import {
 /** Theme values persisted by the offline HTML shell. */
 export type AcExHtmlToolbarTheme = 'dark' | 'light'
 
+const ACEX_HTML_3D_ORBIT_ICON =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m10 2.5 6.5 3.75v7.5L10 17.5l-6.5-3.75v-7.5L10 2.5Z"/><path d="m3.75 6.5 6.25 3.75 6.25-3.75M10 10.25v7"/></svg>'
+
 /** Callbacks the runtime wires into toolbar item actions. */
 export interface AcExHtmlMainToolbarHandlers {
+  /** Toggle between the orthographic view and model-space orbit camera. */
+  toggle3DOrbit: () => void
+  /** Whether the 3D orbit camera is active. */
+  is3DOrbit: () => boolean
+  /** Whether the active layout supports the model-space orbit camera. */
+  canOrbit3D: () => boolean
   /** Idle navigation: select / pan / zoom-window. */
   setNavMode: (mode: 'select' | 'pan' | 'zoom-window') => void
   /** Zoom to drawing extents. */
@@ -88,6 +100,8 @@ export interface AcExHtmlMainToolbarHandlers {
   getTheme: () => AcExHtmlToolbarTheme
   /** Flip drawing background between black and white. */
   switchBackground: () => void
+  /** Configure mouse-button assignments. */
+  openMouseBindings: () => void
   /** Toggle ortho tracking (measure settings). */
   toggleOrtho?: () => void
   /** Whether ortho tracking is on. */
@@ -206,7 +220,10 @@ export function acexHtmlAnnotateToolbarDom(scope: ParentNode = document): void {
     },
     'measure-angle': { 'data-action': 'measure', 'data-measure-mode': 'angle' },
     'measure-arc': { 'data-action': 'measure', 'data-measure-mode': 'arc' },
-    'measure-radius': { 'data-action': 'measure', 'data-measure-mode': 'radius' },
+    'measure-radius': {
+      'data-action': 'measure',
+      'data-measure-mode': 'radius'
+    },
     'measure-area': { 'data-action': 'measure', 'data-measure-mode': 'area' },
     'measure-coordinate': {
       'data-action': 'measure',
@@ -220,7 +237,10 @@ export function acexHtmlAnnotateToolbarDom(scope: ParentNode = document): void {
     'markup-cloud': { 'data-action': 'markup', 'data-markup-mode': 'cloud' },
     'markup-rect': { 'data-action': 'markup', 'data-markup-mode': 'rect' },
     'markup-circle': { 'data-action': 'markup', 'data-markup-mode': 'circle' },
-    'markup-callout': { 'data-action': 'markup', 'data-markup-mode': 'callout' },
+    'markup-callout': {
+      'data-action': 'markup',
+      'data-markup-mode': 'callout'
+    },
     'markup-arrow': { 'data-action': 'markup', 'data-markup-mode': 'arrow' },
     'markup-text': { 'data-action': 'markup', 'data-markup-mode': 'text' },
     'markup-stamp': { 'data-action': 'markup', 'data-markup-mode': 'stamp' },
@@ -280,7 +300,9 @@ function createLocaleItem(i18n: AcExHtmlI18n): AcUiToolbarItem {
   }
 }
 
-function createThemeItem(handlers: AcExHtmlMainToolbarHandlers): AcUiToolbarItem {
+function createThemeItem(
+  handlers: AcExHtmlMainToolbarHandlers
+): AcUiToolbarItem {
   const toggle = () => {
     const next: AcExHtmlToolbarTheme =
       handlers.getTheme() === 'dark' ? 'light' : 'dark'
@@ -377,7 +399,9 @@ function createSnapItem(
   }
 }
 
-function createZoomItem(handlers: AcExHtmlMainToolbarHandlers): AcUiToolbarItem {
+function createZoomItem(
+  handlers: AcExHtmlMainToolbarHandlers
+): AcUiToolbarItem {
   return {
     id: 'zoom',
     label: 'toolbar.zoom',
@@ -655,6 +679,13 @@ function createSettingsItem(
   children.push(
     createThemeItem(handlers),
     {
+      id: 'mouse-bindings',
+      label: 'toolbar.mouseBindings',
+      icon: AcExHtmlIcons.settings,
+      requiresDocument: false,
+      action: () => handlers.openMouseBindings()
+    },
+    {
       id: 'switch-bg',
       label: 'toolbar.switchBg',
       icon: AcExHtmlIcons.switchBg,
@@ -733,7 +764,24 @@ export function acexHtmlCreateMainToolbarItems(
     )
   }
 
-  items.push(createZoomItem(handlers))
+  items.push(createZoomItem(handlers), {
+    id: 'orbit-3d',
+    label: 'toolbar.orbit3D',
+    icon: ACEX_HTML_3D_ORBIT_ICON,
+    requiresDocument: true,
+    disabled: () => !handlers.canOrbit3D(),
+    toggle: {
+      getValue: () => handlers.is3DOrbit(),
+      on: {
+        label: 'toolbar.view2D',
+        action: () => handlers.toggle3DOrbit()
+      },
+      off: {
+        label: 'toolbar.orbit3D',
+        action: () => handlers.toggle3DOrbit()
+      }
+    }
+  })
 
   if (viewerMode === 'measure') {
     items.push(
@@ -815,9 +863,7 @@ export function setupAcExHtmlMainToolbar(
   acuiEnsureToolbarStyles()
 
   const themeHost =
-    options.themeHost ??
-    document.getElementById('mlcad-root') ??
-    document.body
+    options.themeHost ?? document.getElementById('mlcad-root') ?? document.body
 
   const readiness: AcExHtmlToolbarReadiness = options.readiness ?? {
     geometry: false,

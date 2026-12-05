@@ -44,6 +44,11 @@ export type AcExHtmlMessageKey =
   | 'toolbar.viewerTools'
   | 'toolbar.select'
   | 'toolbar.pan'
+  | 'toolbar.orbit3D'
+  | 'toolbar.view2D'
+  | 'toolbar.mouseBindings'
+  | 'mouseBindings.hint'
+  | 'mouseBindings.storageError'
   | 'toolbar.zoom'
   | 'toolbar.zoomExtents'
   | 'toolbar.zoomSmartExtents'
@@ -274,6 +279,8 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       viewerTools: 'Viewer tools',
       select: 'Select',
       pan: 'Pan',
+      orbit3D: '3D Orbit',
+      view2D: '2D View',
       zoom: 'Zoom',
       zoomExtents: 'Extents',
       zoomSmartExtents: 'Smart',
@@ -312,6 +319,7 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       layers: 'Layers',
       layout: 'Layout',
       settings: 'Settings',
+      mouseBindings: 'Mouse bindings',
       simulatedMouseOn: 'Mouse',
       simulatedMouseOff: 'Loupe',
       themeLight: 'Light',
@@ -328,6 +336,11 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       collapse: 'Collapse toolbar',
       expand: 'Expand toolbar',
       moreOverflow: 'More tools'
+    },
+    mouseBindings: {
+      hint: 'The wheel zooms. In 3D, selection and confirmation are unavailable; return to 2D for measurements and markups.',
+      storageError:
+        'Mouse settings could not be stored. Check browser storage permissions.'
     },
     settings: {
       ortho: 'Toggle orthogonal mode',
@@ -543,6 +556,8 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       viewerTools: '查看器工具',
       select: '选择',
       pan: '平移',
+      orbit3D: '三维旋转',
+      view2D: '二维视图',
       zoom: '缩放',
       zoomExtents: '范围',
       zoomSmartExtents: '智能',
@@ -581,6 +596,7 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       layers: '图层',
       layout: '布局',
       settings: '设置',
+      mouseBindings: '鼠标按键设置',
       simulatedMouseOn: '鼠标',
       simulatedMouseOff: '放大',
       themeLight: '浅色',
@@ -597,6 +613,10 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       collapse: '收起工具栏',
       expand: '展开工具栏',
       moreOverflow: '更多工具'
+    },
+    mouseBindings: {
+      hint: '滚轮用于缩放。三维视图不支持选择和确认；请返回二维视图进行测量和批注。',
+      storageError: '无法保存鼠标设置。请检查浏览器存储权限。'
     },
     settings: {
       ortho: '切换正交模式',
@@ -802,6 +822,8 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       viewerTools: 'Nástroje prohlížeče',
       select: 'Výběr',
       pan: 'Posun',
+      orbit3D: '3D orbitální režim',
+      view2D: '2D pohled',
       zoom: 'Přiblížení',
       zoomExtents: 'Rozsah',
       zoomSmartExtents: 'Chytrý',
@@ -840,6 +862,7 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       layers: 'Hladiny',
       layout: 'Rozvržení',
       settings: 'Nastavení',
+      mouseBindings: 'Nastavení tlačítek myši',
       simulatedMouseOn: 'Myš',
       simulatedMouseOff: 'Lupa',
       themeLight: 'Světlý',
@@ -856,6 +879,11 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       collapse: 'Sbalit panel nástrojů',
       expand: 'Rozbalit panel nástrojů',
       moreOverflow: 'Další nástroje'
+    },
+    mouseBindings: {
+      hint: 'Kolečko mění měřítko. Ve 3D nelze vybírat ani potvrzovat; pro měření a poznámky se vraťte do 2D.',
+      storageError:
+        'Nastavení myši nelze uložit. Zkontrolujte oprávnění úložiště prohlížeče.'
     },
     settings: {
       ortho: 'Přepnout ortogonální režim',
@@ -1071,6 +1099,8 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       viewerTools: 'Görüntüleyici araçları',
       select: 'Seç',
       pan: 'Kaydır',
+      orbit3D: '3B yörünge',
+      view2D: '2B görünüm',
       zoom: 'Yakınlaştır',
       zoomExtents: 'Sınırlar',
       zoomSmartExtents: 'Akıllı',
@@ -1109,6 +1139,7 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       layers: 'Katman',
       layout: 'Düzen',
       settings: 'Ayarlar',
+      mouseBindings: 'Fare düğmesi ayarları',
       simulatedMouseOn: 'Fare',
       simulatedMouseOff: 'Büyüteç',
       themeLight: 'Açık',
@@ -1125,6 +1156,11 @@ const BASE_MESSAGES: Record<'en' | 'zh' | 'cs' | 'tr', AcExMessageTree> = {
       collapse: 'Araç çubuğunu daralt',
       expand: 'Araç çubuğunu genişlet',
       moreOverflow: 'Diğer araçlar'
+    },
+    mouseBindings: {
+      hint: 'Tekerlek yakınlaştırır. 3B görünümde seçme ve onaylama kullanılamaz; ölçüm ve notlar için 2B görünümüne dönün.',
+      storageError:
+        'Fare ayarları kaydedilemedi. Tarayıcı depolama izinlerini kontrol edin.'
     },
     settings: {
       ortho: 'Dik modu aç/kapat',
@@ -1343,6 +1379,8 @@ const AR_MESSAGES: AcExMessageTree = {
     viewerTools: 'أدوات العارض',
     select: 'تحديد',
     pan: 'تحريك',
+    orbit3D: 'مدار ثلاثي الأبعاد',
+    view2D: 'عرض ثنائي الأبعاد',
     zoom: 'تكبير/تصغير',
     zoomExtents: 'ملاءمة',
     zoomSmartExtents: 'ذكية',
@@ -1381,6 +1419,7 @@ const AR_MESSAGES: AcExMessageTree = {
     layers: 'طبقات',
     layout: 'تخطيط',
     settings: 'إعدادات',
+    mouseBindings: 'إعدادات أزرار الفأرة',
     simulatedMouseOn: 'ماوس',
     simulatedMouseOff: 'عدسة',
     themeLight: 'فاتح',
@@ -1587,6 +1626,10 @@ const AR_MESSAGES: AcExMessageTree = {
     folderUnsupported:
       'لا يمكن لهذا المتصفح فتح مجلد حزمة محلي. الصق عنوان URL للقائمة بدلاً من ذلك.',
     loadFailed: 'تعذر فتح الحزمة: {error}'
+  },
+  mouseBindings: {
+    hint: 'تتحكم العجلة في التكبير. لا يتوفر التحديد أو التأكيد في العرض ثلاثي الأبعاد؛ عُد إلى العرض ثنائي الأبعاد للقياسات والملاحظات.',
+    storageError: 'تعذر حفظ إعدادات الفأرة. تحقق من أذونات تخزين المتصفح.'
   },
   access: {
     title: 'رسم محمي',

@@ -1,3 +1,41 @@
+export const acapMouseBindingLabels = {
+  title: 'تعيينات الماوس',
+  close: 'إغلاق',
+  mode2d: 'عرض ثنائي الأبعاد',
+  mode3d: 'وضع الدوران ثلاثي الأبعاد',
+  select: 'تحديد / اختيار نقطة',
+  pan: 'تحريك العرض',
+  orbit: 'تدوير العرض',
+  confirm: 'تأكيد الأمر',
+  button: 'زر الماوس',
+  left: 'الزر الأيسر',
+  middle: 'الزر الأوسط',
+  right: 'الزر الأيمن',
+  hint: 'تستخدم عجلة الماوس للتكبير دائماً. تؤكد النقرة الأمر، ويحرك السحب العرض أو يدوره.',
+  conflict: 'لا يمكن لهذه الإجراءات استخدام زر الماوس نفسه:',
+  reset: 'استعادة الإعدادات الافتراضية المضمنة',
+  cancel: 'إلغاء',
+  save: 'حفظ'
+}
+
+export const acapViewCubeLabels = {
+  top: 'أعلى',
+  bottom: 'أسفل',
+  front: 'أمام',
+  back: 'خلف',
+  left: 'يسار',
+  right: 'يمين',
+  compassAria: 'بوصلة ViewCube',
+  home: 'العرض الرئيسي',
+  setHome: 'تعيين العرض الحالي كرئيسي',
+  rollCw: 'تدوير العرض باتجاه عقارب الساعة',
+  rollCcw: 'تدوير العرض عكس عقارب الساعة',
+  ucsMenu: 'قائمة UCS',
+  ucsWorld: 'العالم',
+  ucsPrevious: 'السابق',
+  ucsUnnamed: 'بدون اسم'
+}
+
 export default {
   document: {
     untitled: 'بلا عنوان'
@@ -131,25 +169,7 @@ export default {
     copyright: '© {year} mlightcad. جميع الحقوق محفوظة.',
     ok: 'موافق'
   },
-  mouseBindings: {
-    title: 'تعيينات الماوس',
-    close: 'إغلاق',
-    mode2d: 'عرض ثنائي الأبعاد',
-    mode3d: 'وضع الدوران ثلاثي الأبعاد',
-    select: 'تحديد / اختيار نقطة',
-    pan: 'تحريك العرض',
-    orbit: 'تدوير العرض',
-    confirm: 'تأكيد الأمر',
-    button: 'زر الماوس',
-    left: 'الزر الأيسر',
-    middle: 'الزر الأوسط',
-    right: 'الزر الأيمن',
-    hint: 'تستخدم عجلة الماوس للتكبير دائماً. تؤكد النقرة الأمر، ويحرك السحب العرض أو يدوره.',
-    conflict: 'لا يمكن لهذه الإجراءات استخدام زر الماوس نفسه:',
-    reset: 'استعادة الإعدادات الافتراضية المضمنة',
-    cancel: 'إلغاء',
-    save: 'حفظ'
-  },
+  mouseBindings: acapMouseBindingLabels,
   optionsDlg: {
     title: 'خيارات',
     close: 'إغلاق',
@@ -291,21 +311,5 @@ export default {
       measurements: 'القياسات'
     }
   },
-  viewCube: {
-    top: 'أعلى',
-    bottom: 'أسفل',
-    front: 'أمام',
-    back: 'خلف',
-    left: 'يسار',
-    right: 'يمين',
-    compassAria: 'بوصلة ViewCube',
-    home: 'العرض الرئيسي',
-    setHome: 'تعيين العرض الحالي كرئيسي',
-    rollCw: 'تدوير العرض باتجاه عقارب الساعة',
-    rollCcw: 'تدوير العرض عكس عقارب الساعة',
-    ucsMenu: 'قائمة UCS',
-    ucsWorld: 'العالم',
-    ucsPrevious: 'السابق',
-    ucsUnnamed: 'بدون اسم'
-  }
+  viewCube: acapViewCubeLabels
 }
