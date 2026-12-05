@@ -90,6 +90,8 @@ Kullanıcı `viewer.html` dosyasına eriştikten sonraki yükleme sırası şöy
 
 Görüntüleyici çalışma zamanı zaten `viewer.html` içine gömülüdür, bu nedenle dizin **ek JavaScript bağımlılığı içermez**. Özellikler şunlardır: seçim / kaydırma / yakınlaştırma (sınırlar, pencere, özgün görünüm), katman paneli, yerleşim değiştirme, ölçüm, işaretleme (Design Review işaretlemesi), nesne yakalama ve Çince / İngilizce / Çekçe / Türkçe dahil yerleşik çok dilli arayüzler.
 
+Bu görüntüleyiciyi üst web uygulamasından `postMessage` ile sürmek için (katmanlar, araçlar, tema vb.) `hostBridge` ile dışa aktarın ve [HTML Görüntüleyici Ana Bilgisayar Köprüsü](./html-viewer-host-bridge) belgesini izleyin.
+
 ---
 
 ## 3. Multi Paket Oluşturmanın Üç Yolu

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Demo: drive an offline HTML CAD viewer from a parent page with the opt-in host bridge (postMessage)."
+    />
+    <title>HTML Viewer Host Bridge — MLightCAD Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #0b0f14;
+        --ink-elevated: #121821;
+        --paper: #e8eef5;
+        --steel: #8b9bb4;
+        --cyan: #3ddcff;
+        --cyan-dim: rgba(61, 220, 255, 0.14);
+        --line: rgba(232, 238, 245, 0.12);
+        --font-display: 'Syne', 'Segoe UI', sans-serif;
+        --font-body: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+        --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+        --sidebar: 17.5rem;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        font-family: var(--font-body);
+        color: var(--paper);
+        background: var(--ink);
+      }
+
+      body {
+        display: grid;
+        grid-template-rows: auto 1fr;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.75rem 1.25rem;
+        padding: 0.85rem 1.1rem;
+        border-bottom: 1px solid var(--line);
+        background: var(--ink-elevated);
+      }
+
+      header h1 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        font-weight: 700;
+      }
+
+      header p {
+        margin: 0;
+        color: var(--steel);
+        font-size: 0.9rem;
+      }
+
+      header a {
+        color: var(--cyan);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: var(--sidebar) 1fr;
+        min-height: 0;
+      }
+
+      @media (max-width: 720px) {
+        .layout {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto 1fr;
+        }
+      }
+
+      aside {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        padding: 0.9rem;
+        border-right: 1px solid var(--line);
+        background: #0e141c;
+        overflow: auto;
+      }
+
+      @media (max-width: 720px) {
+        aside {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          max-height: 42vh;
+        }
+      }
+
+      .group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+
+      .group h2 {
+        margin: 0;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--steel);
+      }
+
+      button,
+      .layer {
+        font: inherit;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: var(--ink-elevated);
+        color: var(--paper);
+        cursor: pointer;
+      }
+
+      button {
+        padding: 0.45rem 0.65rem;
+        text-align: left;
+      }
+
+      button:hover:not(:disabled) {
+        border-color: var(--cyan);
+        background: var(--cyan-dim);
+      }
+
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      button.active {
+        border-color: var(--cyan);
+        background: var(--cyan-dim);
+      }
+
+      .layers {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        max-height: 14rem;
+        overflow: auto;
+      }
+
+      .layer {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.5rem;
+        cursor: default;
+      }
+
+      .layer input {
+        accent-color: var(--cyan);
+      }
+
+      .layer span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .status {
+        margin-top: auto;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        line-height: 1.45;
+        color: var(--steel);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .status.error {
+        color: #fecaca;
+      }
+
+      .stage {
+        position: relative;
+        min-height: 0;
+        background: #000;
+      }
+
+      iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #000;
+      }
+
+      .missing {
+        position: absolute;
+        inset: 0;
+        display: none;
+        place-items: center;
+        padding: 1.5rem;
+        text-align: center;
+        background: rgba(11, 15, 20, 0.92);
+      }
+
+      .missing.visible {
+        display: grid;
+      }
+
+      .missing strong {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-family: var(--font-display);
+        font-size: 1.1rem;
+      }
+
+      .missing code {
+        font-family: var(--font-mono);
+        color: var(--cyan);
+        background: var(--cyan-dim);
+        padding: 0.1em 0.35em;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>HTML viewer host bridge</h1>
+      <p>
+        Parent chrome drives an offline HTML export over
+        <code>postMessage</code>.
+        <a
+          href="https://mlightcad.com/mlightcad/docs/development/html-viewer-host-bridge.html"
+          target="_blank"
+          rel="noopener"
+          >Developer guide</a
+        >
+        ·
+        <a href="../" rel="noopener">Gallery</a>
+      </p>
+    </header>
+    <div class="layout">
+      <aside>
+        <div class="group">
+          <h2>View</h2>
+          <button type="button" data-cmd='{"type":"zoom","mode":"extents"}'>
+            Zoom extents
+          </button>
+          <button type="button" data-cmd='{"type":"zoom","mode":"in"}'>
+            Zoom in
+          </button>
+          <button type="button" data-cmd='{"type":"zoom","mode":"out"}'>
+            Zoom out
+          </button>
+          <button
+            type="button"
+            data-cmd='{"type":"set-navigation","mode":"pan"}'
+          >
+            Pan
+          </button>
+          <button
+            type="button"
+            data-cmd='{"type":"set-navigation","mode":"select"}'
+          >
+            Select
+          </button>
+        </div>
+        <div class="group">
+          <h2>Measure</h2>
+          <button
+            type="button"
+            data-cmd='{"type":"measure-mode","mode":"distance"}'
+          >
+            Distance
+          </button>
+          <button type="button" data-cmd='{"type":"cancel"}'>Cancel tool</button>
+        </div>
+        <div class="group">
+          <h2>Settings</h2>
+          <button type="button" id="theme-btn">Theme: dark</button>
+        </div>
+        <div class="group">
+          <h2>Layers</h2>
+          <div class="layers" id="layers"></div>
+        </div>
+        <pre class="status" id="status">Connecting…</pre>
+      </aside>
+      <div class="stage">
+        <iframe
+          id="viewer"
+          title="Offline HTML viewer"
+          src="../self-contained-html/canteen-bridge.html?toolbar=host"
+        ></iframe>
+        <div class="missing" id="missing" role="status">
+          <div>
+            <strong>Bridge HTML not found</strong>
+            Generate it locally with
+            <code
+              >HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm
+              export:demo-html</code
+            >
+            from <code>packages/cad-demo-gallery</code>, then refresh. On GitHub
+            Pages this file is produced in CI on <code>main</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const CHANNEL = 'mlightcad-html-viewer'
+      const VERSION = 1
+      const iframe = document.getElementById('viewer')
+      const layersEl = document.getElementById('layers')
+      const statusEl = document.getElementById('status')
+      const missingEl = document.getElementById('missing')
+      const themeBtn = document.getElementById('theme-btn')
+      const viewerOrigin = new URL(iframe.src, location.href).origin
+      let serial = 0
+      let theme = 'dark'
+      let ready = false
+
+      function setStatus(text, isError) {
+        statusEl.textContent = text
+        statusEl.classList.toggle('error', Boolean(isError))
+      }
+
+      function post(message) {
+        if (!iframe.contentWindow) return
+        iframe.contentWindow.postMessage(message, viewerOrigin)
+      }
+
+      function sendCommand(command) {
+        const requestId = `gallery-${++serial}`
+        post({
+          channel: CHANNEL,
+          version: VERSION,
+          type: 'command',
+          requestId,
+          command
+        })
+      }
+
+      function renderLayers(state) {
+        layersEl.replaceChildren()
+        for (const layer of state.layers ?? []) {
+          const label = document.createElement('label')
+          label.className = 'layer'
+          const input = document.createElement('input')
+          input.type = 'checkbox'
+          input.checked = layer.visible
+          input.addEventListener('change', () => {
+            sendCommand({
+              type: 'set-layer',
+              name: layer.name,
+              visible: input.checked
+            })
+          })
+          const name = document.createElement('span')
+          name.textContent = layer.name
+          label.append(input, name)
+          layersEl.append(label)
+        }
+      }
+
+      function applyState(state) {
+        ready = true
+        theme = state.settings?.theme === 'light' ? 'light' : 'dark'
+        themeBtn.textContent = `Theme: ${theme}`
+        renderLayers(state)
+        const zoom = state.camera?.zoom
+        setStatus(
+          [
+            `layout ${state.activeLayoutId}`,
+            `nav ${state.navigation}`,
+            zoom != null ? `zoom ${zoom.toFixed(3)}` : null,
+            `geometry ${state.readiness?.geometry ? 'ready' : '…'}`,
+            `osnap ${state.readiness?.osnap ? 'ready' : '…'}`
+          ]
+            .filter(Boolean)
+            .join('\n')
+        )
+      }
+
+      window.addEventListener('message', event => {
+        if (event.source !== iframe.contentWindow) return
+        if (event.origin !== viewerOrigin) return
+        const data = event.data
+        if (!data || data.channel !== CHANNEL) return
+        if (data.type === 'ready' || data.type === 'state-changed') {
+          applyState(data.state)
+          return
+        }
+        if (data.type === 'result') {
+          if (data.ok) applyState(data.state)
+          else
+            setStatus(
+              `${data.error?.code ?? 'error'}: ${data.error?.message ?? 'failed'}`,
+              true
+            )
+          return
+        }
+        if (data.type === 'error') {
+          setStatus(
+            `${data.error?.code ?? 'error'}: ${data.error?.message ?? 'failed'}`,
+            true
+          )
+        }
+      })
+
+      function hello() {
+        post({ channel: CHANNEL, version: VERSION, type: 'hello' })
+      }
+
+      iframe.addEventListener('load', () => {
+        missingEl.classList.remove('visible')
+        setStatus('Loaded — sending hello…')
+        hello()
+      })
+
+      iframe.addEventListener('error', () => {
+        missingEl.classList.add('visible')
+        setStatus('Viewer failed to load', true)
+      })
+
+      // Probe without ?toolbar=… — `serve` may 301 strip `.html` when a query
+      // string is present, which falsely looks like a missing file.
+      fetch(new URL('../self-contained-html/canteen-bridge.html', location.href), {
+        method: 'HEAD',
+        redirect: 'manual'
+      })
+        .then(response => {
+          const ok =
+            response.ok ||
+            response.status === 301 ||
+            response.status === 302 ||
+            response.status === 308
+          if (!ok) {
+            missingEl.classList.add('visible')
+            setStatus(`Missing canteen-bridge.html (${response.status})`, true)
+          }
+        })
+        .catch(() => {
+          missingEl.classList.add('visible')
+          setStatus('Could not reach canteen-bridge.html', true)
+        })
+
+      document.querySelectorAll('button[data-cmd]').forEach(button => {
+        button.addEventListener('click', () => {
+          if (!ready) return
+          sendCommand(JSON.parse(button.getAttribute('data-cmd')))
+        })
+      })
+
+      themeBtn.addEventListener('click', () => {
+        if (!ready) return
+        const next = theme === 'dark' ? 'light' : 'dark'
+        sendCommand({ type: 'set-theme', theme: next })
+      })
+    </script>
+  </body>
+</html>

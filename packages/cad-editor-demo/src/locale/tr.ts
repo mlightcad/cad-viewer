@@ -12,14 +12,24 @@ export default {
 
   example: {
     fileUpload: {
-      title: 'Görüntülenecek CAD Dosyasını Seçin',
-      subtitle: 'DWG veya DXF çizimlerini görüntüleyiciye aktarın',
+      productMark: 'M',
+      productName: 'MLightCAD',
+      productAccent: 'Editör',
+      versionTag: 'v{version}',
+      title: 'DWG ve DXF çizimlerini tarayıcıda açın',
+      subtitle: 'Yerel ayrıştırma — CAD sunucusu gerekmez',
       fontCdnNotice:
         'Ağ erişimi kısıtlı bir ülke veya bölgedeyseniz lütfen bir VPN açın. Varsayılan yazı tipi dosyaları GitHub üzerinde barındırılır; erişim kısıtlıyken çok yavaş yüklenirler, bu da çizimlerin geç açılmasına veya metinlerin doğru görüntülenmemesine neden olabilir.',
       newDrawing: 'Yeni Çizim',
       or: 'veya',
       dropFile: 'Dosyayı bırakın veya',
       browse: 'göz atın',
+
+      language: 'Dil',
+      website: 'Resmi Web Sitesi',
+      docs: 'Belgeler',
+      github: 'GitHub',
+      copyright: '© MLightCAD',
 
       openOptions: 'Açma seçenekleri',
 

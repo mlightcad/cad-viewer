@@ -287,10 +287,13 @@ cad.file.saveDxf('./plan-out.dxf')
 
 ### `cad.file.savePdf(path?)`
 
-Queues a PDF export after the script succeeds. Pass a path string or `{ path?, fileName?, exportLayouts?, exportEmptyLayouts?, colorMode?, textMode?, modelSpaceFit? }`. `.pdf` is appended when missing. Returns `{ queued: true, index, fileName }`.
+スクリプトが成功したあと PDF 書き出しをキューします。パス文字列、または `{ path?, fileName?, exportLayouts?, exportEmptyLayouts?, colorMode?, textMode?, modelSpaceFit? }` を渡します。拡張子が無い場合は `.pdf` が付きます。既定値：`exportLayouts: true`、`exportEmptyLayouts: false`、`colorMode: 'color'`、`textMode: 'text'`、`modelSpaceFit: 'smart'`。戻り値は `{ queued: true, index, fileName }` です。
+
+配信は `saveDxf` と同じです（ブラウザのダウンロード、または MCP によるディスク書き込み）。
 
 ```javascript
 cad.file.savePdf('./plan.pdf')
+// or: cad.file.savePdf({ path: './plan.pdf', colorMode: 'monochrome' })
 ```
 
 ### `cad.file.saveHtml(path?)`

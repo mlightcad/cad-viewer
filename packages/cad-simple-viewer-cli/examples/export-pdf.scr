@@ -1,6 +1,6 @@
 ; export-pdf.scr
 ; Export a vector PDF (-cpdf).
-; Prompts: model space frame (Extents / Display) / export layouts (Yes / No) /
+; Prompts: model space frame (Smart / Extents / Display) / export layouts (Yes / No) /
 ; export empty layouts (Yes / No, only when layouts=Yes) /
 ; text rendering (Text / Vector) / color mode (Color / Monochrome).
 ; Usage:
@@ -8,7 +8,7 @@
 zoom
 e
 -cpdf
-Extents
+Smart
 Yes
 No
 Text

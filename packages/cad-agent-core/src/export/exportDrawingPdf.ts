@@ -1,10 +1,10 @@
-import { acexPdfExportDatabase, type AcExPdfFitBox } from '@mlightcad/cad-pdf-core'
+import { acexPdfExportDatabase } from '@mlightcad/cad-pdf-core'
 import type { CadScriptPdfExportOptions } from '@mlightcad/cad-script-core'
 import {
+  acapCaptureModelFitBox,
   AcApDocManager,
   AcApFontUtil,
-  AcApSettingManager,
-  type AcEdBaseView
+  AcApSettingManager
 } from '@mlightcad/cad-simple-viewer'
 import type { AcPdfTextFontResolver } from '@mlightcad/pdf-renderer'
 
@@ -13,7 +13,7 @@ import type { AcPdfTextFontResolver } from '@mlightcad/pdf-renderer'
  *
  * Uses the live document database, viewer font mapping, and catalog-backed
  * embeddable fonts (same approach as `@mlightcad/cad-pdf-plugin`).
- * When `modelSpaceFit` is `'display'`, frames the live view box.
+ * Frames the live view like the `cpdf` dialog (Display / Extents / Smart).
  */
 export async function exportDrawingPdf(
   options: CadScriptPdfExportOptions = {}
@@ -23,9 +23,19 @@ export async function exportDrawingPdf(
   if (!doc?.database) {
     throw new Error('no_document')
   }
-  const modelSpaceFit = options.modelSpaceFit === 'display' ? 'display' : 'extents'
-  const displayBox =
-    modelSpaceFit === 'display' ? captureFitBox(docManager.curView) : undefined
+  const modelSpaceFit =
+    options.modelSpaceFit === 'display' ||
+    options.modelSpaceFit === 'extents' ||
+    options.modelSpaceFit === 'smart'
+      ? options.modelSpaceFit
+      : 'smart'
+  const displayBox = docManager.curView
+    ? await acapCaptureModelFitBox(
+        docManager.curView,
+        doc.database,
+        modelSpaceFit
+      )
+    : undefined
   return acexPdfExportDatabase(doc.database, {
     exportLayouts: options.exportLayouts,
     exportEmptyLayouts: options.exportEmptyLayouts,
@@ -37,25 +47,6 @@ export async function exportDrawingPdf(
     fontMapping: AcApSettingManager.instance.fontMapping,
     textFontResolver: resolveViewerTextFont
   })
-}
-
-function captureFitBox(view: AcEdBaseView | undefined): AcExPdfFitBox | undefined {
-  if (!view || !(view.width > 0) || !(view.height > 0)) return undefined
-  const topLeft = view.screenToWorld({ x: 0, y: 0 })
-  const bottomRight = view.screenToWorld({
-    x: view.width,
-    y: view.height
-  })
-  return {
-    min: {
-      x: Math.min(topLeft.x, bottomRight.x),
-      y: Math.min(topLeft.y, bottomRight.y)
-    },
-    max: {
-      x: Math.max(topLeft.x, bottomRight.x),
-      y: Math.max(topLeft.y, bottomRight.y)
-    }
-  }
 }
 
 /**

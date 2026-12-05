@@ -318,10 +318,13 @@ cad.file.saveDxf('./plan-out.dxf')
 
 ### `cad.file.savePdf(path?)`
 
-Queues a PDF export after the script succeeds. Pass a path string or `{ path?, fileName?, exportLayouts?, exportEmptyLayouts?, colorMode?, textMode?, modelSpaceFit? }`. `.pdf` is appended when missing. Returns `{ queued: true, index, fileName }`.
+在脚本成功结束后排队导出 PDF。参数为路径字符串，或 `{ path?, fileName?, exportLayouts?, exportEmptyLayouts?, colorMode?, textMode?, modelSpaceFit? }`。缺少扩展名时会补上 `.pdf`。默认值：`exportLayouts: true`、`exportEmptyLayouts: false`、`colorMode: 'color'`、`textMode: 'text'`、`modelSpaceFit: 'smart'`。返回 `{ queued: true, index, fileName }`。
+
+交付方式与 `saveDxf` 相同（浏览器下载或 MCP 写盘）。
 
 ```javascript
 cad.file.savePdf('./plan.pdf')
+// 或：cad.file.savePdf({ path: './plan.pdf', colorMode: 'monochrome' })
 ```
 
 ### `cad.file.saveHtml(path?)`

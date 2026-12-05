@@ -164,6 +164,10 @@ export interface AcExHtmlMeasureSettingsController {
   togglePolarPanel: () => boolean
   /** Whether the polar-angle panel is currently open. */
   isPolarPanelOpen: () => boolean
+  /** Sets polar tracking to a supported increment, or disables tracking. */
+  setPolarAngle: (angle: number | null) => void
+  /** Sets whether the polar-angle panel is open. */
+  setPolarPanelOpen: (open: boolean) => void
 }
 
 /**
@@ -349,6 +353,16 @@ export function setupAcExHtmlMeasureSettings(
     toggleOrtho,
     isOrtho: () => state.ortho,
     togglePolarPanel,
-    isPolarPanelOpen: () => (polarPanel ? !polarPanel.hidden : false)
+    isPolarPanelOpen: () => (polarPanel ? !polarPanel.hidden : false),
+    setPolarAngle: angle => {
+      if (angle === null) {
+        disableTracking()
+      } else if (ACEX_POLAR_ANGLE_INCREMENTS.some(value => value === angle)) {
+        enablePolar(angle)
+      } else {
+        throw new Error('Unsupported polar tracking angle')
+      }
+    },
+    setPolarPanelOpen
   }
 }

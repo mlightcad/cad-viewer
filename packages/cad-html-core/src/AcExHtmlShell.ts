@@ -643,6 +643,17 @@ export const ACEX_HTML_SHELL_CSS = `
     max-height: var(--mlcad-review-max-height);
   }
 
+  @media (min-width: ${ML_UI_MOBILE_MAX_WIDTH + 1}px) {
+    #mlcad-root.mlcad-host-controls #mlcad-review-drawer,
+    #mlcad-root.mlcad-host-controls #mlcad-measure-drawer {
+      position: relative;
+      left: auto;
+      top: auto;
+      margin-left: 0;
+      height: min(420px, var(--mlcad-review-max-height));
+    }
+  }
+
   /*
    * Top canvas chrome: message bar + expiry share one row. Shortcut toolbar
    * and snap loupe stack below (see AcExHtmlTopChrome / ShortCutToolbar /

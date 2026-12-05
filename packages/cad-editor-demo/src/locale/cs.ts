@@ -12,14 +12,24 @@ export default {
 
   example: {
     fileUpload: {
-      title: 'Vyberte soubor CAD k zobrazení',
-      subtitle: 'Importujte výkresy DWG nebo DXF do prohlížeče',
+      productMark: 'M',
+      productName: 'MLightCAD',
+      productAccent: 'Editor výkresů',
+      versionTag: 'v{version}',
+      title: 'Otevřete výkresy DWG a DXF v prohlížeči',
+      subtitle: 'Místní zpracování — není potřeba CAD server',
       fontCdnNotice:
         'Pokud se nacházíte v zemi nebo oblasti s omezeným přístupem k síti, zapněte prosím VPN. Výchozí soubory písem jsou hostovány na GitHubu; při omezeném přístupu se načítají velmi pomalu, což může zpomalit otevírání výkresů nebo způsobit nesprávné zobrazení textu.',
       newDrawing: 'Nový výkres',
       or: 'nebo',
       dropFile: 'Přetáhněte soubor nebo',
       browse: 'procházet',
+
+      language: 'Jazyk',
+      website: 'Oficiální web',
+      docs: 'Dokumentace',
+      github: 'GitHub',
+      copyright: '© MLightCAD',
 
       openOptions: 'Možnosti otevření',
 

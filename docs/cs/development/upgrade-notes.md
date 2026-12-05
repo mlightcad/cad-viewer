@@ -8,6 +8,16 @@ Tato stránka zaznamenává změny veřejného API a modulů pro `@mlightcad/cad
 
 ## Nejnovější verze: Možnosti, PICKBOX a výchozí kvalita navigace
 
+::: info Volitelný hostitelský most HTML prohlížeče
+Exportované offline HTML prohlížeče mohou zapnout `postMessage` most ověřený podle originu pro vložení do nadřazené aplikace. Předáte `hostBridge: { parentOrigin }` do `AcApHtmlExportOptions` / HTML exporteru (pouze přesný `http:` / `https:` origin). Samostatný export volbu vynechá a chová se jako dřív. Hostitel může přidat `?toolbar=host`, aby se po úspěšném připojení skryl vestavěný offline panel nástrojů. Viz [Hostitelský most HTML prohlížeče](./html-viewer-host-bridge).
+:::
+
+::: info PDF Layout plot ve výkresovém prostoru a Smart rám v modelu
+Stránky PDF ve výkresovém prostoru použijí **velikost papíru** z nastavení stránky, pokud je k dispozici (AutoCAD Plot Area = Layout: MediaBox z `plotPaperSize`, 1:1 papírové jednotky, počátek v layoutu `(0,0)`). Vyžaduje `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter`, které importují `LAYOUT.plotsettings`. Bez velikosti papíru se použije shlukovaný rozsah kresby (starý filtr 1.5× INSERT viewportů, který ořezával popisová pole, byl odstraněn).
+
+`AcExPdfExportOptions.modelSpaceFit` je nyní `'display' | 'extents' | 'smart'`. **`'extents'`** je skutečné geometrické sjednocení (AutoCAD Extents). **`'smart'`** je dřívější chování se shlukováním odlehlých hodnot a je **výchozí** (nahrazuje starý výchozí, chybně pojmenovaný `'extents'`). Pokud jste spoléhali na shlukování pod starým názvem `'extents'`, zadejte výslovně `'smart'`.
+:::
+
 ::: info Režim Write s Auto ustoupí od uložených modelových pohledů mimo obrazovku
 Když je `openViewMode` **vynecháno** a režim Write se vyhodnotí jako Saved (volba **Auto** v demu), modelový VPORT `*ACTIVE`, který leží **zcela mimo** převedené rozsahy výkresu, se po připravení geometrie přerámuje na tyto rozsahy. Explicitní `openViewMode: AcApOpenViewMode.Saved` stále obnoví uložený pohled i mimo obrazovku. Výchozí hodnoty Read/Review (Extents) se nemění. Viz [Integrace Simple CAD Viewer](./integrate-simple-cad-viewer.md#viewer-options).
 :::

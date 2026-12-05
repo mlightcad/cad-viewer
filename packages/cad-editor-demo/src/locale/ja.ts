@@ -14,14 +14,24 @@ export default {
 
   example: {
     fileUpload: {
-      title: '表示する CAD ファイルを選択',
-      subtitle: 'DWG または DXF 図面をビューアに読み込みます',
+      productMark: 'M',
+      productName: 'MLightCAD',
+      productAccent: 'エディター',
+      versionTag: 'v{version}',
+      title: 'ブラウザで DWG / DXF 図面を開く',
+      subtitle: 'ローカルで解析・表示。CAD サーバーは不要です',
       fontCdnNotice:
         'ネットワーク アクセスが制限されている国または地域にいる場合は、VPN をオンにしてください。既定のフォント ファイルは GitHub でホストされています。アクセスが制限されていると読み込みが非常に遅くなり、図面を開くのに時間がかかったり、文字が正しく表示されなかったりすることがあります。',
       newDrawing: '新規図面',
       or: 'または',
       dropFile: 'ここにファイルをドロップ、または',
       browse: '参照',
+
+      language: '言語',
+      website: '公式サイト',
+      docs: 'ドキュメント',
+      github: 'GitHub',
+      copyright: '© MLightCAD',
 
       openOptions: '開くオプション',
 

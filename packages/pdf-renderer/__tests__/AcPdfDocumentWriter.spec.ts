@@ -59,51 +59,77 @@ describe('AcPdfDocumentWriter extents', () => {
     expect(size.height).toBeGreaterThan(2000)
   })
 
-  it('frames the sheet when INSERT AABBs are larger than the viewport frame', async () => {
-    // Paper layout: correct A0 title block + viewport, plus corrupt INSERTs
-    // whose children leaked model-space coords (spans ~1.6k–12k vs viewport
-    // ~850). Uncapped area-weight majority used to keep those boxes and
-    // shrink the sheet to a corner speck on a max-size PDF page.
+  it('frames a title-block INSERT much larger than a small viewport (#988)', async () => {
+    // A1 title-block INSERT with AutoCAD's default-sized floating viewport.
+    // The old 1.5× viewport INSERT filter dropped the frame and cropped the
+    // page to the viewport.
+    const frame = entityWithBox(0, 0, 841, 594)
+    frame.entityType = 'INSERT'
+    const viewport = entityWithBox(100, 100, 108.4, 106.4)
+    viewport.entityType = 'VIEWPORT_CONTENT'
+    const bytes = await AcPdfDocumentWriter.write([viewport, frame], {
+      insunits: 4,
+      background: 'none'
+    })
+    const size = await pageSize(bytes)
+    // Sheet ≈ 841×594 mm → ~2384×1684 pt with 2% pad; must not collapse to
+    // the ~8×6 viewport (~25×20 pt).
+    expect(size.width).toBeGreaterThan(2000)
+    expect(size.height).toBeGreaterThan(1400)
+    expect(size.width / size.height).toBeLessThan(2)
+  })
+
+  it('frames paper via layout plot paper size (AutoCAD Layout)', async () => {
+    const viewport = entityWithBox(100, 100, 108.4, 106.4)
+    viewport.entityType = 'VIEWPORT_CONTENT'
+    const bytes = await AcPdfDocumentWriter.write([viewport], {
+      insunits: 4,
+      background: 'none',
+      layoutPlot: {
+        widthMm: 841,
+        heightMm: 594,
+        paperUnits: 'mm',
+        rotation: 0
+      }
+    })
+    const size = await pageSize(bytes)
+    expect(size.width).toBeCloseTo(841 * (72 / 25.4), 1)
+    expect(size.height).toBeCloseTo(594 * (72 / 25.4), 1)
+  })
+
+  it('drops absurd INSERT extents so the sheet can still frame', async () => {
+    // Without the old 1.5× viewport INSERT filter, absurd leftover boxes must
+    // still be rejected by isAbsurdClusterBox before clustering.
     const frame = entityWithBox(1104.77, -367.52, 2293.77, 473.48)
     frame.entityType = 'INSERT'
     const viewport = entityWithBox(1200, -300, 2050, 430)
     viewport.entityType = 'VIEWPORT_CONTENT'
-    const midPoison = entityWithBox(-1370.8, -625, 1310.8, 1875)
-    midPoison.entityType = 'INSERT'
-    const farPoison = entityWithBox(953.8, -1996.1, 13112.3, 4747.0)
-    farPoison.entityType = 'INSERT'
+    const absurd = entityWithBox(0, 0, 1e75, 1e63)
+    absurd.entityType = 'INSERT'
     const bytes = await AcPdfDocumentWriter.write(
-      [farPoison, midPoison, viewport, frame],
+      [absurd, viewport, frame],
       { insunits: 4, background: 'none' }
     )
     const size = await pageSize(bytes)
     expect(size.width).toBeGreaterThan(2500)
     expect(size.height).toBeGreaterThan(2000)
-    expect(size.width / size.height).toBeLessThan(2)
-    // Must not hit Adobe's 14400-pt cap from the poison span.
     expect(size.width).toBeLessThan(5000)
     expect(size.height).toBeLessThan(4000)
   })
 
   it('keeps a full-sheet IMAGE larger than the viewport when framing paper', async () => {
-    // Non-INSERT paper geometry (IMAGE / WIPEOUT / GROUP) can span the whole
-    // sheet (>1.5× a detail viewport). The oversize filter must only drop
-    // corrupt INSERT AABBs, not those legitimate frames.
     const viewport = entityWithBox(1200, -300, 2050, 430)
     viewport.entityType = 'VIEWPORT_CONTENT'
     const sheetImage = entityWithBox(1100, -400, 2400, 500)
     sheetImage.entityType = 'IMAGE'
-    const poison = entityWithBox(953.8, -1996.1, 13112.3, 4747.0)
-    poison.entityType = 'INSERT'
-    const bytes = await AcPdfDocumentWriter.write(
-      [poison, viewport, sheetImage],
-      { insunits: 4, background: 'none' }
-    )
+    const bytes = await AcPdfDocumentWriter.write([viewport, sheetImage], {
+      insunits: 4,
+      background: 'none'
+    })
     const size = await pageSize(bytes)
     expect(size.width).toBeGreaterThan(2500)
     expect(size.height).toBeGreaterThan(2000)
     expect(size.width / size.height).toBeLessThan(2)
-    expect(size.width).toBeLessThan(5000)
   })
 
   it('drops absurd 1e75 extents so survey geometry can still frame the page', async () => {
@@ -181,6 +207,33 @@ describe('AcPdfDocumentWriter extents', () => {
     const size = await pageSize(bytes)
     expect(size.width).toBeGreaterThan(2500)
     expect(size.height).toBeGreaterThan(2000)
+  })
+
+  it('fits layout content drawn far from paper origin onto the sheet', async () => {
+    // 蓝田记翼-style: A4 Layout plot, title block around (3000,5500).
+    const frame = entityWithBox(3018, 5492, 7357, 7883)
+    const detail = entityWithBox(4000, 6000, 5000, 7000)
+    const bytes = await AcPdfDocumentWriter.write([frame, detail], {
+      insunits: 4,
+      background: 'none',
+      layoutPlot: {
+        widthMm: 210,
+        heightMm: 297,
+        paperUnits: 'mm',
+        rotation: 90,
+        marginLeftMm: 7.5,
+        marginBottomMm: 20,
+        marginRightMm: 7.5,
+        marginTopMm: 20
+      }
+    })
+    const size = await pageSize(bytes)
+    expect(size.width).toBeCloseTo(210 * (72 / 25.4), 1)
+    expect(size.height).toBeCloseTo(297 * (72 / 25.4), 1)
+    const text = await contentText(bytes)
+    // Must paint geometry (not an empty page from 1:1 Layout at origin).
+    expect(text).toMatch(/ m/)
+    expect(text).toMatch(/ l/)
   })
 
   it('frames using an explicit fitBox even when drawable union is huge', async () => {

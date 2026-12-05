@@ -19,6 +19,24 @@ export interface AcTrExtentEntry {
 }
 
 /**
+ * Max long/short edge ratio kept as a smart-extents candidate.
+ *
+ * Corrupt spatial/batch AABBs (e.g. a ~12k×37e6 strip from a bad hatch or
+ * mesh transform) otherwise dominate size-weighted majority peeling and
+ * collapse Zoom Smart / PDF Smart onto a needle-thin page. Real sheet and
+ * corridor drawings stay well below this; pure zero-width lines are also
+ * dropped (area boxes around them still frame the fit).
+ */
+export const AC_TR_MAX_SMART_EXTENT_ASPECT = 100
+
+/** Long/short edge ratio of an axis-aligned box (≥ 1). */
+export function acTrExtentBoxAspect(box: AcTrClusterBox): number {
+  const w = Math.max(box.maxX - box.minX, 0)
+  const h = Math.max(box.maxY - box.minY, 0)
+  return Math.max(w, h) / Math.max(Math.min(w, h), 1e-9)
+}
+
+/**
  * Dominant-cluster fit from entity/spatial AABBs.
  *
  * Outlier-scale boxes (corrupt far entities) are dropped, then far-center
@@ -101,6 +119,11 @@ function buildClusterCandidateBoxes(
       // Drop the poisoned AABB so it cannot union into the fit.
       continue
     }
+    if (acTrExtentBoxAspect(entry) > AC_TR_MAX_SMART_EXTENT_ASPECT) {
+      // Needle-thin strips inflate majority weight and soft-cap into a
+      // ~0.4 mm-wide PDF page while Extents stays correct.
+      continue
+    }
     boxes.push(entry)
   }
   return boxes.length > 0 ? boxes : undefined
@@ -149,7 +172,10 @@ async function buildClusterCandidateBoxesAsync(
   for (let i = 0; i < finite.length; i++) {
     const entry = finite[i]!
     const span = Math.max(entry.maxX - entry.minX, entry.maxY - entry.minY)
-    if (span < hugeSpan) {
+    if (
+      span < hugeSpan &&
+      acTrExtentBoxAspect(entry) <= AC_TR_MAX_SMART_EXTENT_ASPECT
+    ) {
       boxes.push(entry)
     }
     if ((i & 0x7ff) === 0x7ff) {

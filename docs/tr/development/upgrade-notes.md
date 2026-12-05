@@ -8,6 +8,16 @@ Bu sayfa `@mlightcad/cad-simple-viewer`, `@mlightcad/cad-editor` ve ilgili paket
 
 ## En son sürüm: Seçenekler, PICKBOX ve varsayılan gezinme kalitesi
 
+::: info İsteğe bağlı HTML görüntüleyici ana bilgisayar köprüsü
+Dışa aktarılan çevrimdışı HTML görüntüleyiciler, üst uygulamaya gömmek için origin doğrulamalı bir `postMessage` köprüsüne katılabilir. `AcApHtmlExportOptions` / HTML dışa aktarıcısına `hostBridge: { parentOrigin }` geçirin (yalnızca kesin `http:` / `https:` origin). Tek başına dışa aktarımda seçeneği atlayın; davranış önceki gibi kalır. Ana bilgisayar başarılı bağlantıdan sonra yerleşik çevrimdışı araç çubuğunu gizlemek için `?toolbar=host` ekleyebilir. Bkz. [HTML Görüntüleyici Ana Bilgisayar Köprüsü](./html-viewer-host-bridge).
+:::
+
+::: info PDF kağıt Layout çizimi ve model alanı Smart sığdırma
+Kağıt alanı PDF sayfaları, sayfa ayarında **kağıt boyutu** varsa AutoCAD Plot Area = Layout gibi işlenir (MediaBox `plotPaperSize`’tan, 1:1 kağıt birimleri, orijin layout `(0,0)`). `LAYOUT.plotsettings` içe aktaran `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter` gerekir. Kağıt boyutu yoksa kümelenmiş çizilebilir kapsam kullanılır (başlık bloklarını kırpan eski 1,5× görünüm penceresi INSERT süzgeci kaldırıldı).
+
+`AcExPdfExportOptions.modelSpaceFit` artık `'display' | 'extents' | 'smart'`. **`'extents'`** gerçek geometrik birleşimdir (AutoCAD Extents). **`'smart'`** eski aykırı küme davranışıdır ve **varsayılandır** (yanlış adlandırılmış eski varsayılan `'extents'` yerine geçer). Eski `'extents'` adı altında kümeye güveniyorsanız açıkça `'smart'` geçin.
+:::
+
 ::: info Write modunda Auto, ekran dışı kayıtlı model görünümlerinden geri düşer
 `openViewMode` **atlanıp** Write modu Saved’e çözümlendiğinde (demodaki **Auto**), model alanı VPORT `*ACTIVE` dönüştürülmüş çizim sınırlarının **tamamen dışında**ysa geometri hazır olduktan sonra bu sınırlara yeniden çerçevelenir. `openViewMode: AcApOpenViewMode.Saved` açıkça verilirse ekran dışı olsa bile kayıtlı görünüm korunur. Read/Review varsayılanları (Extents) değişmez. Bkz. [Simple CAD Viewer’ı entegre etme](./integrate-simple-cad-viewer.md#viewer-options).
 :::

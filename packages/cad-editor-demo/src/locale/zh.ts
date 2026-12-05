@@ -12,14 +12,24 @@ export default {
 
   example: {
     fileUpload: {
-      title: '选择要查看的 CAD 文件',
-      subtitle: '将 DWG 或 DXF 图纸导入查看器',
+      productMark: 'M',
+      productName: 'MLightCAD',
+      productAccent: '编辑器',
+      versionTag: 'v{version}',
+      title: '在浏览器中打开 DWG 与 DXF 图纸',
+      subtitle: '本地解析渲染，无需 CAD 服务器',
       fontCdnNotice:
         '如果您所在的国家或地区存在网络访问限制，请记得打开 VPN。默认字库文件托管在 GitHub 上，网络受限时访问字体会非常慢，可能导致打开图纸缓慢或图纸中的文字无法正常显示。',
       newDrawing: '新建图纸',
       or: '或',
       dropFile: '拖放文件或',
       browse: '浏览',
+
+      language: '语言',
+      website: '官方网站',
+      docs: '文档中心',
+      github: 'GitHub',
+      copyright: '© MLightCAD',
 
       openOptions: '打开选项',
 

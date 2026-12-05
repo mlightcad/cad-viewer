@@ -68,7 +68,7 @@
     {
       "id": "export-pdf",
       "title": "Export PDF",
-      "description": "Zoom extents and export a vector PDF in color with every layout (-cpdf).",
+      "description": "Zoom extents and export a vector PDF in color with every layout (-cpdf Smart).",
       "script": "export-pdf.scr",
       "mode": "read",
       "inputKind": "file",
@@ -77,7 +77,7 @@
     {
       "id": "export-pdf-monochrome",
       "title": "Export PDF (monochrome)",
-      "description": "Export a print-ready PDF: white paper, black linework and text, grey fills (-cpdf ... Monochrome).",
+      "description": "Export a print-ready PDF: white paper, black linework and text, grey fills (-cpdf Smart … Monochrome).",
       "script": "export-pdf-monochrome.scr",
       "mode": "read",
       "inputKind": "file",

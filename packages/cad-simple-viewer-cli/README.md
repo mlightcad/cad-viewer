@@ -107,16 +107,22 @@ Useful commands (non-exhaustive): `zoom`, `pngout`, `cdxf`, `-chtml`, `chtml`, `
 
 ### PDF export prompts (`-cpdf`)
 
-`-cpdf` asks four questions, in order. An empty line accepts the default.
+`-cpdf` asks these questions, in order. An empty line accepts the default.
+When export layouts is `No`, the empty-layouts prompt is skipped.
 
 | Prompt | Keywords | Default |
 |--------|----------|---------|
-| Model space frame | `Extents` / `Display` | `Extents` |
+| Model space frame | `Smart` / `Extents` / `Display` | `Smart` |
 | Export layouts | `Yes` / `No` | `Yes` |
+| Export empty layouts | `Yes` / `No` | `No` (only when layouts = `Yes`) |
 | Text rendering | `Text` / `Vector` | `Text` |
 | Color mode | `Color` / `Monochrome` | `Color` |
 
-`Monochrome` writes white paper with black linework and text; solid fills print in grey. Scripts written before the color prompt existed should add a `Color` (or empty) line after the text-rendering answer.
+`Smart` peels far outlier geometry; `Extents` is the true drawable union;
+`Display` uses the live viewport. `Monochrome` writes white paper with black
+linework and text; solid fills print in grey. Scripts written before the
+Smart / empty-layouts / color prompts existed should insert matching answer
+lines (or empty lines for defaults).
 
 For PDF export without a browser, see [`@mlightcad/cad-pdf-exporter`](../cad-pdf-exporter).
 

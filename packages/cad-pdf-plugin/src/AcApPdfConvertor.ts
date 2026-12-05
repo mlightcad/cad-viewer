@@ -1,10 +1,10 @@
-import { acexPdfExportDatabase, type AcExPdfFitBox } from '@mlightcad/cad-pdf-core'
+import { acexPdfExportDatabase } from '@mlightcad/cad-pdf-core'
 import {
+  acapCaptureModelFitBox,
   type AcApContext,
   AcApDocManager,
   AcApI18n,
   AcApSettingManager,
-  type AcEdBaseView,
   resolveExportDownloadName
 } from '@mlightcad/cad-simple-viewer'
 
@@ -19,8 +19,9 @@ import { resolveViewerTextFont } from './AcApPdfFontResolver.js'
  *
  * Rendering is delegated to `@mlightcad/cad-pdf-core` (shared with the
  * headless `cad-pdf-exporter`); this class only supplies viewer services —
- * the live view box for `'display'` framing, the viewer font mapping and
- * catalog-backed font embedding — and triggers the browser download.
+ * the live view box for `'display'` / scene Extents / Smart framing (so PDF
+ * matches the zoom toolbar), the viewer font mapping and catalog-backed font
+ * embedding — and triggers the browser download.
  *
  * When {@link AcApPdfExportOptions.exportLayouts} is true, every layout becomes
  * one PDF page. {@link AcApPdfExportOptions.colorMode} `'monochrome'` exports
@@ -38,14 +39,16 @@ export class AcApPdfConvertor {
 
     await AcApDocManager.instance.withBusyIndicator(async () => {
       const db = context.doc.database
+      const displayBox = await acapCaptureModelFitBox(
+        context.view,
+        db,
+        resolved.modelSpaceFit
+      )
       const bytes = await acexPdfExportDatabase(db, {
         ...resolved,
         title: context.doc.fileName || context.doc.docTitle,
         fontMapping: AcApSettingManager.instance.fontMapping,
-        displayBox:
-          resolved.modelSpaceFit === 'display'
-            ? this.captureFitBox(context.view)
-            : undefined,
+        displayBox,
         textFontResolver: resolveViewerTextFont
       })
       const downloadName = resolveExportDownloadName(
@@ -54,27 +57,6 @@ export class AcApPdfConvertor {
       )
       this.downloadBytes(bytes, downloadName)
     }, AcApI18n.t('main.message.exportingPdf'))
-  }
-
-  /**
-   * Captures the visible world box from the active view’s screen corners.
-   */
-  private captureFitBox(view: AcEdBaseView): AcExPdfFitBox {
-    const topLeft = view.screenToWorld({ x: 0, y: 0 })
-    const bottomRight = view.screenToWorld({
-      x: view.width,
-      y: view.height
-    })
-    return {
-      min: {
-        x: Math.min(topLeft.x, bottomRight.x),
-        y: Math.min(topLeft.y, bottomRight.y)
-      },
-      max: {
-        x: Math.max(topLeft.x, bottomRight.x),
-        y: Math.max(topLeft.y, bottomRight.y)
-      }
-    }
   }
 
   private downloadBytes(bytes: Uint8Array, downloadName: string) {

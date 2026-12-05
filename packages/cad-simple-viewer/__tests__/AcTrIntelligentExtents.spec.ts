@@ -39,6 +39,30 @@ describe('computeIntelligentExtents', () => {
     expect(computeIntelligentExtents([])).toBeUndefined()
   })
 
+  it('drops needle-thin poison AABBs so Smart does not collapse to a strip', () => {
+    // Mirrors 718bb31f…: real site boxes plus a ~12k×37e6 spatial strip that
+    // used to win size-weighted peeling and produce a 0.4×1189 mm PDF page.
+    const site = Array.from({ length: 20 }, (_, i) => ({
+      minX: 3000 + (i % 10) * 15000,
+      minY: 1000 + Math.floor(i / 10) * 200000,
+      maxX: 18000 + (i % 10) * 15000,
+      maxY: 100000 + Math.floor(i / 10) * 200000
+    }))
+    const poison = {
+      minX: 124832,
+      minY: 65700,
+      maxX: 137626,
+      maxY: 37646184
+    }
+    const smart = computeIntelligentExtents([...site, poison])
+    expect(smart).toBeDefined()
+    if (!smart) return
+    expect(smart.max.y).toBeLessThan(1e6)
+    expect((smart.max.x - smart.min.x) / (smart.max.y - smart.min.y)).toBeGreaterThan(
+      0.05
+    )
+  })
+
   it('async path matches sync extents for the same input', async () => {
     const site = Array.from({ length: 40 }, (_, i) => ({
       minX: 1000 + (i % 10) * 50,

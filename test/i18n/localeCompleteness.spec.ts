@@ -85,6 +85,10 @@ const CATALOGS: Record<string, (locale: Locale) => unknown> = {
 /** Values that are identical to English in every language. */
 const NEUTRAL_VALUES = new Set<string>([
   'GitHub',
+  '© MLightCAD',
+  'M',
+  'MLightCAD',
+  'v{version}',
   'OneDrive',
   'Google Drive',
   'DeepSeek',

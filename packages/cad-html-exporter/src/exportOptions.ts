@@ -1,6 +1,7 @@
 import {
   type AcExHtmlBackground,
   type AcExHtmlExpiryDays,
+  type AcExHtmlHostBridgeConfig,
   type AcExHtmlInitialViewMode,
   type AcExHtmlViewerMode
 } from '@mlightcad/cad-html-core'
@@ -72,6 +73,11 @@ export interface AcExHtmlExporterOptions {
    * Defaults to `false` (2D-only). Enabled viewers still open in 2D.
    */
   enable3DNavigation?: boolean
+  /**
+   * Enables the embedded host bridge for this exact parent origin. Omit for
+   * standalone-only exports.
+   */
+  hostBridge?: AcExHtmlHostBridgeConfig
   /**
    * How long a single-file HTML remains valid. Defaults to `'never'`.
    * Ignored when {@link AcExHtmlExporterOptions.exportFormat} is `'multi'`.

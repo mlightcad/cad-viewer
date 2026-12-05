@@ -28,10 +28,10 @@ export type CadScriptPdfSaveOptions =
       /** `'text'` (default) or `'vector'`. */
       textMode?: 'text' | 'vector'
       /**
-       * Model-space framing. `'extents'` (default) or `'display'`.
+       * Model-space framing. `'smart'` (default), `'extents'`, or `'display'`.
        * `'display'` needs a host that supplies a fit box via `exportPdf`.
        */
-      modelSpaceFit?: 'extents' | 'display'
+      modelSpaceFit?: 'smart' | 'extents' | 'display'
     }
 
 /** Queued `cad.file.savePdf` call. Bytes are produced after the script returns. */
@@ -42,7 +42,7 @@ export interface CadScriptPdfSaveRequest {
   exportEmptyLayouts: boolean
   colorMode: 'color' | 'monochrome'
   textMode: 'text' | 'vector'
-  modelSpaceFit: 'extents' | 'display'
+  modelSpaceFit: 'smart' | 'extents' | 'display'
 }
 
 /** Options passed to {@link CadSession.exportPdf}. */
@@ -51,7 +51,7 @@ export interface CadScriptPdfExportOptions {
   exportEmptyLayouts?: boolean
   colorMode?: 'color' | 'monochrome'
   textMode?: 'text' | 'vector'
-  modelSpaceFit?: 'extents' | 'display'
+  modelSpaceFit?: 'smart' | 'extents' | 'display'
   title?: string
 }
 
@@ -68,7 +68,7 @@ export function normalizePdfSaveRequest(
   let exportEmptyLayouts = false
   let colorMode: 'color' | 'monochrome' = 'color'
   let textMode: 'text' | 'vector' = 'text'
-  let modelSpaceFit: 'extents' | 'display' = 'extents'
+  let modelSpaceFit: 'smart' | 'extents' | 'display' = 'smart'
 
   if (typeof options === 'string') {
     requestedPath = options.trim() || undefined
@@ -93,7 +93,13 @@ export function normalizePdfSaveRequest(
     if (options.exportEmptyLayouts === true) exportEmptyLayouts = true
     if (options.colorMode === 'monochrome') colorMode = 'monochrome'
     if (options.textMode === 'vector') textMode = 'vector'
-    if (options.modelSpaceFit === 'display') modelSpaceFit = 'display'
+    if (
+      options.modelSpaceFit === 'display' ||
+      options.modelSpaceFit === 'extents' ||
+      options.modelSpaceFit === 'smart'
+    ) {
+      modelSpaceFit = options.modelSpaceFit
+    }
   }
 
   const fromPath = requestedPath
@@ -159,7 +165,10 @@ export async function fulfillPdfSaveRequests(
         colorMode: request.colorMode,
         textMode: request.textMode,
         modelSpaceFit: request.modelSpaceFit,
-        title: stripExtension(request.fileName) || stripExtension(docTitle) || 'drawing'
+        title:
+          stripExtension(request.fileName) ||
+          stripExtension(docTitle) ||
+          'drawing'
       }
       const bytes =
         typeof session.exportPdf === 'function'
@@ -169,19 +178,15 @@ export async function fulfillPdfSaveRequests(
               exportEmptyLayouts: exportOptions.exportEmptyLayouts,
               colorMode: exportOptions.colorMode,
               textMode: exportOptions.textMode,
-              // Without a display fit box, extents framing is the only safe
-              // headless default.
+              // Headless has no live view: coerce Display → smart (same as
+              // cad-pdf-exporter).
               modelSpaceFit:
                 exportOptions.modelSpaceFit === 'display'
-                  ? 'extents'
+                  ? 'smart'
                   : exportOptions.modelSpaceFit,
               title: exportOptions.title
             })
-      const delivery = deliverSavedFileBytes(
-        request,
-        bytes,
-        'application/pdf'
-      )
+      const delivery = deliverSavedFileBytes(request, bytes, 'application/pdf')
       saved.push(toSavedFileSummary(request, bytes.byteLength, delivery))
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error)

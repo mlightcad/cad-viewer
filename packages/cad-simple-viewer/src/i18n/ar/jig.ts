@@ -2254,6 +2254,11 @@ export default {
         local: 'العرض',
         global: 'Display'
       },
+      smart: {
+        display: 'ذكي(S)',
+        local: 'ذكي',
+        global: 'Smart'
+      },
       text: {
         display: 'نص(T)',
         local: 'نص',

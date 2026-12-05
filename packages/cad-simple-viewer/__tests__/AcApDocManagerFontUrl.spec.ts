@@ -72,6 +72,7 @@ jest.mock('../src/view', () => ({
     clear: jest.fn(),
     zoomToFitDrawing: jest.fn(),
     zoomToSmartExtents: jest.fn(),
+    getSmartDrawingExtents: jest.fn(async () => undefined),
     zoomTo: jest.fn(),
     ensureLayoutView: jest.fn(),
     bindDrawDatabase: jest.fn(),

@@ -28,6 +28,7 @@ title: "開発ガイド"
 - [組み込みプラグイン](./built-in-plugins)
 - [データソースプラグイン](./data-source-plugin)
 - [ファイルを開くパネル（ランディング UI）](./file-open-panel)
+- [HTML ビューア ホストブリッジ](./html-viewer-host-bridge)
 - [複数リポジトリでのデバッグ](./debugging-with-multiple-repo-changes)
 - [天正 DWG 図面のサポート](./supporting-tianzheng-dwg-drawings)
 - [クラウド DWG Web ビューアの構築（プリレンダリング + 静的ホスティング）](./cloud-dwg-web-viewer)

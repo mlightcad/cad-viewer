@@ -2145,6 +2145,11 @@ export default {
         local: '화면 표시',
         global: 'Display'
       },
+      smart: {
+        display: '스마트(S)',
+        local: '스마트',
+        global: 'Smart'
+      },
       text: {
         display: '문자(T)',
         local: '문자',

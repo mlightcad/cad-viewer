@@ -2,6 +2,7 @@ import {
   acexHtmlAppendPackagePreview,
   acexHtmlBuildPackageAsync,
   acexHtmlEncodeSnapshot,
+  acexHtmlNormalizeHostBridgeConfig,
   acexHtmlPackHtml,
   acexHtmlPackHtmlEmbeddedPackage,
   acexHtmlProtectEncodedSnapshot,
@@ -34,12 +35,17 @@ export async function packSnapshot(
   installNodeSnapshotCompressor()
   const viewerRuntime = await loadViewerRuntime(options.viewerRuntimePath)
   const exportFormat = options.exportFormat === 'multi' ? 'multi' : 'single'
+  const hostBridge =
+    options.hostBridge === undefined
+      ? undefined
+      : acexHtmlNormalizeHostBridgeConfig(options.hostBridge)
 
   if (exportFormat === 'multi') {
     const packageBuild = resolveAcExHtmlPackageBuildOptions(options)
     const pkg = await acexHtmlBuildPackageAsync(snapshot, {
       viewerRuntime,
       baseName,
+      hostBridge,
       ...packageBuild
     })
     const files = acexHtmlAppendPackagePreview(pkg.files, previewJpeg)
@@ -70,7 +76,8 @@ export async function packSnapshot(
       title: snapshot.meta.title,
       viewerRuntime,
       expiresAt,
-      password: options.password || undefined
+      password: options.password || undefined,
+      hostBridge
     })
   } else {
     const protectedSnapshot = await acexHtmlProtectEncodedSnapshot(
@@ -84,7 +91,8 @@ export async function packSnapshot(
       title: snapshot.meta.title,
       viewerRuntime,
       encoded: protectedSnapshot.encoded,
-      accessManifest: protectedSnapshot.manifest
+      accessManifest: protectedSnapshot.manifest,
+      hostBridge
     })
   }
 

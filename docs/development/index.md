@@ -28,6 +28,7 @@ This section helps users understand how to embed MLightCAD into your own web app
 - [Built-in Plugins](./built-in-plugins)
 - [Data Source Plugin](./data-source-plugin)
 - [File Open Panel (Landing UI)](./file-open-panel)
+- [HTML Viewer Host Bridge](./html-viewer-host-bridge)
 - [Debugging with Multiple Repo Changes](./debugging-with-multiple-repo-changes)
 - [Supporting Tianzheng DWG Drawings](./supporting-tianzheng-dwg-drawings)
 - [Build a Cloud DWG Web Viewer (Pre-rendering + Static Hosting)](./cloud-dwg-web-viewer)
