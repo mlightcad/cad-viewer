@@ -70,6 +70,8 @@ export interface AcEdHoverHost {
  * or UI frameworks. All such responsibilities are delegated to `AcEdHoverHost`.
  */
 export class AcEdHoverController {
+  private _enabled = true
+
   /**
    * Timer used to delay hover detection.
    *
@@ -110,6 +112,19 @@ export class AcEdHoverController {
   ) {}
 
   /**
+   * Whether pointer hover detection is enabled. Disabling it clears any
+   * pending or active hover state.
+   */
+  get enabled(): boolean {
+    return this._enabled
+  }
+  set enabled(value: boolean) {
+    if (this._enabled === value) return
+    this._enabled = value
+    if (!value) this.clear()
+  }
+
+  /**
    * Handles mouse movement events.
    *
    * This method should be called whenever the mouse moves in the view.
@@ -120,6 +135,7 @@ export class AcEdHoverController {
    * @param y - Mouse Y coordinate in world space
    */
   handleMouseMove(x: number, y: number) {
+    if (!this._enabled) return
     this.clearHoverTimer()
     if (this.hoveredId) {
       this.hoverAt(x, y)

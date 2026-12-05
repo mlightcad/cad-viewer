@@ -1,10 +1,10 @@
 import { AcCmEventManager, AcGePoint2d } from '@mlightcad/data-model'
 
+import type { AcEdViewHoverEventArgs } from '../src/editor/view/AcEdBaseView'
 import {
   AcEdHoverController,
   AcEdHoverHost
 } from '../src/editor/view/AcEdHoverController'
-import type { AcEdViewHoverEventArgs } from '../src/editor/view/AcEdBaseView'
 
 class MockHoverHost implements AcEdHoverHost {
   pick = jest.fn<
@@ -79,9 +79,7 @@ describe('AcEdHoverController', () => {
     controller.handleMouseMove(1, 2)
     jest.advanceTimersByTime(500)
 
-    expect(host.pickFromScreen).toHaveBeenCalledWith(
-      new AcGePoint2d(20, 30)
-    )
+    expect(host.pickFromScreen).toHaveBeenCalledWith(new AcGePoint2d(20, 30))
     expect(host.pick).not.toHaveBeenCalled()
     expect(host.onHover).toHaveBeenCalledWith('entity-1')
   })
@@ -121,5 +119,50 @@ describe('AcEdHoverController', () => {
     jest.advanceTimersByTime(500)
 
     expect(host.pick).not.toHaveBeenCalled()
+  })
+
+  it('cancels pending detection while disabled and resumes after re-enabling', () => {
+    host.pick.mockReturnValue([{ id: 'entity-1' }])
+
+    controller.handleMouseMove(1, 2)
+    jest.advanceTimersByTime(250)
+    controller.enabled = false
+    controller.handleMouseMove(3, 4)
+    jest.advanceTimersByTime(1500)
+
+    expect(host.pick).not.toHaveBeenCalled()
+    expect(host.onHover).not.toHaveBeenCalled()
+    expect(hoverListener).not.toHaveBeenCalled()
+
+    controller.enabled = true
+    controller.handleMouseMove(5, 6)
+    jest.advanceTimersByTime(1000)
+
+    expect(host.pick).toHaveBeenCalledWith({ x: 5, y: 6 })
+    expect(host.onHover).toHaveBeenCalledWith('entity-1')
+    expect(hoverListener).toHaveBeenCalledTimes(1)
+  })
+
+  it('clears highlighting and pending or displayed hover details when disabled', () => {
+    host.pick.mockReturnValue([{ id: 'entity-1' }])
+
+    controller.handleMouseMove(1, 2)
+    jest.advanceTimersByTime(500)
+    expect(host.onHover).toHaveBeenCalledWith('entity-1')
+
+    controller.enabled = false
+    expect(host.onUnhover).toHaveBeenCalledWith('entity-1')
+    expect(unhoverListener).toHaveBeenCalledTimes(1)
+    jest.advanceTimersByTime(500)
+    expect(hoverListener).not.toHaveBeenCalled()
+
+    controller.enabled = true
+    controller.handleMouseMove(1, 2)
+    jest.advanceTimersByTime(1000)
+    expect(hoverListener).toHaveBeenCalledTimes(1)
+
+    controller.enabled = false
+    expect(host.onUnhover).toHaveBeenCalledTimes(2)
+    expect(unhoverListener).toHaveBeenCalledTimes(2)
   })
 })

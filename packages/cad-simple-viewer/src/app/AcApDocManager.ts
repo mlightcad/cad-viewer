@@ -485,6 +485,13 @@ export interface AcApDocManagerOptions {
   disableExport?: boolean
 
   /**
+   * Whether idle pointer movement detects and highlights CAD entities and
+   * emits hover details. Selection and command previews remain available.
+   * Defaults to `true`; change it later via {@link AcApDocManager.entityHoverEnabled}.
+   */
+  entityHoverEnabled?: boolean
+
+  /**
    * Default options for files opened through the built-in OPEN command dialog.
    *
    * Can be updated later via {@link AcApDocManager.setOpenDocumentDefaults}.
@@ -699,6 +706,7 @@ export class AcApDocManager {
       container: options.container,
       calculateSizeCallback: callback
     })
+    view.entityHoverEnabled = options.entityHoverEnabled ?? true
     this._mainView = view
     const context = new AcApContext(view, doc)
     this._activeSession = new AcApDocSession(
@@ -1098,6 +1106,19 @@ export class AcApDocManager {
   }
 
   /**
+   * Whether idle pointer hover detection is enabled in all viewer panes.
+   * Disabling it clears active hover highlights and details without changing
+   * selection. Newly created split views inherit this value.
+   */
+  get entityHoverEnabled(): boolean {
+    return this._mainView.entityHoverEnabled
+  }
+  set entityHoverEnabled(value: boolean) {
+    this._mainView.entityHoverEnabled = value
+    if (this._splitView) this._splitView.entityHoverEnabled = value
+  }
+
+  /**
    * Creates a second WebGL view in `container` for side-by-side comparison.
    *
    * Each document is converted into one view and stays there. Use
@@ -1115,6 +1136,7 @@ export class AcApDocManager {
           height: Math.max(1, container.clientHeight)
         })
       })
+      this._splitView.entityHoverEnabled = this._mainView.entityHoverEnabled
       // Each viewer owns its chrome. Install the same draw-style session
       // accessory (and its floating shortcut toolbar) the main view gets, so
       // side-by-side panes show and hide their shortcut toolbar together via

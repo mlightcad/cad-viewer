@@ -379,11 +379,9 @@ export abstract class AcEdBaseView {
     // Leaving the canvas (e.g. to click a ribbon control) must drop the live
     // cursor flag; otherwise the next point prompt seeds jigs from the last
     // in-canvas sample (HPQUICKPREVIEW appearing in a circle never hovered).
-    this._canvas.addEventListener(
-      'mouseleave',
-      () => this.clearCursorPos(),
-      { signal: domSignal }
-    )
+    this._canvas.addEventListener('mouseleave', () => this.clearCursorPos(), {
+      signal: domSignal
+    })
     // Touch does not fire `mousemove`. Keep cursor (and therefore the next
     // point-prompt preview) in sync with the finger, otherwise `curMousePos`
     // stays at canvas (0, 0) — the top-left of the view. Mouse already has
@@ -1403,6 +1401,18 @@ export abstract class AcEdBaseView {
    */
   get selectionSet() {
     return this._selectionSet
+  }
+
+  /**
+   * Whether idle pointer movement detects and highlights CAD entities and
+   * emits hover details. Disabling it clears existing hover state without
+   * affecting selection or command previews. Default is `true`.
+   */
+  get entityHoverEnabled(): boolean {
+    return this._hoverController.enabled
+  }
+  set entityHoverEnabled(value: boolean) {
+    this._hoverController.enabled = value
   }
 
   /**

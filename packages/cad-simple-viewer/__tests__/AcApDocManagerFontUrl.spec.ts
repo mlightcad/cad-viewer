@@ -406,7 +406,7 @@ jest.mock('@mlightcad/data-model', () => ({
 import { AcApDocManager } from '../src/app/AcApDocManager'
 import { acapDisposeNotificationService } from '../src/app/notification'
 
-describe('AcApDocManager font URL configuration', () => {
+describe('AcApDocManager initialization', () => {
   beforeEach(() => {
     ;(AcApDocManager as unknown as { _instance: unknown })._instance = undefined
     acapDisposeNotificationService()
@@ -422,6 +422,31 @@ describe('AcApDocManager font URL configuration', () => {
     mockLoadFonts.mockClear()
     mockLoadFonts.mockResolvedValue([])
   })
+
+  it.each([
+    ['default', undefined, true],
+    ['disabled', false, false]
+  ])(
+    'applies %s entity hover settings to both views',
+    (_description, option, expected) => {
+      AcApDocManager.createInstance({
+        simpleUi: false,
+        entityHoverEnabled: option
+      })
+      const manager = AcApDocManager.instance
+
+      expect(manager.entityHoverEnabled).toBe(expected)
+      expect(manager.mainView.entityHoverEnabled).toBe(expected)
+
+      manager.entityHoverEnabled = !expected
+      const splitView = manager.ensureSplitView({} as HTMLElement)
+      expect(splitView.entityHoverEnabled).toBe(!expected)
+
+      manager.entityHoverEnabled = expected
+      expect(manager.mainView.entityHoverEnabled).toBe(expected)
+      expect(splitView.entityHoverEnabled).toBe(expected)
+    }
+  )
 
   it('configures the font loader to download fonts from the custom base URL', async () => {
     const baseUrl = 'https://cdn.example.com/cad-data/'
