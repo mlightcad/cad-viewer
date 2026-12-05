@@ -1,4 +1,10 @@
-import { AcDbSystemVariables, AcDbSysVarManager } from '@mlightcad/data-model'
+import {
+  ACDB_CURSORSIZE_DEFAULT,
+  ACDB_PICKBOX_DEFAULT,
+  type AcDbDatabase,
+  AcDbSystemVariables,
+  AcDbSysVarManager
+} from '@mlightcad/data-model'
 
 import {
   ACGI_MODEL_SPACE_BACKGROUND,
@@ -59,6 +65,20 @@ export enum AcEdCorsorType {
 }
 
 /**
+ * Maps AutoCAD `CURSORSIZE` (1–100, default 5) to the SVG crosshair total
+ * length in CSS pixels. Default 5 keeps the historical length of 20.
+ */
+export function acedCursorTotalLengthFromCursorSize(
+  cursorSize: number
+): number {
+  const size =
+    Number.isFinite(cursorSize) && cursorSize > 0
+      ? cursorSize
+      : ACDB_CURSORSIZE_DEFAULT
+  return Math.max(2, Math.round(size * 4))
+}
+
+/**
  * Manages cursor appearance and behavior for the CAD editor.
  *
  * This class creates and applies custom cursors to HTML elements,
@@ -79,8 +99,15 @@ export class AcEdCursorManager {
   private _cursorMap: Map<AcEdCorsorType, string>
   /** The current background color */
   private _backgroundColor: number = ACGI_MODEL_SPACE_BACKGROUND
-  /** Total length of the cursor crosshair */
-  private readonly _totalLength: number = 20
+  /** Total length of the cursor crosshair (from CURSORSIZE) */
+  private _totalLength: number = acedCursorTotalLengthFromCursorSize(
+    ACDB_CURSORSIZE_DEFAULT
+  )
+  /**
+   * Edge length of the pickbox square in CSS pixels (`PICKBOX` — AutoCAD
+   * object selection target height).
+   */
+  private _pickboxSize: number = ACDB_PICKBOX_DEFAULT
 
   /**
    * Creates a new cursor manager instance.
@@ -91,22 +118,54 @@ export class AcEdCursorManager {
     this._view = view
     this._cursorMap = new Map()
     this.setCursorColor(cursorColorForBackground(this._backgroundColor))
+    this.applyPickbox(ACDB_PICKBOX_DEFAULT)
     AcDbSysVarManager.instance().events.sysVarChanged.addEventListener(args => {
-      if (args.name === AcDbSystemVariables.PICKBOX.toLowerCase()) {
-        let size = args.newVal as number
-        size = size >= 0 ? size : 0
-        this._cursorMap.set(
-          AcEdCorsorType.Crosshair,
-          this.createRectCrossIcon(
-            size,
-            this._totalLength - size,
-            cursorColorForBackground(this._backgroundColor)
-          )
+      const name = args.name.toLowerCase()
+      if (name === AcDbSystemVariables.PICKBOX.toLowerCase()) {
+        this.applyPickbox(args.newVal as number)
+      } else if (name === AcDbSystemVariables.CURSORSIZE.toLowerCase()) {
+        this._totalLength = acedCursorTotalLengthFromCursorSize(
+          args.newVal as number
         )
-        this.setCursor(this._currentCursor)
+        this.rebuildCrosshair()
       }
     })
     this.setCursor(AcEdCorsorType.Crosshair)
+  }
+
+  /**
+   * Syncs pickbox and crosshair size from the current document sysvars.
+   * Call after a drawing is opened so the cursor matches registry values.
+   */
+  syncFromDatabase(database: AcDbDatabase) {
+    const manager = AcDbSysVarManager.instance()
+    const pickbox = manager.getVar(AcDbSystemVariables.PICKBOX, database) as
+      | number
+      | undefined
+    this.applyPickbox(
+      typeof pickbox === 'number' && Number.isFinite(pickbox) && pickbox >= 0
+        ? pickbox
+        : ACDB_PICKBOX_DEFAULT
+    )
+    const cursorSize = manager.getVar(
+      AcDbSystemVariables.CURSORSIZE,
+      database
+    ) as number | undefined
+    this._totalLength = acedCursorTotalLengthFromCursorSize(
+      typeof cursorSize === 'number' ? cursorSize : ACDB_CURSORSIZE_DEFAULT
+    )
+    this.rebuildCrosshair()
+  }
+
+  /**
+   * Applies `PICKBOX` as the drawn square edge length and sets the pick hit
+   * half-width (`selectionBoxSize` = `PICKBOX / 2`), matching AutoCAD.
+   */
+  private applyPickbox(size: number) {
+    this._pickboxSize =
+      typeof size === 'number' && Number.isFinite(size) && size >= 0 ? size : 0
+    this._view.selectionBoxSize = this._pickboxSize / 2
+    this.rebuildCrosshair()
   }
 
   /**
@@ -150,12 +209,15 @@ export class AcEdCursorManager {
    * @param color - The color for the cursor
    */
   setCursorColor(color: string) {
-    const rectSize = 10
-    const cursor = this.createRectCrossIcon(
-      rectSize,
-      this._totalLength - rectSize,
-      color
-    )
+    this.rebuildCrosshair(color)
+  }
+
+  private rebuildCrosshair(color?: string) {
+    const lineColor = color ?? cursorColorForBackground(this._backgroundColor)
+    // PICKBOX is the full square edge length (AutoCAD selection-target height).
+    const rectSize = this._pickboxSize
+    const armLength = Math.max(0, this._totalLength - rectSize)
+    const cursor = this.createRectCrossIcon(rectSize, armLength, lineColor)
     this._cursorMap.set(AcEdCorsorType.Crosshair, cursor)
     if (this._currentCursor === AcEdCorsorType.Crosshair) {
       this._view.canvas.style.cursor = cursor

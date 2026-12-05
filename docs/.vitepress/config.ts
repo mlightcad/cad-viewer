@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 
-const base = process.env.DOCS_BASE || '/cad-viewer/docs/'
+const base = process.env.DOCS_BASE || '/mlightcad/docs/'
 
 function guideSidebar(prefix: string, labels: Record<string, string>) {
   return [
@@ -60,13 +60,33 @@ function guideSidebar(prefix: string, labels: Record<string, string>) {
         { text: labels.msResults, link: `${prefix}/guide/measure/results` }
       ]
     },
-    {
-      text: labels.pdfGroup,
-      collapsed: false,
-      items: [
-        { text: labels.pdfOverview, link: `${prefix}/guide/pdf/overview` }
-      ]
-    },
+    ...(labels.aiGroup
+      ? [
+          {
+            text: labels.aiGroup,
+            collapsed: false,
+            items: [
+              {
+                text: labels.aiModelSettings,
+                link: `${prefix}/guide/ai/model-settings`
+              },
+              { text: labels.aiAgent, link: `${prefix}/guide/ai/agent` },
+              ...(labels.aiSmartBlocks
+                ? [
+                    {
+                      text: labels.aiSmartBlocks,
+                      link: `${prefix}/guide/ai/smart-blocks`
+                    }
+                  ]
+                : []),
+              {
+                text: labels.aiPdfToCad,
+                link: `${prefix}/guide/ai/pdf-to-cad`
+              }
+            ]
+          }
+        ]
+      : []),
     {
       text: labels.scriptGroup,
       collapsed: false,
@@ -194,6 +214,14 @@ function developmentSidebar(prefix: string, labels: Record<string, string>) {
           text: labels.cloudViewer,
           link: `${prefix}/development/cloud-dwg-web-viewer`
         },
+        ...(labels.upgradeNotes
+          ? [
+              {
+                text: labels.upgradeNotes,
+                link: `${prefix}/development/upgrade-notes`
+              }
+            ]
+          : []),
         { text: labels.upgrade, link: `${prefix}/development/upgrade-guide` }
       ]
     }
@@ -353,7 +381,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/zh/guide/': guideSidebar('/zh', {
@@ -391,8 +419,11 @@ export default withMermaid({
               scApi: '脚本 API',
               scExamples: '脚本示例',
               scWriteWithAi: '用 AI 编写脚本',
-              pdfGroup: 'PDF 转 CAD',
-              pdfOverview: 'PDF 图纸转换'
+              aiGroup: 'AI 能力',
+              aiModelSettings: 'AI 模型设置',
+              aiAgent: 'CAD 智能助手',
+              aiSmartBlocks: '智能块',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/zh/development/': developmentSidebar('/zh', {
               groupGettingStarted: '快速上手',
@@ -424,7 +455,8 @@ export default withMermaid({
               debugging: '多仓库联合调试',
               tianzheng: '支持天正 DWG 图纸',
               cloudViewer: '构建云端 DWG Web 查看器',
-              upgrade: '升级 cad-simple-viewer 和 cad-editor'
+              upgradeNotes: '版本升级变更记录',
+              upgrade: '同步升级 cad-simple-viewer 和 cad-editor'
             })
           }
         }
@@ -440,7 +472,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/guide/': guideSidebar('', {
@@ -478,8 +510,11 @@ export default withMermaid({
               scApi: 'Script API',
               scExamples: 'Script Examples',
               scWriteWithAi: 'Write Scripts with AI',
-              pdfGroup: 'PDF to CAD',
-              pdfOverview: 'Converting PDF Drawings'
+              aiGroup: 'AI Capabilities',
+              aiModelSettings: 'AI Model Settings',
+              aiAgent: 'CAD Agent',
+              aiSmartBlocks: 'Smart Blocks',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/development/': developmentSidebar('', {
               groupGettingStarted: 'Getting Started',
@@ -511,7 +546,8 @@ export default withMermaid({
               debugging: 'Debugging with Multiple Repo Changes',
               tianzheng: 'Supporting Tianzheng DWG Drawings',
               cloudViewer: 'Build a Cloud DWG Web Viewer',
-              upgrade: 'Upgrading cad-simple-viewer and cad-editor'
+              upgradeNotes: 'Release Upgrade Notes',
+              upgrade: 'Upgrading cad-simple-viewer and cad-editor in sync'
             })
           }
         }
@@ -527,7 +563,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/ja/guide/': guideSidebar('/ja', {
@@ -565,8 +601,11 @@ export default withMermaid({
               scApi: 'スクリプト API',
               scExamples: 'スクリプト例',
               scWriteWithAi: 'AI でスクリプトを作成',
-              pdfGroup: 'PDF から CAD へ',
-              pdfOverview: 'PDF 図面の変換'
+              aiGroup: 'AI 機能',
+              aiModelSettings: 'AI モデル設定',
+              aiAgent: 'CAD エージェント',
+              aiSmartBlocks: 'スマート ブロック',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/ja/development/': developmentSidebar('/ja', {
               groupGettingStarted: 'はじめに',
@@ -598,7 +637,8 @@ export default withMermaid({
               debugging: '複数リポジトリでのデバッグ',
               tianzheng: '天正 DWG 図面のサポート',
               cloudViewer: 'クラウド DWG Web ビューアの構築',
-              upgrade: 'cad-simple-viewer と cad-editor のアップグレード'
+              upgradeNotes: 'リリース別アップグレード変更履歴',
+              upgrade: 'cad-simple-viewer と cad-editor の同期アップグレード'
             })
           }
         }
@@ -614,7 +654,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/ko/guide/': guideSidebar('/ko', {
@@ -652,8 +692,11 @@ export default withMermaid({
               scApi: '스크립트 API',
               scExamples: '스크립트 예제',
               scWriteWithAi: 'AI로 스크립트 작성',
-              pdfGroup: 'PDF를 CAD로',
-              pdfOverview: 'PDF 도면 변환'
+              aiGroup: 'AI 기능',
+              aiModelSettings: 'AI 모델 설정',
+              aiAgent: 'CAD 에이전트',
+              aiSmartBlocks: '스마트 블록',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/ko/development/': developmentSidebar('/ko', {
               groupGettingStarted: '시작하기',
@@ -685,7 +728,8 @@ export default withMermaid({
               debugging: '다중 저장소 디버깅',
               tianzheng: '톈정(Tianzheng) DWG 도면 지원',
               cloudViewer: '클라우드 DWG 웹 뷰어 구축',
-              upgrade: 'cad-simple-viewer 및 cad-editor 업그레이드'
+              upgradeNotes: '릴리스별 업그레이드 변경 기록',
+              upgrade: 'cad-simple-viewer와 cad-editor 동기화 업그레이드'
             })
           }
         }
@@ -702,7 +746,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/ar/guide/': guideSidebar('/ar', {
@@ -740,8 +784,11 @@ export default withMermaid({
               scApi: 'API البرنامج النصي',
               scExamples: 'أمثلة البرنامج النصي',
               scWriteWithAi: 'كتابة البرامج النصية باستخدام الذكاء الاصطناعي',
-              pdfGroup: 'من PDF إلى CAD',
-              pdfOverview: 'تحويل رسومات PDF'
+              aiGroup: 'إمكانات الذكاء الاصطناعي',
+              aiModelSettings: 'إعدادات نموذج الذكاء الاصطناعي',
+              aiAgent: 'وكيل CAD',
+              aiSmartBlocks: 'الكتل الذكية',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/ar/development/': developmentSidebar('/ar', {
               groupGettingStarted: 'البدء',
@@ -773,7 +820,8 @@ export default withMermaid({
               debugging: 'تصحيح الأخطاء مع تغييرات متعددة للمستودعات',
               tianzheng: 'دعم رسومات Tianzheng DWG',
               cloudViewer: 'إنشاء عارض ويب سحابي لملفات DWG',
-              upgrade: 'ترقية cad-simple-viewer و cad-editor'
+              upgradeNotes: 'سجل تغييرات الترقية حسب الإصدار',
+              upgrade: 'ترقية cad-simple-viewer و cad-editor بشكل متزامن'
             })
           }
         }
@@ -789,7 +837,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/cs/guide/': guideSidebar('/cs', {
@@ -827,8 +875,11 @@ export default withMermaid({
               scApi: 'API skriptů',
               scExamples: 'Příklady skriptů',
               scWriteWithAi: 'Psaní skriptů pomocí AI',
-              pdfGroup: 'PDF do CAD',
-              pdfOverview: 'Převod výkresů PDF'
+              aiGroup: 'Funkce AI',
+              aiModelSettings: 'Nastavení modelu AI',
+              aiAgent: 'Agent AI',
+              aiSmartBlocks: 'Chytré bloky',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/cs/development/': developmentSidebar('/cs', {
               groupGettingStarted: 'Začínáme',
@@ -861,7 +912,8 @@ export default withMermaid({
               debugging: 'Ladění se změnami ve více repozitářích',
               tianzheng: 'Podpora výkresů Tianzheng DWG',
               cloudViewer: 'Vytvoření cloudového webového prohlížeče DWG',
-              upgrade: 'Upgrade cad-simple-viewer a cad-editor'
+              upgradeNotes: 'Poznámky k upgradu podle verzí',
+              upgrade: 'Synchronizovaný upgrade cad-simple-viewer a cad-editor'
             })
           }
         }
@@ -877,7 +929,7 @@ export default withMermaid({
               text: 'API',
               link: 'https://cad-viewer.readthedocs.io/en/latest/'
             },
-            { text: 'GitHub', link: 'https://github.com/mlightcad/cad-viewer' }
+            { text: 'GitHub', link: 'https://github.com/mlightcad/mlightcad' }
           ],
           sidebar: {
             '/tr/guide/': guideSidebar('/tr', {
@@ -915,8 +967,11 @@ export default withMermaid({
               scApi: "Betik API'si",
               scExamples: 'Betik Örnekleri',
               scWriteWithAi: 'AI ile Betik Yazma',
-              pdfGroup: "PDF'ten CAD'e",
-              pdfOverview: 'PDF Çizimlerini Dönüştürme'
+              aiGroup: 'Yapay Zekâ Yetenekleri',
+              aiModelSettings: 'Yapay Zekâ Modeli Ayarları',
+              aiAgent: 'CAD Ajanı',
+              aiSmartBlocks: 'Akıllı Bloklar',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/tr/development/': developmentSidebar('/tr', {
               groupGettingStarted: 'Başlangıç',
@@ -950,7 +1005,8 @@ export default withMermaid({
               debugging: 'Birden Fazla Depo Değişikliğiyle Hata Ayıklama',
               tianzheng: 'Tianzheng DWG Çizimlerini Destekleme',
               cloudViewer: 'Bulut DWG Web Görüntüleyici Oluşturma',
-              upgrade: 'cad-simple-viewer ve cad-editor Yükseltme'
+              upgradeNotes: 'Sürüme Göre Yükseltme Değişiklikleri',
+              upgrade: 'cad-simple-viewer ve cad-editor senkron yükseltme'
             })
           }
         }

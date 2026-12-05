@@ -6,7 +6,9 @@ export default {
     exportMenu: 'Export',
     export: 'Export to DXF',
     exportImage: 'Export to Image',
-    about: 'About'
+    options: 'Options',
+    about: 'About',
+    quit: 'Exit'
   },
   ribbon: {
     tab: {

@@ -39,7 +39,7 @@ Poskytuje:
 
 Všechny widgety jsou nezávislé na frameworku (čistý DOM). Kompletní Vue aplikace `cad-editor` má vlastní UI Element Plus a tento plugin nevyžaduje; `cad-simple-ui-plugin` použijte, když stavíte přímo na `cad-simple-viewer`.
 
-→ **Použití a migrace od 1.8.0:** [průvodce upgradem](./upgrade-guide)
+→ **Použití a migrace od 1.8.0:** [průvodce upgradem](./upgrade-notes)
 
 ::: tip Od 1.8.0 — sloučeno do `cad-simple-viewer`
 Od **1.8.0** je samostatný npm balíček **`@mlightcad/cad-simple-ui-plugin` odstraněn**. Stejný panel nástrojů / dokovací karty / hostitel palety jsou v **`@mlightcad/cad-simple-viewer`** (bez subcesty `/simple-ui`).
@@ -58,7 +58,7 @@ AcApDocManager.createInstance({
 // Vypnout: simpleUi: false
 ```
 
-Kompletní migrace je v [průvodci upgradem](./upgrade-guide).
+Kompletní migrace je v [průvodci upgradem](./upgrade-notes).
 :::
 
 ### `@mlightcad/cad-agent-plugin` — AI asistent pro kreslení
@@ -101,7 +101,7 @@ Jednosouborový **offline prohlížeč** pro sdílení a archivaci — exportova
 |------|-------|
 | Příkaz | `chtml` (dialog v `cad-editor`), `-chtml` (příkazový řádek přes `cad-simple-viewer-cli`) |
 | Další konfigurace | `htmlViewerRuntimeUrl` v `AcApDocManager.createInstance()` — adresa URL souboru `viewer-runtime.iife.js` (zkopírujte z `dist/` balíčku) |
-| Veřejné API | `registerLazyHtmlPlugin`, `createHtmlPlugin`, `AcApHtmlConvertor`, `acexHtmlPackHtml`, typy snímků (`acexHtml*` / `AcExHtml*` od **1.8.0**; viz [průvodce upgradem](./upgrade-guide.md)) |
+| Veřejné API | `registerLazyHtmlPlugin`, `createHtmlPlugin`, `AcApHtmlConvertor`, `acexHtmlPackHtml`, typy snímků (`acexHtml*` / `AcExHtml*` od **1.8.0**; viz [průvodce upgradem](./upgrade-notes.md)) |
 
 → **Výstup sestavení a integrace:** [packages/cad-html-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-html-plugin/README.md)
 → **Headless CLI využívající stejnou pipeline:** [packages/cad-simple-viewer-cli/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-simple-viewer-cli/README.md)
@@ -117,7 +117,7 @@ Jednosouborový **offline prohlížeč** pro sdílení a archivaci — exportova
 
 → **Výstup sestavení a integrace:** [packages/cad-pdf-plugin/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-plugin/README.md)
 → **Headless Node exporter (stejné jádro):** [packages/cad-pdf-exporter/README.md](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-pdf-exporter/README.md)
-→ **Poznámky k upgradu 1.8.0:** [průvodce upgradem](./upgrade-guide.md)
+→ **Poznámky k upgradu 1.8.0:** [průvodce upgradem](./upgrade-notes.md)
 
 ### SVG (`@mlightcad/cad-svg-plugin`)
 

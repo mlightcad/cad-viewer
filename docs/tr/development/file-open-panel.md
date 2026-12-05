@@ -166,4 +166,4 @@ Açılış sayfasında düzenleyici mount etmeden Vue i18n için `@mlightcad/cad
 - [Vue Bileşeni Entegrasyonu](./integrate-cad-viewer-component) — `MlCadViewer`
 - [Yerleşik Eklentiler](./built-in-plugins) — OneDrive / Google Drive paketleri
 - [Yerelleştirme](./localization) — `main.dataSource.*` dizeleri
-- [Yükseltme](./upgrade-guide) — 1.8.0’daki `/file-open-panel` ve `/locale` alt yolları
+- [Yükseltme](./upgrade-notes) — 1.8.0’daki `/file-open-panel` ve `/locale` alt yolları

@@ -9,6 +9,9 @@ export default {
     about: {
       description: '显示 mlightcad 产品信息'
     },
+    options: {
+      description: '自定义程序设置'
+    },
     acadver: {
       description: '存储图形数据库版本标识符（只读）'
     },
@@ -152,6 +155,9 @@ export default {
     copyclip: {
       description: '将选定对象复制到剪贴板',
       prompt: '选择对象'
+    },
+    cursorsize: {
+      description: '确定十字光标相对于屏幕大小的百分比'
     },
     cutclip: {
       description: '将选定对象复制到剪贴板并从图形中删除',

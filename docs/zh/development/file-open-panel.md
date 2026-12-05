@@ -166,4 +166,4 @@ session 与 landing 都会挂载 `AcUiFileOpenPanel`：
 - [集成 Vue 组件](./integrate-cad-viewer-component) — `MlCadViewer`
 - [内置插件](./built-in-plugins) — OneDrive / Google Drive 包
 - [本地化](./localization) — `main.dataSource.*` 字符串
-- [升级指南](./upgrade-guide) — 1.8.0 中的 `/file-open-panel` 与 `/locale` 子路径
+- [版本升级变更记录](./upgrade-notes) — 1.8.0 中的 `/file-open-panel` 与 `/locale` 子路径

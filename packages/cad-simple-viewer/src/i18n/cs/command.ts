@@ -10,6 +10,9 @@ export default {
     about: {
       description: 'Zobrazí informace o mlightcad'
     },
+    options: {
+      description: 'Přizpůsobí nastavení programu'
+    },
     acadver: {
       description:
         'Ukládá identifikátor verze databáze výkresu (pouze pro čtení)'
@@ -173,6 +176,9 @@ export default {
     copyclip: {
       description: 'Zkopíruje vybrané objekty do schránky',
       prompt: 'Vyberte objekty'
+    },
+    cursorsize: {
+      description: 'Určuje velikost křížového kurzoru jako procento velikosti obrazovky'
     },
     cutclip: {
       description:

@@ -10,6 +10,9 @@ export default {
     about: {
       description: 'mlightcad hakkında bilgi gösterir'
     },
+    options: {
+      description: 'Program ayarlarını özelleştirir'
+    },
     acadver: {
       description: 'Çizim veritabanı sürüm tanımlayıcısını saklar (salt okunur)'
     },
@@ -177,6 +180,9 @@ export default {
     copyclip: {
       description: 'Seçili nesneleri panoya kopyalar',
       prompt: 'Varlıkları seçin'
+    },
+    cursorsize: {
+      description: 'Artı imlecin ekran boyutuna göre yüzdesini belirler'
     },
     cutclip: {
       description: 'Seçili nesneleri panoya kopyalar ve çizimden kaldırır',

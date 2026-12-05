@@ -207,7 +207,7 @@ AcDbSysVarManager.instance().events.sysVarChanged.addEventListener(args => {
 
 ## 示例：`PICKBOX`
 
-`PICKBOX` 表示拾取框半长（以像素为单位）。它是一个非数据库变量，但会直接影响用户交互行为。
+`PICKBOX` 表示对象选择目标框的高度（像素；在 AutoCAD 中为设备无关像素）。AutoCAD 默认值为 **3**，有效范围为 **0–50**。它是一个非数据库变量，但会直接影响用户交互行为。
 
 在 `cad-viewer` 中，`AcEdCursorManager` 监听 `PICKBOX` 的变更。当值变化时，它会重建十字光标中的矩形部分，并立即重新应用当前光标。这表明系统变量不仅是存储的配置数据，还可以作为实时 UI 行为的驱动因素。
 

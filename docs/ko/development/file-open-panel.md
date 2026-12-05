@@ -166,4 +166,4 @@ session과 landing 모두 `AcUiFileOpenPanel`을 마운트합니다:
 - [Vue 컴포넌트 통합](./integrate-cad-viewer-component) — `MlCadViewer`
 - [내장 플러그인](./built-in-plugins) — OneDrive / Google Drive 패키지
 - [현지화](./localization) — `main.dataSource.*` 문자열
-- [업그레이드](./upgrade-guide) — 1.8.0의 `/file-open-panel` 및 `/locale` 서브경로
+- [업그레이드](./upgrade-notes) — 1.8.0의 `/file-open-panel` 및 `/locale` 서브경로

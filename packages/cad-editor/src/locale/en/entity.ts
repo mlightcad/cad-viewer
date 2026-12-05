@@ -24,6 +24,7 @@ export default {
     RadialDimension: 'Radial Dimension',
     RasterImage: 'Raster Image',
     Ray: 'Ray',
+    Region: 'Region',
     RotatedDimension: 'Rotated Dimension',
     Shape: 'Shape',
     Spline: 'Spline',

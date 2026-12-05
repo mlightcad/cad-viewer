@@ -24,6 +24,7 @@ export default {
     RadialDimension: '半径标注',
     RasterImage: '光栅图像',
     Ray: '射线',
+    Region: '面域',
     RotatedDimension: '旋转标注',
     Shape: '形状',
     Spline: '拟合曲线',

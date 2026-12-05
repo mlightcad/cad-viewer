@@ -63,6 +63,8 @@ export class AcApUcsIconController {
     startClientY: number
     /** True while the initiating pointer button is still held. */
     pointerDown: boolean
+    /** Button that started the grip drag. */
+    button: number
     /** Moved past {@link DRAG_THRESHOLD_PX} while the button was held. */
     moved: boolean
     /** Latest resolved WCS under the cursor (for Enter / place). */
@@ -77,6 +79,14 @@ export class AcApUcsIconController {
   private readonly onIconPointerLeave = () => this.setHovering(false)
   private readonly onIconPointerDown = (e: PointerEvent) =>
     this.handleIconPointerDown(e)
+  private readonly onIconContextMenu = (e: MouseEvent) => {
+    if (
+      this.view.isMouseSelectionGesture(e) ||
+      this.view.isMouseNavigationGesture(e)
+    ) {
+      e.preventDefault()
+    }
+  }
   private readonly onIconWheel = (e: WheelEvent) => this.forwardWheelToCanvas(e)
   private readonly onCanvasPointerMove = (e: PointerEvent) =>
     this.handleCanvasPointerMove(e)
@@ -104,6 +114,7 @@ export class AcApUcsIconController {
     el.addEventListener('pointermove', this.onIconPointerMove)
     el.addEventListener('pointerleave', this.onIconPointerLeave)
     el.addEventListener('pointerdown', this.onIconPointerDown)
+    el.addEventListener('contextmenu', this.onIconContextMenu)
     // Keep OrbitControls zoom when the overlay captures the pointer stream.
     el.addEventListener('wheel', this.onIconWheel, { passive: false })
     // Canvas hover backup when the overlay is not capturing (e.g. hold-drag).
@@ -164,6 +175,7 @@ export class AcApUcsIconController {
     el.removeEventListener('pointermove', this.onIconPointerMove)
     el.removeEventListener('pointerleave', this.onIconPointerLeave)
     el.removeEventListener('pointerdown', this.onIconPointerDown)
+    el.removeEventListener('contextmenu', this.onIconContextMenu)
     el.removeEventListener('wheel', this.onIconWheel)
     this.view.canvas.removeEventListener(
       'pointermove',
@@ -225,12 +237,12 @@ export class AcApUcsIconController {
   }
 
   private handleIconPointerDown(e: PointerEvent) {
-    // Middle only — do not capture right-click (context menu / other UI).
-    if (e.button === 1) {
-      this.passthroughPointerToCanvas(e)
+    if (!this.isSelectionPointer(e)) {
+      if (this.view.isMouseNavigationGesture(e)) {
+        this.passthroughPointerToCanvas(e)
+      }
       return
     }
-    if (e.button !== 0) return
     // Click-to-place after a grip click: the triad may sit under the cursor
     // (origin + UCSICON Origin), so the icon itself must accept the place pick.
     if (this.dragging && !this.dragging.pointerDown) {
@@ -247,9 +259,8 @@ export class AcApUcsIconController {
   }
 
   /**
-   * Middle button on the icon or a grip: hand the active pointer to the WebGL
-   * canvas so OrbitControls can pan. Capture uses the real pointerId from this
-   * trusted pointerdown, then redispatches pointerdown onto the canvas.
+   * Hand a navigation pointer over the icon or a grip to the WebGL canvas.
+   * Capture uses the real pointerId before redispatching pointerdown.
    */
   private passthroughPointerToCanvas(e: PointerEvent) {
     const canvas = this.view.canvas
@@ -409,14 +420,23 @@ export class AcApUcsIconController {
         handle.element.style.zIndex = String(ML_UI_Z_COMMAND_LINE + 1)
         handle.element.style.pointerEvents = 'auto'
         handle.element.addEventListener('pointerdown', ev => {
-          if (ev.button === 1) {
-            this.passthroughPointerToCanvas(ev)
+          if (!this.isSelectionPointer(ev)) {
+            if (this.view.isMouseNavigationGesture(ev)) {
+              this.passthroughPointerToCanvas(ev)
+            }
             return
           }
-          if (ev.button !== 0) return
           ev.preventDefault()
           ev.stopPropagation()
           this.beginDrag(kind, ev)
+        })
+        handle.element.addEventListener('contextmenu', ev => {
+          if (
+            this.view.isMouseSelectionGesture(ev) ||
+            this.view.isMouseNavigationGesture(ev)
+          ) {
+            ev.preventDefault()
+          }
         })
         handle.element.addEventListener('wheel', this.onIconWheel, {
           passive: false
@@ -462,6 +482,7 @@ export class AcApUcsIconController {
       startClientX: startEvent.clientX,
       startClientY: startEvent.clientY,
       pointerDown: true,
+      button: startEvent.button,
       moved: false,
       lastWcs: gripBaseWcs.clone()
     }
@@ -567,8 +588,8 @@ export class AcApUcsIconController {
   }
 
   private handleDragUp(e: PointerEvent) {
-    if (e.type !== 'pointercancel' && e.button !== 0) return
     if (!this.dragging?.pointerDown) return
+    if (e.type !== 'pointercancel' && e.button !== this.dragging.button) return
     const wcs = this.eventToWcs(e) ?? this.dragging.lastWcs
     this.dragging.lastWcs = wcs
     this.dragging.pointerDown = false
@@ -586,12 +607,18 @@ export class AcApUcsIconController {
   }
 
   private handlePlacePointerDown(e: PointerEvent) {
-    if (e.button !== 0) return
+    if (!this.isSelectionPointer(e)) return
     if (!this.dragging || this.dragging.pointerDown) return
     e.preventDefault()
     e.stopPropagation()
     const wcs = this.eventToWcs(e) ?? this.dragging.lastWcs
     this.commitDrag(wcs)
+  }
+
+  private isSelectionPointer(event: PointerEvent): boolean {
+    return event.pointerType === 'touch'
+      ? event.button === 0
+      : this.view.isMouseSelectionGesture(event)
   }
 
   private commitDrag(wcs: AcGePoint3dLike) {

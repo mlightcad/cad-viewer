@@ -22,6 +22,7 @@ export {
 } from './i18n/index.js'
 export * from './model/AcApLlmModelFactory.js'
 export * from './model/AcApLlmModelListing.js'
+export { acapLlmSetHttpTransport } from './model/httpTransport.js'
 export * from './model/normalizeLlmBaseUrl.js'
 export * from './model/skipDataUrlDownload.js'
 export * from './storage/AcApLlmConfigStore.js'

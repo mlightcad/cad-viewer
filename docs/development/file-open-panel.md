@@ -166,4 +166,4 @@ Advanced hosts that need custom `onDataSourceAction` / `onResult` wiring can use
 - [Integrate Vue Component](./integrate-cad-viewer-component) — `MlCadViewer`
 - [Built-in Plugins](./built-in-plugins) — OneDrive / Google Drive packages
 - [Localization](./localization) — `main.dataSource.*` strings
-- [Upgrading](./upgrade-guide) — `/file-open-panel` and `/locale` subpaths in 1.8.0
+- [Upgrading](./upgrade-notes) — `/file-open-panel` and `/locale` subpaths in 1.8.0

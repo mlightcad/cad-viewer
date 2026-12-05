@@ -7,6 +7,7 @@ import ReviewModeLayout from './components/ReviewModeLayout.vue'
 import MobileBottomTabBar from './components/MobileBottomTabBar.vue'
 import MobileSessionPanel from './components/MobileSessionPanel.vue'
 import ShortcutToolbar from './components/ShortcutToolbar.vue'
+import AiPromptCard from './components/AiPromptCard.vue'
 
 export default {
   extends: DefaultTheme,
@@ -18,5 +19,6 @@ export default {
     app.component('MobileBottomTabBar', MobileBottomTabBar)
     app.component('MobileSessionPanel', MobileSessionPanel)
     app.component('ShortcutToolbar', ShortcutToolbar)
-  },
+    app.component('AiPromptCard', AiPromptCard)
+  }
 }

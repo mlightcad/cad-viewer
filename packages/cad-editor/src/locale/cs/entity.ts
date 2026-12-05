@@ -24,6 +24,7 @@ export default {
     RadialDimension: 'Poloměrová kóta',
     RasterImage: 'Rastrový obrázek',
     Ray: 'Polopřímka',
+    Region: 'Oblast',
     RotatedDimension: 'Otočená kóta',
     Shape: 'Tvar',
     Spline: 'Splajn',

@@ -79,6 +79,13 @@ Use the toolbar **Open** menu or the center **Open File** menu: **Sign in to One
 
 Use **Sign in to Google Drive**, then **Open from Google Drive** (two separate clicks).
 
+### Mouse bindings
+
+Run the `OPTIONS` command and switch to the **Mouse bindings** tab to customize
+mouse gestures. To supply host defaults with `VITE_MOUSE_BINDINGS`, see the
+[editor demo's mouse-binding configuration](../cad-editor-demo/README.md#mouse-bindings).
+Saved preferences override host defaults; the mouse wheel remains zoom.
+
 ### Production
 
 ```bash

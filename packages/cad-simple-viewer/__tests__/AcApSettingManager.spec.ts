@@ -2,6 +2,7 @@ import {
   AcApSettingManager,
   migrateStoredSettings
 } from '../src/app/AcApSettingManager'
+import { acapResolveMouseBindings } from '../src/app/AcApMouseBindings'
 
 function installLocalStorageMock() {
   const store = new Map<string, string>()
@@ -102,7 +103,7 @@ describe('AcApSettingManager layers', () => {
     expect(settings.isShowCommandLine).toBe(true)
     expect(settings.isShowToolbar).toBe(true)
     expect(settings.isShowShortCutToolbar).toBe(true)
-    expect(settings.get('navigationQuality')).toBe('performance')
+    expect(settings.get('navigationQuality')).toBe('quality')
     expect(ls.getItem('settings')).toBeNull()
   })
 
@@ -114,6 +115,65 @@ describe('AcApSettingManager layers', () => {
     const settings = AcApSettingManager.instance
     expect(settings.get('isShowStats')).toBe(true)
     expect(settings.get('navigationQuality')).toBe('balanced')
+  })
+
+  it('persists mouse bindings and restores them on a new session', () => {
+    const bindings = acapResolveMouseBindings({
+      '2d': { pan: 'right' }
+    })
+    AcApSettingManager.instance.set('mouseBindings', bindings)
+
+    AcApSettingManager.resetInstanceForTesting()
+    expect(AcApSettingManager.instance.get('mouseBindings')).toEqual(bindings)
+  })
+
+  it('lets saved and session mouse bindings override host defaults', () => {
+    const host = acapResolveMouseBindings({
+      '2d': { pan: 'right' }
+    })
+    const saved = acapResolveMouseBindings({
+      '2d': { select: 'right', confirm: 'left' }
+    })
+    const session = acapResolveMouseBindings({
+      '2d': { select: 'middle', pan: 'left' }
+    })
+    ls.setItem('settings', JSON.stringify({ mouseBindings: saved }))
+    AcApSettingManager.configure({ defaults: { mouseBindings: host } })
+    const settings = AcApSettingManager.instance
+
+    expect(settings.get('mouseBindings')).toEqual(saved)
+    settings.set('mouseBindings', session, { persist: false })
+    expect(settings.get('mouseBindings')).toEqual(session)
+    settings.clearSessionOverride('mouseBindings')
+    expect(settings.get('mouseBindings')).toEqual(saved)
+  })
+
+  it('discards invalid saved mouse bindings without losing other preferences', () => {
+    const host = acapResolveMouseBindings({
+      '2d': { pan: 'right' }
+    })
+    ls.setItem(
+      'settings',
+      JSON.stringify({
+        isShowStats: true,
+        mouseBindings: { '3d': { orbit: 'middle' } }
+      })
+    )
+    AcApSettingManager.configure({ defaults: { mouseBindings: host } })
+    const settings = AcApSettingManager.instance
+
+    expect(settings.get('mouseBindings')).toEqual(host)
+    expect(settings.isShowStats).toBe(true)
+    expect(JSON.parse(ls.getItem('settings')!)).toEqual({ isShowStats: true })
+  })
+
+  it('rejects conflicting mouse bindings before changing settings', () => {
+    const settings = AcApSettingManager.instance
+    const bindings = acapResolveMouseBindings({})
+    bindings['3d'].orbit = 'middle'
+
+    expect(() => settings.set('mouseBindings', bindings)).toThrow(/conflict/i)
+    expect(settings.get('mouseBindings')['3d'].orbit).toBe('right')
   })
 
   it('removes old UCS visibility and opacity values from stored settings', () => {

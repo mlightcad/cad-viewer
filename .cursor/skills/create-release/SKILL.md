@@ -28,8 +28,9 @@ Release progress:
 - [ ] 5. Create changeset covering ALL workspace packages
 - [ ] 6. Run pnpm changeset version
 - [ ] 7. Verify every package version matches
-- [ ] 8. Commit version bump (only if user asked to commit)
-- [ ] 9. Tag / publish only if user asked: pnpm release [X.Y.Z]
+- [ ] 8. Rename the upgrade notes `Latest` heading to the release version
+- [ ] 9. Commit version bump (only if user asked to commit)
+- [ ] 10. Tag / publish only if user asked: pnpm release [X.Y.Z]
 ```
 
 ## Workflow (preview)
@@ -46,8 +47,9 @@ Preview release progress:
 - [ ] 6. Create changeset covering ALL workspace packages
 - [ ] 7. Run pnpm changeset version → X.Y.Z-preview.N
 - [ ] 8. Verify every package version matches (preview semver)
-- [ ] 9. Commit version bump (only if user asked to commit)
-- [ ] 10. Tag / publish only if user asked: pnpm release --preview
+- [ ] 9. Rename the upgrade notes `Latest` heading to the release version
+- [ ] 10. Commit version bump (only if user asked to commit)
+- [ ] 11. Tag / publish only if user asked: pnpm release --preview
        (or pnpm release X.Y.Z-preview.N)
 ```
 
@@ -199,6 +201,15 @@ Optional sanity check after edits:
 ```bash
 pnpm sync:versions:check
 ```
+
+### Release-time upgrade notes
+
+Before committing a release, replace the `Latest` heading in the upgrade notes with the version being released in **every** locale:
+
+- `docs/development/upgrade-notes.md`
+- `docs/{zh,ja,ko,ar,cs,tr}/development/upgrade-notes.md`
+
+For example, `## 最新版本：…` becomes `## 1.9.0：…`; keep each locale's translated "latest" wording in its own heading and change only the version label. After the release, new changes go under a fresh `Latest` section.
 
 ### 8. Commit / tag
 

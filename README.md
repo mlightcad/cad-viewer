@@ -15,7 +15,7 @@ MLightCAD is more than a CAD viewer—it is a **browser-native CAD infrastructur
 | Sub-project | What it does | Package |
 | --- | --- | --- |
 | **CAD Viewer** | View and review: open DWG/DXF, pan/zoom, measure, annotate; also usable as an SDK inside your own product | [`@mlightcad/cad-simple-viewer`](https://www.npmjs.com/package/@mlightcad/cad-simple-viewer) |
-| **CAD Diff Viewer** | Compare drawing revisions side by side or as an overlay—gray unchanged, red deleted, green added—and generate revision clouds from change sets | [`@mlightcad/cad-diff-viewer`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-diff-viewer) |
+| **CAD Diff Viewer** | Compare drawing revisions side by side or as an overlay—gray unchanged, red deleted, green added—and generate revision clouds from change sets | [`@mlightcad/cad-diff-viewer`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-diff-viewer) |
 | **CAD Editor** | Edit and draw: AutoCAD-style menus, ribbon, command line, and status bar; open a drawing and modify geometry directly | [`@mlightcad/cad-editor`](https://www.npmjs.com/package/@mlightcad/cad-editor) |
 
 All three share the same entity model, rendering engine, and plugin bus. UI, export, and AI capabilities load on demand instead of being reimplemented—viewing, comparing, and editing are different product forms of one CAD kernel, not unrelated tools.
@@ -25,9 +25,9 @@ On top of that, MLightCAD offers something you will rarely find in other CAD sof
 MLightCAD also supports **server-side prerendering**. The drawing is parsed and processed once on the server, and the client simply displays the prerendered result instead of re-parsing the DWG/DXF and rebuilding geometry itself. This keeps client-side memory usage very low and makes the second and subsequent opens of the same drawing much faster—an approach particularly well suited to viewing drawings on mobile devices.
 
 - [**🌐 Home Page**](https://mlightcad.com/)
-- **🌐 Live Demo**: [Netlify](https://mlightcad.netlify.app/) · [GitHub Pages](https://mlightcad.github.io/cad-viewer/)
-- **🌐 API Docs**: [Read the Docs](https://cad-viewer.readthedocs.io/en/latest/) (versioned) · [MCP Server](https://gitmcp.io/mlightcad/cad-viewer)
-- [**🌐 Wiki**](https://github.com/mlightcad/cad-viewer/wiki)
+- **🌐 Live Demo**: [Netlify](https://mlightcad.netlify.app/) · [GitHub Pages](https://mlightcad.github.io/mlightcad/)
+- **🌐 API Docs**: [Read the Docs](https://cad-viewer.readthedocs.io/en/latest/) (versioned) · [MCP Server](https://gitmcp.io/mlightcad/mlightcad)
+- [**🌐 Wiki**](https://github.com/mlightcad/mlightcad/wiki)
 - X (Twitter): [@mlightcad](https://x.com/mlightcad)
 - YouTube: [@mlightcad](https://www.youtube.com/@mlightcad)
 - Medium: [@mlightcad](https://medium.com/@mlightcad)
@@ -71,14 +71,14 @@ Official sample apps that show how to integrate MLightCAD into your own product:
 - **Enhanced data security** - Files never leave your device, ensuring complete privacy
 - **Easy integration** - No server setup or backend infrastructure needed
 - Modular architecture for seamless third-party integration
-- **Plugin system** — Extensible plugin architecture with official plugins for UI, AI assistant, and HTML/PDF/SVG export; see the [Plugin System guide](https://mlightcad.com/cad-viewer/docs/development/plugin-system.html)
+- **Plugin system** — Extensible plugin architecture with official plugins for UI, AI assistant, and HTML/PDF/SVG export; see the [Plugin System guide](https://mlightcad.com/mlightcad/docs/development/plugin-system.html)
 - **Mobile layout & touch** — Responsive phone/tablet UI and touch gestures (pinch-to-zoom, single-finger pan, tap to select) built into `@mlightcad/cad-simple-viewer`, so mobile browsers work without a separate app
 - **Export to offline HTML** — Export the current drawing as one self-contained `.html` file with an embedded viewer (pan/zoom, zoom extents, layers, distance measure, EN/ZH UI). Opens offline in any browser; no MLightCAD instance or backend required.
 - Offline and online editing workflows
 - THREE.js 3D rendering engines with advanced optimization techniques
 - Designed for extensibility and integration with platforms like CMS, Notion, and WeChat
 
-- **Clear layered architecture** — model → rendering → view → UI / plugins, where lower-level packages never depend on higher-level ones, plus separately deployable headless exporters and a CLI; see the [Architecture Overview](https://mlightcad.com/cad-viewer/docs/development/architecture-overview.html)
+- **Clear layered architecture** — model → rendering → view → UI / plugins, where lower-level packages never depend on higher-level ones, plus separately deployable headless exporters and a CLI; see the [Architecture Overview](https://mlightcad.com/mlightcad/docs/development/architecture-overview.html)
 
 ## AI Capabilities
 
@@ -134,8 +134,8 @@ Walkthrough and live playground: [Embed DWG/DXF on Your Website Without Uploadin
 ### Installation
 
 ```bash
-git clone https://github.com/mlightcad/cad-viewer.git
-cd cad-viewer
+git clone https://github.com/mlightcad/mlightcad.git
+cd mlightcad
 pnpm install
 ```
 
@@ -170,7 +170,7 @@ pnpm preview:simple
 
 ## How to Use
 
-New to MLightCAD? The **[User Guide](https://mlightcad.com/cad-viewer/docs/)** provides step-by-step instructions for the viewer interface, desktop and touch operations, markup, and measurement tools.
+New to MLightCAD? The **[User Guide](https://mlightcad.com/mlightcad/docs/)** provides step-by-step instructions for the viewer interface, desktop and touch operations, markup, and measurement tools.
 
 ### Desktop Browser Operations
 - **Select**: Left-click on entities
@@ -230,7 +230,7 @@ MLightCAD's goal is a full-featured, modular, framework-agnostic 2D CAD system i
 
 The roadmap lives in the Wiki. It covers the platform work still in progress (LOD rendering, named views, custom entities, and more) as well as the AI directions we are pushing on (drawing understanding, automated review, scanned-drawing recognition, verified natural-language editing, and more):
 
-→ **[Roadmap (Wiki)](https://github.com/mlightcad/cad-viewer/wiki/Roadmap)**
+→ **[Roadmap (Wiki)](https://github.com/mlightcad/mlightcad/wiki/Roadmap)**
 
 ## Contributing
 

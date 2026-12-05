@@ -1,6 +1,6 @@
 # CAD Viewer Example
 
-A Vue 3 demo that embeds [`@mlightcad/cad-editor`](https://github.com/mlightcad/cad-viewer/tree/main/packages/cad-editor): a file-upload landing screen, then the full CAD UI (menus, ribbons, dialogs, command line, status bar) for viewing and editing local DXF/DWG files.
+A Vue 3 demo that embeds [`@mlightcad/cad-editor`](https://github.com/mlightcad/mlightcad/tree/main/packages/cad-editor): a file-upload landing screen, then the full CAD UI (menus, ribbons, dialogs, command line, status bar) for viewing and editing local DXF/DWG files.
 
 ## Features
 
@@ -60,7 +60,7 @@ Vite prints the local URL (default `http://localhost:5173`). In dev mode, Vite a
 
 1. Copy [`.env.example`](./.env.example) to `.env.local` (a workspace `.env.local` may already be present).
 2. Set `VITE_MSAL_CLIENT_ID` to your Azure SPA application id.
-3. In Azure Entra ID, add an SPA redirect URI matching `VITE_MSAL_REDIRECT_URI` (local default `http://localhost:5173/`). If that env var is omitted, the plugin uses the current page URL, so GitHub Pages must register `https://mlightcad.com/cad-viewer/cad-viewer/`.
+3. In Azure Entra ID, add an SPA redirect URI matching `VITE_MSAL_REDIRECT_URI` (local default `http://localhost:5173/`). If that env var is omitted, the plugin uses the current page URL, so GitHub Pages must register `https://mlightcad.com/mlightcad/cad-viewer/`.
 4. Restart the Vite dev server so env vars reload.
 
 On the upload screen, choose **Sign in to OneDrive**. After the viewer opens, use **File → Open → Open from OneDrive** (a second click is required so the File Picker popup is not blocked).
@@ -104,6 +104,41 @@ The UCS icon is visible by default and pinned to the corner. Use
 **View → Coordinates → UCS Icon** in the ribbon to toggle it. The UCS manager
 and `UCSICON` command share the viewport settings for visibility, placement,
 and selectability; `UCSICON` → **Properties** controls its appearance.
+
+### Mouse bindings
+
+Open the **Options** dialog from the main menu and switch to the
+**Mouse bindings** tab to customize selection, pan, orbit, and command
+confirmation buttons separately for 2D and 3D. Existing keyboard shortcuts are
+unchanged, and the wheel always zooms. Preferences are saved locally; the
+reset button restores built-in defaults.
+
+Both demos can set initial defaults in `.env.local` or the build environment:
+
+```dotenv
+VITE_MOUSE_BINDINGS='{"2d":{"select":"right","pan":"left","confirm":"middle"}}'
+```
+
+Omitted bindings use built-in defaults. Conflicting or invalid bindings cause
+an error. Restart Vite after changing the value and rebuild for production.
+Saved preferences override these defaults.
+
+For an embedded host, validate partial defaults before the first settings read:
+
+```ts
+import {
+  acapResolveMouseBindings,
+  AcApSettingManager
+} from '@mlightcad/cad-simple-viewer'
+
+AcApSettingManager.configure({
+  defaults: {
+    mouseBindings: acapResolveMouseBindings({
+      '2d': { select: 'right', pan: 'left', confirm: 'middle' }
+    })
+  }
+})
+```
 
 ### Production
 

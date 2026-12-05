@@ -1,3 +1,5 @@
+import { acapLlmResolveHttpTransport } from './httpTransport.js'
+
 /** Minimal chat message shape used when rewriting request bodies. */
 type MessageLike = { role?: string; [key: string]: unknown }
 
@@ -21,11 +23,12 @@ function convertDeveloperRoles(items: MessageLike[] | undefined): void {
  * AI SDK 5 may emit `developer` roles for system prompts on chat models.
  * Most OpenAI-compatible APIs (DeepSeek, etc.) only accept `system`.
  *
- * @param baseFetch - Underlying fetch implementation (defaults to `globalThis.fetch`).
+ * @param baseFetch - Underlying fetch implementation (defaults to the
+ *   configured LLM transport, i.e. `globalThis.fetch` in the web build).
  * @returns A fetch function that normalizes message roles before sending.
  */
 export function acapLlmCreateOpenAiCompatibleFetch(
-  baseFetch: typeof fetch = globalThis.fetch.bind(globalThis)
+  baseFetch: typeof fetch = acapLlmResolveHttpTransport()
 ): typeof fetch {
   return async (input, init) => {
     if (!init?.body || typeof init.body !== 'string') {
