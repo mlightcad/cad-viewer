@@ -62,12 +62,10 @@ test('Auto falls back when the saved view misses the drawing', async ({
 
 test('Auto preserves a saved detail view', async ({ page }) => {
   await openDrawing(page, 'Auto', true)
-  await page.waitForTimeout(500)
-  expect((await cameraTarget(page))[0]).toBeCloseTo(20)
+  await expect.poll(async () => (await cameraTarget(page))[0]).toBeCloseTo(20)
 })
 
 test('explicit Saved preserves an off-screen saved view', async ({ page }) => {
   await openDrawing(page, 'Saved')
-  await page.waitForTimeout(500)
-  expect((await cameraTarget(page))[0]).toBeCloseTo(5000)
+  await expect.poll(async () => (await cameraTarget(page))[0]).toBeCloseTo(5000)
 })

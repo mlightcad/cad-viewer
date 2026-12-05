@@ -76,4 +76,14 @@ describe('Auto saved-view fallback', () => {
     jest.advanceTimersByTime(300)
     expect(zoomTo).not.toHaveBeenCalled()
   })
+
+  it('cancelAutoSavedViewValidation stops a pending fit', () => {
+    const { view, extents, zoomTo } = makeView()
+    view.validateAutoSavedModelView(saved)
+    view.cancelAutoSavedViewValidation()
+    extents.mockReturnValue(drawing)
+    Object.assign(view, { _numOfEntitiesToProcess: 0 })
+    jest.advanceTimersByTime(300)
+    expect(zoomTo).not.toHaveBeenCalled()
+  })
 })

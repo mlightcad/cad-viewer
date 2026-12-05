@@ -11,7 +11,11 @@ import { AcEdOpenMode } from '../editor/view/AcEdOpenMode.js'
 export enum AcApOpenViewMode {
   /** Poll converted geometry and frame the full drawing (`zoomToFitDrawing`). */
   Extents = 'extents',
-  /** Restore AutoCAD's saved view (layout limits or VPORT `*ACTIVE`). */
+  /**
+   * Restore AutoCAD's saved view (layout limits or VPORT `*ACTIVE`).
+   * When Write mode omits `openViewMode` (Auto), an off-screen model
+   * `*ACTIVE` falls back to converted extents; an explicit `Saved` keeps it.
+   */
   Saved = 'saved'
 }
 

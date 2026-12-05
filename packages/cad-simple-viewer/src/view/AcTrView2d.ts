@@ -304,6 +304,15 @@ export class AcTrView2d extends AcEdBaseView {
   private _openViewMode: AcApOpenViewMode = AcApOpenViewMode.Extents
   private _autoSavedViewFallback = false
   /**
+   * Pending Auto saved-view validation (waiter + layout `viewChanged`
+   * listener). Cancelled on document/session teardown so a parked layout
+   * view is not retained by the interval for up to the 120s timeout.
+   */
+  private _autoSavedViewValidation: {
+    waiter: AcEdConditionWaiter
+    dispose: () => void
+  } | null = null
+  /**
    * Layout cameras captured by {@link clearForRegen}. Each entry is applied
    * (and dropped) when the regen recreates that layout's view.
    */
@@ -3777,10 +3786,23 @@ export class AcTrView2d extends AcEdBaseView {
   }
 
   /**
+   * Stops a pending {@link validateAutoSavedModelView} waiter and drops its
+   * layout `viewChanged` listener.
+   */
+  cancelAutoSavedViewValidation() {
+    const pending = this._autoSavedViewValidation
+    if (!pending) return
+    this._autoSavedViewValidation = null
+    pending.dispose()
+    pending.waiter.stop()
+  }
+
+  /**
    * Validates Auto's saved model view once the converted geometry is ready.
    * Manual camera changes and document/layout switches cancel the pending fit.
    */
   validateAutoSavedModelView(savedView: AcGeBox2d) {
+    this.cancelAutoSavedViewValidation()
     const scene = this._scene
     const layoutView = this.activeLayoutView
     const layoutId = this.activeLayoutBtrId
@@ -3789,6 +3811,12 @@ export class AcTrView2d extends AcEdBaseView {
       viewChanged = true
     }
     layoutView.events.viewChanged.addEventListener(onViewChanged)
+    const dispose = () => {
+      layoutView.events.viewChanged.removeEventListener(onViewChanged)
+      if (this._autoSavedViewValidation?.dispose === dispose) {
+        this._autoSavedViewValidation = null
+      }
+    }
     const cancelled = () =>
       viewChanged ||
       this._scene !== scene ||
@@ -3799,7 +3827,7 @@ export class AcTrView2d extends AcEdBaseView {
         cancelled() ||
         (!this.isProcessingEntities && this.getDrawingExtents() != null),
       () => {
-        layoutView.events.viewChanged.removeEventListener(onViewChanged)
+        dispose()
         if (cancelled() || this.isProcessingEntities) return
         const box = acapResolveSavedModelViewFallback(
           savedView,
@@ -3813,6 +3841,7 @@ export class AcTrView2d extends AcEdBaseView {
       300,
       120_000
     )
+    this._autoSavedViewValidation = { waiter, dispose }
     waiter.start()
   }
 
@@ -3872,6 +3901,21 @@ export class AcTrView2d extends AcEdBaseView {
         }
         this._isDirty = true
         AcApZoomCmd.rememberOriginalView(this, btrId)
+
+        // Open-into-paper then first Model visit: converted extents may still
+        // be missing when *ACTIVE is applied. Mirror open-time Auto validation.
+        if (
+          this._autoSavedViewFallback &&
+          this._openViewMode === AcApOpenViewMode.Saved &&
+          btrId === this.modelSpaceBtrId
+        ) {
+          const db = AcApDocManager.instance.curDocument.database
+          const aspect = this.width / Math.max(this.height, 1)
+          const savedBox = db.tables.viewportTable.getActiveVportBox(aspect)
+          if (savedBox) {
+            this.validateAutoSavedModelView(savedBox)
+          }
+        }
       },
       300,
       0
@@ -4001,6 +4045,7 @@ export class AcTrView2d extends AcEdBaseView {
    */
   private resetScene() {
     this.abortConversion()
+    this.cancelAutoSavedViewValidation()
     // Scene.clear keeps active/model BTR ids (regen reuses them). Capture
     // before layouts are dropped so we can rebind cameras afterward.
     const activeLayoutBtrId = this._scene.activeLayoutBtrId
@@ -4068,6 +4113,7 @@ export class AcTrView2d extends AcEdBaseView {
     this.clearFontLoadedRedrawTimer()
     this.clearMeshGlyphFlushTimer()
     this.cancelOpenLineworkFrame()
+    this.cancelAutoSavedViewValidation()
     this._convertQueue.length = 0
     this._viewportRepairOwnerIds.clear()
     this._numOfEntitiesToProcess = 0
@@ -4107,6 +4153,7 @@ export class AcTrView2d extends AcEdBaseView {
     this._convertEpoch++
     this.clearFontLoadedRedrawTimer()
     this.cancelOpenLineworkFrame()
+    this.cancelAutoSavedViewValidation()
     this._convertQueue.length = 0
     this._viewportRepairOwnerIds.clear()
     this._numOfEntitiesToProcess = 0

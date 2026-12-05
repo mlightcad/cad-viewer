@@ -8,6 +8,10 @@ title: 'リリース別アップグレード変更履歴'
 
 ## 最新バージョン: オプション、PICKBOX、既定のナビゲーション品質
 
+::: info Write モードの Auto は画面外の保存モデルビューからフォールバックします
+`openViewMode` を省略し Write モードが Saved に解決される場合（デモの **Auto**）、モデル空間の VPORT `*ACTIVE` が変換済み図面範囲の**完全に外側**にあると、ジオメトリ準備後にその範囲へ再フレーミングします。`openViewMode: AcApOpenViewMode.Saved` を明示した場合は、画面外でも保存ビューを復元します。Read/Review の既定（Extents）は変わりません。詳細は[シンプル CAD ビューアの統合](./integrate-simple-cad-viewer.md#viewer-options)を参照してください。
+:::
+
 ::: info `PICKBOX` は AutoCAD の高さ意味に合わせます
 この変更を含むリリース以降（対応する `@mlightcad/data-model` も必要）、`PICKBOX` はオブジェクト選択ターゲットの**全高**（ピクセル）を表し、AutoCAD と同じ意味です（半分サイズではありません）。既定値は **10** から AutoCAD の **3** に変わります（範囲 **0–50**）。オプションダイアログのプレビュー、十字カーソルのピックボックス、ピックヒット半径（`selectionBoxSize` = `PICKBOX / 2`）はすべてこの値に従います。以前の半分サイズ解釈で大きな `PICKBOX` を保存していた場合は、アップグレード後に再調整してください。
 :::
