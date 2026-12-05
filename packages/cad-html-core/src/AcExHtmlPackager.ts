@@ -1,4 +1,8 @@
 import type { AcExHtmlAccessManifest } from './AcExHtmlAccess.js'
+import {
+  acexHtmlBuildHostBridgeScript,
+  type AcExHtmlHostBridgeConfig
+} from './AcExHtmlHostBridge.js'
 import { acexHtmlResolveLocale } from './AcExHtmlI18n.js'
 import { ACEX_DEFAULT_MANIFEST_HREF } from './AcExHtmlPackageBootstrap.js'
 import { ACEX_HTML_SHELL_CSS, acexHtmlBuildShellBody } from './AcExHtmlShell.js'
@@ -26,6 +30,8 @@ export interface AcExHtmlPackHtmlOptions {
   encoded?: AcExHtmlEncodedSnapshot
   /** Optional access manifest for expiry and password protection. */
   accessManifest?: AcExHtmlAccessManifest
+  /** Opt-in trusted parent for the embedded viewer host bridge. */
+  hostBridge?: AcExHtmlHostBridgeConfig
 }
 
 /**
@@ -45,6 +51,8 @@ export interface AcExHtmlPackHtmlPackageOptions {
    * folder / URL pickers) at runtime — no drawing-specific path is embedded.
    */
   manifestUrl?: string
+  /** Opt-in trusted parent for the embedded viewer host bridge. */
+  hostBridge?: AcExHtmlHostBridgeConfig
 }
 
 /**
@@ -59,6 +67,7 @@ export function acexHtmlPackHtml(
   snapshot: AcExHtmlSnapshot,
   options: AcExHtmlPackHtmlOptions
 ): string {
+  const hostBridgeScript = acexHtmlBuildHostBridgeScript(options.hostBridge)
   const title = options.title ?? snapshot.meta.title ?? 'CAD Drawing'
   const encoded = options.encoded ?? acexHtmlEncodeSnapshot(snapshot)
   const runtime = options.viewerRuntime
@@ -89,7 +98,7 @@ export function acexHtmlPackHtml(
 </head>
 <body>
 ${acexHtmlBuildShellBody(loadingBg, viewerMode, exportLayouts)}
-${accessScript}  <script id="mlcad-snapshot" type="${snapshotType}">${encoded.payload}</script>
+${accessScript}${hostBridgeScript}  <script id="mlcad-snapshot" type="${snapshotType}">${encoded.payload}</script>
   <script>${escapeInlineScript(runtime)}</script>
 </body>
 </html>`
@@ -107,6 +116,7 @@ export function acexHtmlPackHtmlPackage(
   snapshot: AcExHtmlSnapshot,
   options: AcExHtmlPackHtmlPackageOptions
 ): string {
+  const hostBridgeScript = acexHtmlBuildHostBridgeScript(options.hostBridge)
   const title = options.title ?? snapshot.meta.title ?? 'CAD Drawing'
   const runtime = options.viewerRuntime
   const loadingBg = `#${snapshot.meta.background.toString(16).padStart(6, '0')}`
@@ -131,7 +141,7 @@ export function acexHtmlPackHtmlPackage(
 </head>
 <body>
 ${acexHtmlBuildShellBody(loadingBg, viewerMode, exportLayouts)}
-  <script id="mlcad-package" type="application/json">${escapeInlineJson(
+${hostBridgeScript}  <script id="mlcad-package" type="application/json">${escapeInlineJson(
     packageConfig
   )}</script>
   <script>${escapeInlineScript(runtime)}</script>

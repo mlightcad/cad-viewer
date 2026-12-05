@@ -90,6 +90,8 @@ Pořadí načítání poté, co uživatel přistoupí na `viewer.html`:
 
 Běhové prostředí prohlížeče je již vloženo v `viewer.html`, takže adresář **neobsahuje žádné další závislosti JavaScriptu**. Mezi funkce patří: výběr / posun / přiblížení (rozsahy, okno, původní zobrazení), panel hladin, přepínání rozvržení, měření, značky (značky Design Review), objektový snapping a vestavěné vícejazyčné rozhraní v čínštině / angličtině / češtině / turečtině.
 
+Chcete-li tento prohlížeč ovládat z nadřazené webové aplikace přes `postMessage` (vrstvy, nástroje, motiv atd.), exportujte s `hostBridge` a postupujte podle [Hostitelského mostu HTML prohlížeče](./html-viewer-host-bridge).
+
 ---
 
 ## 3. Tři způsoby, jak vytvořit multi balíček

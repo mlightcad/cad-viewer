@@ -8,6 +8,10 @@ Tato stránka zaznamenává změny veřejného API a modulů pro `@mlightcad/cad
 
 ## Nejnovější verze: Možnosti, PICKBOX a výchozí kvalita navigace
 
+::: info Volitelný hostitelský most HTML prohlížeče
+Exportované offline HTML prohlížeče mohou zapnout `postMessage` most ověřený podle originu pro vložení do nadřazené aplikace. Předáte `hostBridge: { parentOrigin }` do `AcApHtmlExportOptions` / HTML exporteru (pouze přesný `http:` / `https:` origin). Samostatný export volbu vynechá a chová se jako dřív. Hostitel může přidat `?toolbar=host`, aby se po úspěšném připojení skryl vestavěný offline panel nástrojů. Viz [Hostitelský most HTML prohlížeče](./html-viewer-host-bridge).
+:::
+
 ::: info PDF Layout plot ve výkresovém prostoru a Smart rám v modelu
 Stránky PDF ve výkresovém prostoru použijí **velikost papíru** z nastavení stránky, pokud je k dispozici (AutoCAD Plot Area = Layout: MediaBox z `plotPaperSize`, 1:1 papírové jednotky, počátek v layoutu `(0,0)`). Vyžaduje `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter`, které importují `LAYOUT.plotsettings`. Bez velikosti papíru se použije shlukovaný rozsah kresby (starý filtr 1.5× INSERT viewportů, který ořezával popisová pole, byl odstraněn).
 

@@ -8,6 +8,10 @@ This page records public API and module-level upgrade changes for `@mlightcad/ca
 
 ## Latest: Options, PICKBOX, and default navigation quality
 
+::: info Opt-in HTML viewer host bridge
+Exported offline HTML viewers can opt into an origin-validated `postMessage` bridge for embedding in a parent app. Pass `hostBridge: { parentOrigin }` to `AcApHtmlExportOptions` / the HTML exporter (exact `http:` / `https:` origin only). Standalone exports omit the option and behave as before. Hosts may append `?toolbar=host` so a successful connect hides the built-in offline toolbar. See [HTML Viewer Host Bridge](./html-viewer-host-bridge).
+:::
+
 ::: info PDF paper Layout plot and model-space Smart fit
 Paper-space PDF pages use the layout page-setup **paper size** when present (AutoCAD Plot Area = Layout: MediaBox from `plotPaperSize`, 1:1 paper units, origin at layout `(0,0)`). This requires `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter` versions that import `LAYOUT.plotsettings`. When paper size is missing, framing falls back to clustered drawable extents (the old 1.5× viewport INSERT filter that cropped title blocks is removed).
 

@@ -90,6 +90,8 @@ The loading sequence after the user accesses `viewer.html` is:
 
 The viewer runtime is already inlined in `viewer.html`, so the directory contains **no additional JavaScript dependencies**. Features include: selection / pan / zoom (extents, window, original view), layer panel, layout switching, measurement, markup (Design Review markup), object snapping, and built-in multilingual interfaces in Chinese / English / Czech / Turkish.
 
+To drive that viewer from a parent web app over `postMessage` (layers, tools, theme, and so on), export with `hostBridge` and follow [HTML Viewer Host Bridge](./html-viewer-host-bridge).
+
 ---
 
 ## 3. Three Ways to Generate a Multi Package

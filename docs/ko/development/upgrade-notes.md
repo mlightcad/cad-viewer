@@ -8,6 +8,10 @@ title: '릴리스별 업그레이드 변경 기록'
 
 ## 최신 버전: 옵션, PICKBOX 및 기본 탐색 품질
 
+::: info 선택적 HTML 뷰어 호스트 브리지
+내보낸 오프라인 HTML 뷰어는 부모 앱 임베딩을 위해 origin 검증 `postMessage` 브리지를 선택할 수 있습니다. `AcApHtmlExportOptions` / HTML exporter에 `hostBridge: { parentOrigin }`을 전달하세요(정확한 `http:` / `https:` origin만). 단독 내보내기는 옵션을 생략하면 이전과 동일합니다. 호스트는 `?toolbar=host`를 붙이면 연결 성공 후 내장 오프라인 도구 모음을 숨길 수 있습니다. [HTML 뷰어 호스트 브리지](./html-viewer-host-bridge)를 참고하세요.
+:::
+
 ::: info PDF 용지 Layout 플롯과 모델 공간 Smart 맞춤
 용지 공간 PDF 페이지는 페이지 설정의 **용지 크기**가 있으면 AutoCAD Plot Area = Layout처럼 처리합니다(MediaBox는 `plotPaperSize`, 용지 단위 1:1, 원점은 배치 `(0,0)`). `LAYOUT.plotsettings`를 가져오는 `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter`가 필요합니다. 용지 크기가 없으면 클러스터된 그리기 범위로 폴백합니다(제목 블록을 잘라내던 기존 1.5× 뷰포트 INSERT 필터는 제거됨).
 

@@ -8,9 +8,26 @@ import {
   AcApHtmlConvertor,
   withAcApHtmlExportDisplayRestored
 } from '../src/AcApHtmlConvertor'
+import { resolveAcApHtmlExportOptions } from '../src/AcApHtmlExportOptions'
 
 describe('AcApHtmlConvertor', () => {
   const convertor = new AcApHtmlConvertor()
+
+  it('normalizes the configured host origin in resolved export options', () => {
+    expect(
+      resolveAcApHtmlExportOptions({
+        hostBridge: { parentOrigin: 'https://host.example/' }
+      }).hostBridge
+    ).toEqual({ parentOrigin: 'https://host.example' })
+  })
+
+  it('rejects an invalid host bridge origin while resolving export options', () => {
+    expect(() =>
+      resolveAcApHtmlExportOptions({
+        hostBridge: { parentOrigin: 'https://host.example/path' }
+      })
+    ).toThrow(/exact HTTP\(S\) parent origin/)
+  })
 
   describe('prepareAcTrView2dForHtmlExport', () => {
     it('rejects views without a CAD scene', async () => {

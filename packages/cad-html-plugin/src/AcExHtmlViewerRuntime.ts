@@ -1,6 +1,8 @@
 import type { AcExHtmlPackageManifest } from '@mlightcad/cad-html-core'
 import type {
   AcExHtmlExtents,
+  AcExHtmlHostCommand,
+  AcExHtmlHostState,
   AcExHtmlLayoutSnapshot,
   AcExHtmlLineBatch,
   AcExHtmlMeshBatch,
@@ -22,7 +24,11 @@ import {
   acexHtmlDecryptEmbeddedManifest,
   acexHtmlParseEmbeddedPackageConfig
 } from '@mlightcad/cad-html-core'
-import { acexHtmlDetectLocale, AcExHtmlI18n } from '@mlightcad/cad-html-core'
+import {
+  acexHtmlDetectLocale,
+  AcExHtmlI18n,
+  acexHtmlNormalizeHostBridgeConfig
+} from '@mlightcad/cad-html-core'
 import { AcExHtmlIcons } from '@mlightcad/cad-html-core'
 import {
   ACEX_PACKAGE_DIRECTORY_ORIGIN,
@@ -87,7 +93,12 @@ import {
 } from './AcExHtmlDrawerSheet.js'
 import { setupAcExHtmlExpiryMonitor } from './AcExHtmlExpiryUi.js'
 import {
+  AcExHtmlHostBridgeError,
+  setupAcExHtmlHostBridge
+} from './AcExHtmlHostBridge.js'
+import {
   type AcExHtmlMainToolbarController,
+  type AcExHtmlMainToolbarHandlers,
   setupAcExHtmlMainToolbar
 } from './AcExHtmlMainToolbar.js'
 import { setupAcExHtmlMeasurePanel } from './AcExHtmlMeasurePanel.js'
@@ -95,7 +106,12 @@ import { setupAcExHtmlMeasureSettings } from './AcExHtmlMeasureSettings.js'
 import { setupAcExHtmlNavTools } from './AcExHtmlNavTools.js'
 import { promptAcExHtmlPackageSource } from './AcExHtmlPackageSourceGate.js'
 import { setupAcExHtmlReviewPanel } from './AcExHtmlReviewPanel.js'
-import { acexSyncHtmlShortCutSelection } from './AcExHtmlShortCutSelection.js'
+import {
+  type AcExHtmlShortCutSelectionContext,
+  acexOpenHtmlSelectionColor,
+  acexOpenHtmlSelectionTextHeight,
+  acexSyncHtmlShortCutSelection
+} from './AcExHtmlShortCutSelection.js'
 import { setupAcExHtmlShortCutToolbar } from './AcExHtmlShortCutToolbar.js'
 import {
   acedClearDomSelection,
@@ -143,6 +159,7 @@ import {
 } from './AcExSnapLoupe.js'
 import {
   acexIsSimulatedMouseEnabled,
+  acexSetSimulatedMouseEnabled,
   type AcExTouchPickHudHost,
   acexTouchPickStrategy
 } from './AcExTouchPickStrategy.js'
@@ -1720,6 +1737,15 @@ async function startViewer(): Promise<void> {
 
   let measure: AcExMeasureController | null = null
   let markup: AcExMarkupController | null = null
+  let hostBridge: ReturnType<typeof setupAcExHtmlHostBridge> | null = null
+  let hostStateTimer: number | null = null
+  const scheduleHostStateNotification = () => {
+    if (!hostBridge || hostStateTimer !== null) return
+    hostStateTimer = window.setTimeout(() => {
+      hostStateTimer = null
+      hostBridge?.notifyState()
+    }, 50)
+  }
   const sessionHistory = createAcExSessionHistory()
   let measureSession: AcExCommandSessionUiState | null = null
   let markupSession: AcExCommandSessionUiState | null = null
@@ -1755,42 +1781,46 @@ async function startViewer(): Promise<void> {
   }
   sessionHistory.subscribe(() => {
     shortCutToolbarRef.current?.syncActionState()
+    hostBridge?.notifyState()
   })
 
+  const shortCutSelection: AcExHtmlShortCutSelectionContext = {
+    i18n,
+    getKind: () => {
+      if (measure?.isActive) return 'measure'
+      if (markup?.isActive) return 'markup'
+      if (measure?.hasSelection) return 'measure'
+      if (markup?.hasSelection) return 'markup'
+      return undefined
+    },
+    hasSelection: kind =>
+      kind === 'measure'
+        ? measure?.hasSelection === true
+        : markup?.hasSelection === true,
+    getStyle: kind => {
+      const style =
+        kind === 'measure' ? measure!.getDrawStyle() : markup!.getDrawStyle()
+      return {
+        color: style.color,
+        fontSize: style.fontSize,
+        textHeightMode: style.textHeightMode,
+        textHeightWcs: style.textHeightWcs
+      }
+    },
+    applyStyle: (kind, patch) => {
+      if (kind === 'measure') measure!.setDrawStyle(patch)
+      else markup!.setDrawStyle(patch)
+    },
+    wcsToScreen: p => wcsToScreen(new THREE.Vector2(p.x, p.y)),
+    setExtensionItems: items =>
+      shortCutToolbarRef.current?.setExtensionItems(items)
+  }
   const syncHtmlShortCutSelection = () => {
-    const toolbar = shortCutToolbarRef.current
-    if (!toolbar) return
-    acexSyncHtmlShortCutSelection({
-      i18n,
-      getKind: () => {
-        if (measure?.isActive) return 'measure'
-        if (markup?.isActive) return 'markup'
-        if (measure?.hasSelection) return 'measure'
-        if (markup?.hasSelection) return 'markup'
-        return undefined
-      },
-      hasSelection: kind =>
-        kind === 'measure'
-          ? measure?.hasSelection === true
-          : markup?.hasSelection === true,
-      getStyle: kind => {
-        const style =
-          kind === 'measure' ? measure!.getDrawStyle() : markup!.getDrawStyle()
-        return {
-          color: style.color,
-          fontSize: style.fontSize,
-          textHeightMode: style.textHeightMode,
-          textHeightWcs: style.textHeightWcs
-        }
-      },
-      applyStyle: (kind, patch) => {
-        if (kind === 'measure') measure!.setDrawStyle(patch)
-        else markup!.setDrawStyle(patch)
-      },
-      wcsToScreen: p => wcsToScreen(new THREE.Vector2(p.x, p.y)),
-      setExtensionItems: items => toolbar.setExtensionItems(items)
-    })
-    toolbar.syncActionState()
+    if (shortCutToolbarRef.current) {
+      acexSyncHtmlShortCutSelection(shortCutSelection)
+      shortCutToolbarRef.current.syncActionState()
+    }
+    hostBridge?.notifyState()
   }
 
   /** Saved side panels closed for canvas space during a draw session. */
@@ -2193,6 +2223,7 @@ async function startViewer(): Promise<void> {
       onActiveChange: () => {
         setLeftPanForTools()
         markup?.setPeerToolActive(measure?.isActive === true)
+        hostBridge?.notifyState()
       },
       onSessionUi: state => {
         measureSession = state
@@ -2287,6 +2318,7 @@ async function startViewer(): Promise<void> {
       onActiveChange: () => {
         setLeftPanForTools()
         measure?.setPeerToolActive(markup?.isActive === true)
+        hostBridge?.notifyState()
       },
       onSessionUi: state => {
         markupSession = state
@@ -2350,6 +2382,16 @@ async function startViewer(): Promise<void> {
     syncHtmlShortCutSelection()
   }
 
+  const eraseSelected = () => {
+    if (markup?.hasSelection) {
+      markup.deleteSelected()
+      return
+    }
+    if (measure?.hasSelection) {
+      measure.handleSelectionKeyDown('Delete')
+    }
+  }
+
   if (!shortCutToolbarRef.current) {
     shortCutToolbarRef.current = setupAcExHtmlShortCutToolbar({
       i18n,
@@ -2358,15 +2400,7 @@ async function startViewer(): Promise<void> {
       actions: {
         undo: () => runSessionUndo(),
         redo: () => runSessionRedo(),
-        erase: () => {
-          if (markup?.hasSelection) {
-            markup.deleteSelected()
-            return
-          }
-          if (measure?.hasSelection) {
-            measure.handleSelectionKeyDown('Delete')
-          }
-        }
+        erase: eraseSelected
       },
       getActionState: () => ({
         undo: measure?.canUndoLastVertex() === true || sessionHistory.canUndo(),
@@ -2412,10 +2446,143 @@ async function startViewer(): Promise<void> {
     render()
   }
 
+  let layoutSwitchInProgress = false
   const switchLayout = (btrId: string) => {
-    void switchLayoutAsync(btrId)
+    void switchLayoutAsync(btrId).catch(error => {
+      statusEl.textContent = i18n.t('status.loadFailed', {
+        error: String(error)
+      })
+    })
   }
 
+  const toolbarHandlers: AcExHtmlMainToolbarHandlers = {
+    setNavMode: mode => {
+      navToolsRef.current?.setMode(mode)
+    },
+    fit: () => {
+      navToolsRef.current?.cancelZoomWindow()
+      measure?.cancelMode()
+      markup?.cancelMode()
+      fit()
+    },
+    fitSmart: () => {
+      navToolsRef.current?.cancelZoomWindow()
+      measure?.cancelMode()
+      markup?.cancelMode()
+      fitSmart()
+    },
+    restoreSavedView: () => {
+      navToolsRef.current?.cancelZoomWindow()
+      measure?.cancelMode()
+      markup?.cancelMode()
+      restoreSavedView()
+    },
+    cancelZoomWindow: () => navToolsRef.current?.cancelZoomWindow(),
+    toggleLayerDrawer: () => {
+      if (layerPanel) {
+        layerPanel.setOpen(!layerPanel.isOpen())
+        return
+      }
+      const drawer = document.getElementById('mlcad-layer-drawer')
+      if (!drawer) return
+      const open = drawer.hidden
+      if (open) {
+        reviewPanel?.close()
+        measurePanel?.close()
+        if (acexHtmlIsPhoneLayout()) drawerSheets.preparePhoneOpen(drawer)
+      }
+      drawer.hidden = !open
+      const layersBtn = document.getElementById('mlcad-layers-btn')
+      layersBtn?.classList.toggle('active', open)
+      layersBtn?.setAttribute('aria-expanded', String(open))
+    },
+    switchLayout,
+    setMeasureMode: mode => {
+      markup?.cancelMode()
+      measure?.setMode(mode)
+    },
+    toggleMeasurePanel: () => {
+      measure?.cancelMode()
+      markup?.cancelMode()
+      const drawer = document.getElementById('mlcad-measure-drawer')
+      measurePanel?.setOpen(Boolean(drawer?.hidden))
+    },
+    toggleMeasureVisibility: () => {
+      measure?.toggleVisible()
+    },
+    isMeasureVisible: () => measure?.visible !== false,
+    clearMeasurements: () => {
+      measure?.clearAll()
+    },
+    importMeasurements: () => {
+      measure?.importSidecar()
+    },
+    exportMeasurements: () => {
+      measure?.exportSidecar()
+    },
+    setMarkupMode: mode => {
+      measure?.cancelMode()
+      markup?.setMode(mode)
+    },
+    toggleMarkupPanel: () => {
+      measure?.cancelMode()
+      markup?.cancelMode()
+      const drawer = document.getElementById('mlcad-review-drawer')
+      reviewPanel?.setOpen(Boolean(drawer?.hidden))
+    },
+    toggleMarkupVisibility: () => {
+      markup?.toggleVisible()
+    },
+    isMarkupVisible: () => markup?.visible !== false,
+    clearMarkups: () => {
+      markup?.clearAll()
+    },
+    importMarkups: () => {
+      markup?.importSidecar()
+    },
+    exportMarkups: () => {
+      markup?.exportSidecar()
+    },
+    applyTheme: theme => {
+      applyHtmlTheme(theme)
+      i18n.applyToDocument()
+      mainToolbarRef.current?.refresh()
+    },
+    getTheme: () =>
+      (document.documentElement.getAttribute(
+        'data-mlcad-theme'
+      ) as AcExHtmlTheme | null) ?? 'dark',
+    switchBackground: () => {
+      switchDrawingBackground()
+    },
+    toggleOrtho: () => {
+      measureSettingsRef.current?.toggleOrtho()
+      mainToolbarRef.current?.refresh()
+    },
+    isOrtho: () => measureSettingsRef.current?.isOrtho() === true,
+    togglePolarPanel: () => {
+      const open = measureSettingsRef.current?.togglePolarPanel() ?? false
+      mainToolbarRef.current?.refresh()
+      return open
+    },
+    isPolarPanelOpen: () =>
+      measureSettingsRef.current?.isPolarPanelOpen() === true,
+    onChromeChange: onToolbarChromeChange,
+    onExclusiveOpen: () => {
+      if (!acexHtmlIsPhoneLayout()) return
+      closeLayerDrawer()
+      reviewPanel?.close()
+      measurePanel?.close()
+    },
+    onCollapse: () => {
+      dismissToolbarChrome()
+      closeLayerDrawer()
+      reviewPanel?.close()
+      measurePanel?.close()
+    }
+  }
+
+  const readiness = { geometry: false, osnap: false }
   const toolbarHost = document.getElementById('mlcad-toolbar')
   if (toolbarHost) {
     mainToolbarRef.current = setupAcExHtmlMainToolbar({
@@ -2429,147 +2596,37 @@ async function startViewer(): Promise<void> {
         name: item.name
       })),
       getActiveLayoutBtrId: () => layout.btrId,
-      handlers: {
-        setNavMode: mode => {
-          navToolsRef.current?.setMode(mode)
-        },
-        fit: () => {
-          navToolsRef.current?.cancelZoomWindow()
-          measure?.cancelMode()
-          markup?.cancelMode()
-          fit()
-        },
-        fitSmart: () => {
-          navToolsRef.current?.cancelZoomWindow()
-          measure?.cancelMode()
-          markup?.cancelMode()
-          fitSmart()
-        },
-        restoreSavedView: () => {
-          navToolsRef.current?.cancelZoomWindow()
-          measure?.cancelMode()
-          markup?.cancelMode()
-          restoreSavedView()
-        },
-        cancelZoomWindow: () => navToolsRef.current?.cancelZoomWindow(),
-        toggleLayerDrawer: () => {
-          if (layerPanel) {
-            layerPanel.setOpen(!layerPanel.isOpen())
-            return
-          }
-          const drawer = document.getElementById('mlcad-layer-drawer')
-          if (!drawer) return
-          const open = drawer.hidden
-          if (open) {
-            reviewPanel?.close()
-            measurePanel?.close()
-            if (acexHtmlIsPhoneLayout()) drawerSheets.preparePhoneOpen(drawer)
-          }
-          drawer.hidden = !open
-          const layersBtn = document.getElementById('mlcad-layers-btn')
-          layersBtn?.classList.toggle('active', open)
-          layersBtn?.setAttribute('aria-expanded', String(open))
-        },
-        switchLayout,
-        setMeasureMode: mode => {
-          markup?.cancelMode()
-          measure?.setMode(mode)
-        },
-        toggleMeasurePanel: () => {
-          measure?.cancelMode()
-          markup?.cancelMode()
-          const drawer = document.getElementById('mlcad-measure-drawer')
-          measurePanel?.setOpen(Boolean(drawer?.hidden))
-        },
-        toggleMeasureVisibility: () => {
-          measure?.toggleVisible()
-        },
-        isMeasureVisible: () => measure?.visible !== false,
-        clearMeasurements: () => {
-          measure?.clearAll()
-        },
-        importMeasurements: () => {
-          measure?.importSidecar()
-        },
-        exportMeasurements: () => {
-          measure?.exportSidecar()
-        },
-        setMarkupMode: mode => {
-          measure?.cancelMode()
-          markup?.setMode(mode)
-        },
-        toggleMarkupPanel: () => {
-          measure?.cancelMode()
-          markup?.cancelMode()
-          const drawer = document.getElementById('mlcad-review-drawer')
-          reviewPanel?.setOpen(Boolean(drawer?.hidden))
-        },
-        toggleMarkupVisibility: () => {
-          markup?.toggleVisible()
-        },
-        isMarkupVisible: () => markup?.visible !== false,
-        clearMarkups: () => {
-          markup?.clearAll()
-        },
-        importMarkups: () => {
-          markup?.importSidecar()
-        },
-        exportMarkups: () => {
-          markup?.exportSidecar()
-        },
-        applyTheme: theme => {
-          applyHtmlTheme(theme)
-          i18n.applyToDocument()
-          mainToolbarRef.current?.refresh()
-        },
-        getTheme: () =>
-          (document.documentElement.getAttribute(
-            'data-mlcad-theme'
-          ) as AcExHtmlTheme | null) ?? 'dark',
-        switchBackground: () => {
-          switchDrawingBackground()
-        },
-        toggleOrtho: () => {
-          measureSettingsRef.current?.toggleOrtho()
-          mainToolbarRef.current?.refresh()
-        },
-        isOrtho: () => measureSettingsRef.current?.isOrtho() === true,
-        togglePolarPanel: () => {
-          const open = measureSettingsRef.current?.togglePolarPanel() ?? false
-          mainToolbarRef.current?.refresh()
-          return open
-        },
-        isPolarPanelOpen: () =>
-          measureSettingsRef.current?.isPolarPanelOpen() === true,
-        onChromeChange: onToolbarChromeChange,
-        onExclusiveOpen: () => {
-          if (!acexHtmlIsPhoneLayout()) return
-          closeLayerDrawer()
-          reviewPanel?.close()
-          measurePanel?.close()
-        },
-        onCollapse: () => {
-          dismissToolbarChrome()
-          closeLayerDrawer()
-          reviewPanel?.close()
-          measurePanel?.close()
-        }
-      }
+      readiness,
+      handlers: toolbarHandlers
     })
   }
 
   const markGeometryReady = (ready: boolean) => {
+    readiness.geometry = ready
     mainToolbarRef.current?.setGeometryReady(ready)
+    hostBridge?.notifyState()
   }
   const markOsnapReady = (ready: boolean) => {
     // View-only HTML has no measure/annotation buttons; treat OSNAP as ready
     // whenever geometry is ready so readiness stays consistent.
     if (!measureEnabled) {
+      readiness.osnap = true
       mainToolbarRef.current?.setOsnapReady(true)
+      hostBridge?.notifyState()
       return
     }
+    readiness.osnap = ready
     mainToolbarRef.current?.setOsnapReady(ready)
+    hostBridge?.notifyState()
   }
+
+  const sortedLayerNames = [
+    ...new Set([
+      ...snapshot.layers.map(layer => layer.name),
+      ...paperLayerGroups.keys(),
+      ...modelLayerGroups.keys()
+    ])
+  ].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
 
   layerPanel = setupLayerPanel({
     snapshot,
@@ -2584,13 +2641,8 @@ async function startViewer(): Promise<void> {
     osnapIndexes: [osnapIndex, modelOsnapIndex].filter(
       (index): index is AcExOsnapIndex => index != null
     ),
-    sortedLayerNames: [
-      ...new Set([
-        ...snapshot.layers.map(layer => layer.name),
-        ...paperLayerGroups.keys(),
-        ...modelLayerGroups.keys()
-      ])
-    ].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+    sortedLayerNames,
+    onChange: () => hostBridge?.notifyState(),
     closeOtherDrawers: () => {
       reviewPanel?.close()
       measurePanel?.close()
@@ -2688,7 +2740,26 @@ async function startViewer(): Promise<void> {
     return 'resident'
   }
 
-  const switchLayoutAsync = async (btrId: string) => {
+  const switchLayoutAsync = async (btrId: string, reportFailures = false) => {
+    if (layoutSwitchInProgress) {
+      throw new AcExHtmlHostBridgeError(
+        'busy',
+        'A layout switch is in progress'
+      )
+    }
+    layoutSwitchInProgress = true
+    try {
+      await performSwitchLayoutAsync(btrId, reportFailures)
+    } finally {
+      layoutSwitchInProgress = false
+      hostBridge?.notifyState()
+    }
+  }
+
+  const performSwitchLayoutAsync = async (
+    btrId: string,
+    reportFailures: boolean
+  ) => {
     if (btrId === layout.btrId) return
     const next = snapshot.layouts.find(item => item.btrId === btrId)
     if (!next) return
@@ -2820,6 +2891,7 @@ async function startViewer(): Promise<void> {
       recomputeOsnapThresholdWcs()
       bumpSnapCacheKey()
       render()
+      if (reportFailures) throw error
       return
     }
 
@@ -2869,6 +2941,7 @@ async function startViewer(): Promise<void> {
 
     // Hybrid OSNAP indexes lineBatches; restore CPU when GPU stayed resident
     // (e.g. model space kept under paper viewports) after releaseCpuAfterGpuUpload.
+    let layoutFailure: Error | undefined
     if (measureEnabled) {
       try {
         await ensureLayoutCpuBatches(layout)
@@ -2876,6 +2949,8 @@ async function startViewer(): Promise<void> {
           await ensureLayoutCpuBatches(modelLayout)
         }
       } catch (error) {
+        layoutFailure =
+          error instanceof Error ? error : new Error(String(error))
         statusEl.textContent = i18n.t('status.loadFailed', {
           error: String(error)
         })
@@ -2928,6 +3003,8 @@ async function startViewer(): Promise<void> {
           }
           clearStatusBar()
         } catch (error) {
+          layoutFailure =
+            error instanceof Error ? error : new Error(String(error))
           statusEl.textContent = i18n.t('status.loadFailed', {
             error: String(error)
           })
@@ -2957,6 +3034,8 @@ async function startViewer(): Promise<void> {
         measure?.refreshIdleStatus()
         markOsnapReady(true)
       } catch (error) {
+        layoutFailure =
+          error instanceof Error ? error : new Error(String(error))
         statusEl.textContent = i18n.t('status.loadFailed', {
           error: String(error)
         })
@@ -2966,13 +3045,16 @@ async function startViewer(): Promise<void> {
       try {
         await rebuildOsnapForLoadedGeometry()
         markOsnapReady(true)
-      } catch {
+      } catch (error) {
+        layoutFailure =
+          error instanceof Error ? error : new Error(String(error))
         markOsnapReady(true)
       }
     }
 
     // Drop CPU again now that the new layout is on GPU (+ snap index ready).
     releaseCpuAfterGpuUpload()
+    if (reportFailures && layoutFailure) throw layoutFailure
   }
 
   controls.addEventListener('change', () => {
@@ -2980,6 +3062,7 @@ async function startViewer(): Promise<void> {
     recomputeOsnapThresholdWcs()
     bumpSnapCacheKey()
     render()
+    scheduleHostStateNotification()
   })
 
   const navTools = setupAcExHtmlNavTools({
@@ -2992,7 +3075,10 @@ async function startViewer(): Promise<void> {
       markup?.cancelMode()
     },
     isDrawingActive: isToolActive,
-    onModeChange: () => setLeftPanForTools(),
+    onModeChange: () => {
+      setLeftPanForTools()
+      hostBridge?.notifyState()
+    },
     getReadyStatus: () => readyStatus,
     statusEl
   })
@@ -3050,7 +3136,450 @@ async function startViewer(): Promise<void> {
     // Refresh rebuilds toolbar DOM; restore nav pressed state afterward.
     navToolsRef.current?.syncButtons()
     sessionDrawStyleRef.current?.refresh()
+    hostBridge?.notifyState()
   })
+
+  let pendingFileDialog: HTMLDialogElement | null = null
+  const isHostAccessOpen = () => {
+    const loading = document.getElementById('mlcad-loading')
+    return (
+      loading?.classList.contains('mlcad-loading--done') === true &&
+      (expiresAt == null || Date.now() <= expiresAt)
+    )
+  }
+
+  const getHostState = (): AcExHtmlHostState => ({
+    viewerMode,
+    readiness: { ...readiness },
+    exportLayouts: snapshot.meta.exportLayouts !== false,
+    activeLayoutId: layout.btrId,
+    layouts: snapshot.layouts.map(item => ({
+      id: item.btrId,
+      name: item.name,
+      isModelSpace: item.isModelSpace
+    })),
+    layers: sortedLayerNames.map(name => ({
+      name,
+      visible: layerVisible.get(name) !== false
+    })),
+    layerPanelOpen: layerPanel?.isOpen() === true,
+    navigation: navTools.getMode(),
+    camera: captureViewState(),
+    measurement: measure
+      ? {
+          mode: measure.mode,
+          visible: measure.visible,
+          panelOpen:
+            document.getElementById('mlcad-measure-drawer')?.hidden === false
+        }
+      : null,
+    markup: markup
+      ? {
+          mode: markup.mode,
+          visible: markup.visible,
+          panelOpen:
+            document.getElementById('mlcad-review-drawer')?.hidden === false
+        }
+      : null,
+    history: {
+      canUndo:
+        measure?.canUndoLastVertex() === true || sessionHistory.canUndo(),
+      canRedo: sessionHistory.canRedo(),
+      canErase: markup?.hasSelection === true || measure?.hasSelection === true
+    },
+    settings: {
+      theme: toolbarHandlers.getTheme(),
+      locale: i18n.locale,
+      simulatedMouse: acexIsSimulatedMouseEnabled(),
+      backgroundSwapped,
+      ortho: measureSettingsRef.current?.state.ortho === true,
+      polar: measureSettingsRef.current?.state.polar === true,
+      polarAngle: measureSettingsRef.current?.state.polarAng ?? null,
+      polarPanelOpen: measureSettingsRef.current?.isPolarPanelOpen() === true
+    }
+  })
+
+  const requireGeometry = () => {
+    if (layoutSwitchInProgress) {
+      throw new AcExHtmlHostBridgeError(
+        'busy',
+        'A layout switch is in progress'
+      )
+    }
+    if (!readiness.geometry) {
+      throw new AcExHtmlHostBridgeError(
+        'not-ready',
+        'Drawing geometry is not ready'
+      )
+    }
+  }
+
+  const requireReview = () => {
+    if (!measure || !markup || !measureSettingsRef.current) {
+      throw new AcExHtmlHostBridgeError(
+        'unsupported',
+        'Measurement and markup are not available in this viewer'
+      )
+    }
+    return { measure, markup, settings: measureSettingsRef.current }
+  }
+
+  const requireReviewReady = () => {
+    const review = requireReview()
+    requireGeometry()
+    if (!readiness.osnap) {
+      throw new AcExHtmlHostBridgeError(
+        'not-ready',
+        'Measurement and markup are not ready'
+      )
+    }
+    return review
+  }
+
+  const requestFileAction = (
+    key:
+      | 'toolbar.measureImport'
+      | 'toolbar.measureExport'
+      | 'toolbar.markupImport'
+      | 'toolbar.markupExport',
+    action: () => void
+  ): 'awaiting-user' => {
+    if (pendingFileDialog) {
+      throw new AcExHtmlHostBridgeError(
+        'busy',
+        'Another file interaction is already open'
+      )
+    }
+    const dialog = document.createElement('dialog')
+    const label = i18n.t(key)
+    dialog.setAttribute('aria-label', label)
+    dialog.style.cssText =
+      'background:var(--mlcad-ui-bg-elevated);color:var(--mlcad-ui-text);border:1px solid var(--mlcad-ui-border);border-radius:8px;padding:20px;'
+    const confirm = document.createElement('button')
+    confirm.type = 'button'
+    confirm.textContent = label
+    const cancel = document.createElement('button')
+    cancel.type = 'button'
+    cancel.textContent = i18n.t('drawStyle.cancel')
+    cancel.style.marginInlineStart = '8px'
+    dialog.append(confirm, cancel)
+    root.appendChild(dialog)
+    pendingFileDialog = dialog
+    dialog.addEventListener('close', () => {
+      if (pendingFileDialog === dialog) pendingFileDialog = null
+      dialog.remove()
+    })
+    cancel.addEventListener('click', () => dialog.close())
+    confirm.addEventListener('click', () => {
+      try {
+        if (!isHostAccessOpen()) {
+          throw new AcExHtmlHostBridgeError(
+            'access-blocked',
+            'The viewer access gate is closed'
+          )
+        }
+        action()
+      } catch (error) {
+        console.error('HTML host bridge file interaction failed', error)
+        statusEl.textContent = i18n.t('status.loadFailed', {
+          error: String(error)
+        })
+      } finally {
+        dialog.close()
+      }
+    })
+    try {
+      dialog.showModal()
+    } catch (error) {
+      pendingFileDialog = null
+      dialog.remove()
+      throw error
+    }
+    return 'awaiting-user'
+  }
+
+  const executeHostCommand = async (
+    command: AcExHtmlHostCommand
+  ): Promise<void | 'awaiting-user'> => {
+    switch (command.type) {
+      case 'get-state':
+        return
+      case 'set-navigation':
+        requireGeometry()
+        toolbarHandlers.setNavMode(command.mode)
+        break
+      case 'zoom':
+        requireGeometry()
+        if (command.mode === 'saved') toolbarHandlers.restoreSavedView()
+        else if (command.mode === 'extents') toolbarHandlers.fit()
+        else if (command.mode === 'smart') toolbarHandlers.fitSmart()
+        else {
+          const factor = command.mode === 'in' ? 1.2 : 1 / 1.2
+          const zoom = Math.min(
+            controls.maxZoom,
+            Math.max(controls.minZoom, camera.zoom * factor)
+          )
+          if (!Number.isFinite(zoom) || zoom <= 0) {
+            throw new AcExHtmlHostBridgeError(
+              'operation-failed',
+              'Cannot apply the requested zoom'
+            )
+          }
+          flyTo(controls.target.x, controls.target.y, zoom)
+          render()
+        }
+        break
+      case 'cancel':
+        navTools.cancelZoomWindow()
+        measure?.cancelMode()
+        markup?.cancelMode()
+        break
+      case 'layer-panel':
+        requireGeometry()
+        if (!layerPanel) {
+          throw new AcExHtmlHostBridgeError('unsupported', 'Layers unavailable')
+        }
+        layerPanel.setOpen(command.open)
+        break
+      case 'set-layer':
+        requireGeometry()
+        if (!layerPanel?.setLayerVisible(command.name, command.visible)) {
+          throw new AcExHtmlHostBridgeError('invalid-command', 'Unknown layer')
+        }
+        break
+      case 'set-all-layers':
+        requireGeometry()
+        if (!layerPanel) {
+          throw new AcExHtmlHostBridgeError('unsupported', 'Layers unavailable')
+        }
+        layerPanel.setAllLayersVisible(command.visible)
+        break
+      case 'zoom-layer':
+        requireGeometry()
+        if (!sortedLayerNames.includes(command.name)) {
+          throw new AcExHtmlHostBridgeError('invalid-command', 'Unknown layer')
+        }
+        if (!layerPanel?.zoomToLayer(command.name)) {
+          throw new AcExHtmlHostBridgeError(
+            'not-ready',
+            'Layer has no available extents'
+          )
+        }
+        break
+      case 'set-layout':
+        requireGeometry()
+        if (snapshot.meta.exportLayouts === false) {
+          throw new AcExHtmlHostBridgeError(
+            'unsupported',
+            'Layout switching was not exported'
+          )
+        }
+        if (!snapshot.layouts.some(item => item.btrId === command.id)) {
+          throw new AcExHtmlHostBridgeError('invalid-command', 'Unknown layout')
+        }
+        if (measureEnabled && !readiness.osnap) {
+          throw new AcExHtmlHostBridgeError(
+            'not-ready',
+            'Object-snap indexing is not ready'
+          )
+        }
+        await switchLayoutAsync(command.id, true)
+        break
+      case 'measure-mode':
+        requireReviewReady()
+        toolbarHandlers.setMeasureMode(command.mode)
+        break
+      case 'measure-panel': {
+        requireReviewReady()
+        const drawer = document.getElementById('mlcad-measure-drawer')
+        if (!drawer || !measurePanel) {
+          throw new AcExHtmlHostBridgeError(
+            'unsupported',
+            'Measurement panel unavailable'
+          )
+        }
+        if (drawer.hidden === command.open) toolbarHandlers.toggleMeasurePanel()
+        break
+      }
+      case 'measure-visible': {
+        const review = requireReviewReady()
+        if (review.measure.visible !== command.visible) {
+          toolbarHandlers.toggleMeasureVisibility()
+        }
+        break
+      }
+      case 'measure-clear':
+        requireReviewReady()
+        toolbarHandlers.clearMeasurements()
+        break
+      case 'measure-import':
+        requireReviewReady()
+        return requestFileAction('toolbar.measureImport', () =>
+          toolbarHandlers.importMeasurements()
+        )
+      case 'measure-export':
+        requireReviewReady()
+        return requestFileAction('toolbar.measureExport', () =>
+          toolbarHandlers.exportMeasurements()
+        )
+      case 'markup-mode':
+        requireReviewReady()
+        toolbarHandlers.setMarkupMode(command.mode)
+        break
+      case 'markup-panel': {
+        requireReviewReady()
+        const drawer = document.getElementById('mlcad-review-drawer')
+        if (!drawer || !reviewPanel) {
+          throw new AcExHtmlHostBridgeError(
+            'unsupported',
+            'Markup panel unavailable'
+          )
+        }
+        if (drawer.hidden === command.open) toolbarHandlers.toggleMarkupPanel()
+        break
+      }
+      case 'markup-visible': {
+        const review = requireReviewReady()
+        if (review.markup.visible !== command.visible) {
+          toolbarHandlers.toggleMarkupVisibility()
+        }
+        break
+      }
+      case 'markup-clear':
+        requireReviewReady()
+        toolbarHandlers.clearMarkups()
+        break
+      case 'markup-import':
+        requireReviewReady()
+        return requestFileAction('toolbar.markupImport', () =>
+          toolbarHandlers.importMarkups()
+        )
+      case 'markup-export':
+        requireReviewReady()
+        return requestFileAction('toolbar.markupExport', () =>
+          toolbarHandlers.exportMarkups()
+        )
+      case 'undo':
+        requireReviewReady()
+        if (!getHostState().history.canUndo) {
+          throw new AcExHtmlHostBridgeError('not-ready', 'Nothing to undo')
+        }
+        runSessionUndo()
+        break
+      case 'redo':
+        requireReviewReady()
+        if (!sessionHistory.canRedo()) {
+          throw new AcExHtmlHostBridgeError('not-ready', 'Nothing to redo')
+        }
+        runSessionRedo()
+        break
+      case 'erase':
+        requireReviewReady()
+        if (!getHostState().history.canErase) {
+          throw new AcExHtmlHostBridgeError('not-ready', 'Nothing is selected')
+        }
+        eraseSelected()
+        break
+      case 'selection-color':
+      case 'selection-text-height': {
+        requireReviewReady()
+        const dialog =
+          command.type === 'selection-color'
+            ? acexOpenHtmlSelectionColor(shortCutSelection)
+            : acexOpenHtmlSelectionTextHeight(shortCutSelection)
+        if (!dialog) {
+          throw new AcExHtmlHostBridgeError('not-ready', 'Nothing is selected')
+        }
+        void dialog.catch(error => {
+          console.error('HTML host bridge selection dialog failed', error)
+          statusEl.textContent = i18n.t('status.loadFailed', {
+            error: String(error)
+          })
+        })
+        return 'awaiting-user'
+      }
+      case 'set-theme':
+        toolbarHandlers.applyTheme(command.theme)
+        break
+      case 'toggle-background':
+        toolbarHandlers.switchBackground()
+        break
+      case 'set-locale':
+        i18n.setLocale(command.locale)
+        break
+      case 'set-simulated-mouse':
+        acexSetSimulatedMouseEnabled(command.enabled)
+        if (acexIsSimulatedMouseEnabled() !== command.enabled) {
+          throw new AcExHtmlHostBridgeError(
+            'operation-failed',
+            'Could not save the simulated mouse setting'
+          )
+        }
+        syncSimulatedMouseButton(command.enabled, i18n)
+        break
+      case 'set-ortho': {
+        const { settings } = requireReview()
+        if (settings.isOrtho() !== command.enabled) settings.toggleOrtho()
+        break
+      }
+      case 'polar-panel':
+        requireReview().settings.setPolarPanelOpen(command.open)
+        break
+      case 'set-polar':
+        requireReview().settings.setPolarAngle(command.angle)
+        break
+    }
+    mainToolbarRef.current?.refresh()
+  }
+
+  const initializeHostBridge = () => {
+    const configElement = document.getElementById('mlcad-host-bridge')
+    if (!configElement || window.parent === window) return
+    try {
+      const config: unknown = JSON.parse(configElement.textContent ?? '')
+      if (
+        typeof config !== 'object' ||
+        config === null ||
+        !('parentOrigin' in config) ||
+        typeof config.parentOrigin !== 'string'
+      ) {
+        throw new Error('Invalid host bridge configuration')
+      }
+      const { parentOrigin } = acexHtmlNormalizeHostBridgeConfig({
+        parentOrigin: config.parentOrigin
+      })
+      hostBridge = setupAcExHtmlHostBridge({
+        window,
+        parentOrigin,
+        getState: getHostState,
+        execute: executeHostCommand,
+        isAccessible: isHostAccessOpen,
+        onConnect: () => {
+          if (
+            new URLSearchParams(window.location.search).get('toolbar') !==
+            'host'
+          ) {
+            return
+          }
+          mainToolbarRef.current?.dismissOpenChildren()
+          measureSettingsRef.current?.close()
+          mainToolbarRef.current?.destroy()
+          mainToolbarRef.current = null
+          if (toolbarHost) toolbarHost.style.display = 'none'
+          root.classList.add('mlcad-host-controls')
+          shortCutToolbarRef.current?.dispose()
+          shortCutToolbarRef.current = null
+          drawerSheets.syncInset()
+          resize()
+          render()
+        }
+      })
+      root.addEventListener('click', scheduleHostStateNotification, true)
+      root.addEventListener('change', scheduleHostStateNotification, true)
+    } catch (error) {
+      console.error('Could not start HTML host bridge', error)
+    }
+  }
 
   window.addEventListener('keydown', event => {
     // Don't steal keys from real text fields; markup inline edit uses
@@ -3098,6 +3627,10 @@ async function startViewer(): Promise<void> {
   })
 
   window.addEventListener('pagehide', () => {
+    hostBridge?.dispose()
+    hostBridge = null
+    if (hostStateTimer !== null) window.clearTimeout(hostStateTimer)
+    pendingFileDialog?.close()
     mainToolbarRef.current?.destroy()
     mainToolbarRef.current = null
   })
@@ -3128,6 +3661,7 @@ async function startViewer(): Promise<void> {
         // Keep the canvas mounted under the expired gate; interaction is blocked
         // by the loading overlay.
         shortCutToolbarRef.current?.syncTopOffset()
+        pendingFileDialog?.close()
       }
     })
     shortCutToolbarRef.current?.syncTopOffset()
@@ -3136,6 +3670,7 @@ async function startViewer(): Promise<void> {
   // drawing paints while background work continues. Toolbar stays disabled
   // until geometry is ready; canvas wheel / pinch zoom still works.
   hideLoading()
+  initializeHostBridge()
 
   if (!packageSession) {
     markGeometryReady(true)
@@ -3255,6 +3790,8 @@ interface AcExLayerPanelContext {
   closeOtherDrawers?: () => void
   /** Phone: park the drawer and dismiss open strips. */
   onPhoneOpen?: (drawer: HTMLElement) => void
+  /** Reports layer visibility or drawer changes to an embedding host. */
+  onChange?: () => void
 }
 
 /** Handles returned by {@link setupLayerPanel} for locale-driven UI updates. */
@@ -3269,6 +3806,12 @@ interface AcExLayerPanelController {
   close: () => void
   /** Whether the layer drawer is currently open. */
   isOpen: () => boolean
+  /** Sets one known layer's visibility; returns false for an unknown layer. */
+  setLayerVisible: (name: string, visible: boolean) => boolean
+  /** Sets the visibility of every exported layer. */
+  setAllLayersVisible: (visible: boolean) => void
+  /** Zooms to a layer with available extents. */
+  zoomToLayer: (name: string) => boolean
 }
 
 function setupLayerPanel(
@@ -3287,7 +3830,8 @@ function setupLayerPanel(
     osnapIndexes,
     sortedLayerNames,
     closeOtherDrawers,
-    onPhoneOpen
+    onPhoneOpen,
+    onChange
   } = ctx
 
   const layersBtn = document.getElementById('mlcad-layers-btn')
@@ -3301,10 +3845,11 @@ function setupLayerPanel(
   const layerRows: AcExLayerRowRefs[] = []
 
   const sortedLayers = sortedLayerNames
+  const layerNames = new Set(sortedLayers)
 
   const layerMeta = new Map(snapshot.layers.map(layer => [layer.name, layer]))
 
-  const checkboxes: HTMLInputElement[] = []
+  const checkboxes = new Map<string, HTMLInputElement>()
 
   const setGroupsVisible = (name: string, visible: boolean) => {
     for (const groups of layerGroupMaps) {
@@ -3314,11 +3859,17 @@ function setupLayerPanel(
   }
 
   const setLayerVisible = (name: string, visible: boolean) => {
+    if (!layerNames.has(name)) return false
     layerVisible.set(name, visible)
     setGroupsVisible(name, visible)
     for (const index of osnapIndexes) {
       index.setLayerHidden(name, !visible)
     }
+    const checkbox = checkboxes.get(name)
+    if (checkbox) checkbox.checked = visible
+    render()
+    onChange?.()
+    return true
   }
 
   const setAllLayersVisible = (visible: boolean) => {
@@ -3335,10 +3886,20 @@ function setupLayerPanel(
         index.hideAllLayers(sortedLayers)
       }
     }
-    for (const checkbox of checkboxes) {
+    for (const checkbox of checkboxes.values()) {
       checkbox.checked = visible
     }
     render()
+    onChange?.()
+  }
+
+  const zoomToLayer = (name: string) => {
+    const extents = layerExtents.get(name)
+    if (!extents) return false
+    cancelZoomWindow()
+    zoomToExtents(extents)
+    statusEl.textContent = i18n.t('status.zoomLayer', { name })
+    return true
   }
 
   for (const name of sortedLayers) {
@@ -3351,9 +3912,8 @@ function setupLayerPanel(
     checkbox.checked = layerVisible.get(name) !== false
     checkbox.addEventListener('change', () => {
       setLayerVisible(name, checkbox.checked)
-      render()
     })
-    checkboxes.push(checkbox)
+    checkboxes.set(name, checkbox)
 
     const swatch = document.createElement('span')
     swatch.className = 'mlcad-layer-swatch'
@@ -3380,11 +3940,7 @@ function setupLayerPanel(
     zoomBtn.addEventListener('click', event => {
       event.preventDefault()
       event.stopPropagation()
-      const liveExtents = layerExtents.get(name)
-      if (!liveExtents) return
-      cancelZoomWindow()
-      zoomToExtents(liveExtents)
-      statusEl.textContent = i18n.t('status.zoomLayer', { name })
+      zoomToLayer(name)
     })
     layerRows.push({ name, zoomBtn })
 
@@ -3400,6 +3956,7 @@ function setupLayerPanel(
     layerDrawer.hidden = !open
     layersBtn?.classList.toggle('active', open)
     layersBtn?.setAttribute('aria-expanded', String(open))
+    onChange?.()
   }
 
   // Layer open/close is driven by MainToolbar `layer` action via
@@ -3438,7 +3995,10 @@ function setupLayerPanel(
     },
     setOpen: setDrawerOpen,
     close: () => setDrawerOpen(false),
-    isOpen: () => !layerDrawer.hidden
+    isOpen: () => !layerDrawer.hidden,
+    setLayerVisible,
+    setAllLayersVisible,
+    zoomToLayer
   }
 }
 

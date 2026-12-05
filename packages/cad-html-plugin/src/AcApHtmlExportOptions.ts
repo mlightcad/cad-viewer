@@ -1,12 +1,14 @@
 import type { AcExHtmlExpiryDays } from '@mlightcad/cad-html-core'
 import type {
   AcExHtmlBackground,
+  AcExHtmlHostBridgeConfig,
   AcExHtmlInitialViewMode,
   AcExHtmlViewerMode,
   AcExHtmlViewState
 } from '@mlightcad/cad-html-core'
 import {
   ACEX_DEFAULT_CHUNK_MAX_BYTES,
+  acexHtmlNormalizeHostBridgeConfig,
   acexHtmlResolveBackground
 } from '@mlightcad/cad-html-core'
 import type { AcTrView2d } from '@mlightcad/cad-simple-viewer'
@@ -84,6 +86,11 @@ export interface AcApHtmlExportOptions {
    */
   viewerMode?: AcExHtmlViewerMode
   /**
+   * Enables the embedded host bridge for this exact parent origin. Omit for
+   * standalone-only exports.
+   */
+  hostBridge?: AcExHtmlHostBridgeConfig
+  /**
    * How long the exported HTML remains valid. Defaults to `'never'`.
    * Use `'custom'` with {@link AcApHtmlExportOptions.expiresAt} for an absolute time.
    * Ignored when {@link AcApHtmlExportOptions.exportFormat} is `'multi'`.
@@ -148,11 +155,15 @@ export function clampAcApHtmlChunkSizeMiB(miB: number): number {
 export function resolveAcApHtmlExportOptions(
   options: AcApHtmlExportOptions = {}
 ): Required<
-  Omit<AcApHtmlExportOptions, 'password' | 'expiryDays' | 'expiresAt'>
+  Omit<
+    AcApHtmlExportOptions,
+    'password' | 'expiryDays' | 'expiresAt' | 'hostBridge'
+  >
 > & {
   expiryDays: AcExHtmlExpiryDays
   expiresAt: number | null
   password: string
+  hostBridge?: AcExHtmlHostBridgeConfig
 } {
   const exportFormat: AcApHtmlExportFormat =
     options.exportFormat === 'multi' ? 'multi' : 'single'
@@ -174,6 +185,10 @@ export function resolveAcApHtmlExportOptions(
     background: acexHtmlResolveBackground(options.background),
     initialView: options.initialView ?? 'fit',
     viewerMode: options.viewerMode ?? 'measure',
+    hostBridge:
+      options.hostBridge === undefined
+        ? undefined
+        : acexHtmlNormalizeHostBridgeConfig(options.hostBridge),
     expiryDays:
       exportFormat === 'multi' ? 'never' : (options.expiryDays ?? 'never'),
     expiresAt: exportFormat === 'multi' ? null : (options.expiresAt ?? null),

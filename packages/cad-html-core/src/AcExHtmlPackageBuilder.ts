@@ -10,6 +10,7 @@ import {
   acexHtmlEncodeChunkGzipAsync,
   type AcExHtmlGeometryChunk} from './AcExHtmlChunkBinaryCodec.js'
 import { acexHtmlSplitLineBatch, acexHtmlSplitMeshBatch } from './AcExHtmlGeometryBatchSplit.js'
+import type { AcExHtmlHostBridgeConfig } from './AcExHtmlHostBridge.js'
 import {
   acexHtmlEncodeOsnapCatalogBinary,
   acexHtmlEncodeOsnapCatalogGzip,
@@ -70,6 +71,8 @@ export interface AcExHtmlBuildPackageOptions {
    * `./drawing.acex.json` at runtime.
    */
   manifestUrl?: string
+  /** Opt-in trusted parent for the embedded viewer host bridge. */
+  hostBridge?: AcExHtmlHostBridgeConfig
 }
 
 interface GeometrySlice {
@@ -523,6 +526,7 @@ export function acexHtmlBuildPackage(
   const html = acexHtmlPackHtmlPackage(snapshot, {
     title: snapshot.meta.title,
     viewerRuntime: options.viewerRuntime,
+    hostBridge: options.hostBridge,
     ...(options.manifestUrl ? { manifestUrl: options.manifestUrl } : {})
   })
   return {
@@ -544,6 +548,7 @@ export async function acexHtmlBuildPackageAsync(
   const html = acexHtmlPackHtmlPackage(snapshot, {
     title: snapshot.meta.title,
     viewerRuntime: options.viewerRuntime,
+    hostBridge: options.hostBridge,
     ...(options.manifestUrl ? { manifestUrl: options.manifestUrl } : {})
   })
   return {

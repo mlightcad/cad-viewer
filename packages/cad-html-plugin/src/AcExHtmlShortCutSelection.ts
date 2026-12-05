@@ -89,6 +89,24 @@ export function acexSyncHtmlShortCutSelection(
   ])
 }
 
+/** Opens the selected object's color dialog, or returns null without a selection. */
+export function acexOpenHtmlSelectionColor(
+  ctx: AcExHtmlShortCutSelectionContext
+): Promise<void> | null {
+  const kind = ctx.getKind()
+  if (kind == null || !ctx.hasSelection(kind)) return null
+  return openColor(ctx, kind, ctx.getStyle(kind).color)
+}
+
+/** Opens the selected object's text-height dialog, or null without a selection. */
+export function acexOpenHtmlSelectionTextHeight(
+  ctx: AcExHtmlShortCutSelectionContext
+): Promise<void> | null {
+  const kind = ctx.getKind()
+  if (kind == null || !ctx.hasSelection(kind)) return null
+  return openTextHeight(ctx, kind, ctx.getStyle(kind))
+}
+
 async function openColor(
   ctx: AcExHtmlShortCutSelectionContext,
   kind: AcExDrawStyleKind,

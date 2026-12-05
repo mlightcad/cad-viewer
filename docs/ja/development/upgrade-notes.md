@@ -8,6 +8,10 @@ title: 'リリース別アップグレード変更履歴'
 
 ## 最新バージョン: オプション、PICKBOX、既定のナビゲーション品質
 
+::: info オプトインの HTML ビューア ホスト ブリッジ
+エクスポートしたオフライン HTML ビューアは、親アプリ埋め込み用に origin 検証付き `postMessage` ブリッジをオプトインできます。`AcApHtmlExportOptions` / HTML エクスポーターに `hostBridge: { parentOrigin }` を渡します（正確な `http:` / `https:` origin のみ）。スタンドアロン出力ではオプションを省略し、従来どおりです。ホストは `?toolbar=host` を付けると、接続成功後に組み込みオフライン ツールバーを隠せます。詳細は [HTML ビューア ホストブリッジ](./html-viewer-host-bridge) を参照してください。
+:::
+
 ::: info PDF のペーパ Layout プロットとモデル空間 Smart フィット
 ペーパ空間の PDF ページは、ページ設定の**用紙サイズ**がある場合 AutoCAD の Plot Area = Layout と同様に扱います（MediaBox は `plotPaperSize`、用紙単位 1:1、原点はレイアウト `(0,0)`）。`LAYOUT.plotsettings` を取り込む `@mlightcad/libredwg-web` / `@mlightcad/libredwg-converter` が必要です。用紙サイズがない場合は、クラスタ化した描画範囲にフォールバックします（タイトルブロックを切り落としていた旧来の 1.5× ビューポート INSERT フィルタは削除済み）。
 
