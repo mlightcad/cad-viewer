@@ -15,7 +15,6 @@ export default {
     layerShort: 'Katman',
     layout: 'Düzen',
     settings: 'Ayarlar',
-    mouseBindings: 'Fare atamaları',
     simulatedMouseOn: 'Fare',
     simulatedMouseOff: 'Büyüteç',
     measure: 'Ölçüm',

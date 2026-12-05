@@ -135,7 +135,6 @@ export default {
   },
   mouseBindings: {
     title: 'Mouse bindings',
-    close: 'Close',
     mode2d: '2D view',
     mode3d: '3D orbit mode',
     select: 'Select / pick',
@@ -148,9 +147,7 @@ export default {
     right: 'Right button',
     hint: 'The mouse wheel always zooms. Click confirms; drag pans or orbits.',
     conflict: 'These actions cannot use the same mouse button:',
-    reset: 'Restore built-in defaults',
-    cancel: 'Cancel',
-    save: 'Save'
+    reset: 'Restore built-in defaults'
   },
   optionsDlg: {
     title: 'Options',

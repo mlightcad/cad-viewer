@@ -81,8 +81,8 @@ Use **Sign in to Google Drive**, then **Open from Google Drive** (two separate c
 
 ### Mouse bindings
 
-Open **Settings → Mouse bindings** on the viewer toolbar to customize mouse
-gestures. To supply host defaults with `VITE_MOUSE_BINDINGS`, see the
+Run the `OPTIONS` command and switch to the **Mouse bindings** tab to customize
+mouse gestures. To supply host defaults with `VITE_MOUSE_BINDINGS`, see the
 [editor demo's mouse-binding configuration](../cad-editor-demo/README.md#mouse-bindings).
 Saved preferences override host defaults; the mouse wheel remains zoom.
 

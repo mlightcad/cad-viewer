@@ -15,7 +15,6 @@ export default {
     layerShort: '도면층',
     layout: '배치',
     settings: '설정',
-    mouseBindings: '마우스 동작 지정',
     simulatedMouseOn: '마우스',
     simulatedMouseOff: '돋보기',
     measure: '측정',
