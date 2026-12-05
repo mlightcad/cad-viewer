@@ -7,7 +7,8 @@ export default {
     export: 'DXF に書き出し',
     exportImage: 'イメージに書き出し',
     options: 'オプション',
-    about: 'バージョン情報'
+    about: 'バージョン情報',
+    quit: '終了'
   },
   ribbon: {
     tab: {
@@ -846,7 +847,6 @@ export default {
     },
     setting: {
       tooltip: '表示設定',
-      mouseBindings: 'マウスの割り当て',
       commandLine: 'コマンド ライン',
       coordinate: '座標',
       entityInfo: 'オブジェクト情報',

@@ -11,7 +11,11 @@ import { AcEdOpenMode } from '../editor/view/AcEdOpenMode.js'
 export enum AcApOpenViewMode {
   /** Poll converted geometry and frame the full drawing (`zoomToFitDrawing`). */
   Extents = 'extents',
-  /** Restore AutoCAD's saved view (layout limits or VPORT `*ACTIVE`). */
+  /**
+   * Restore AutoCAD's saved view (layout limits or VPORT `*ACTIVE`).
+   * When Write mode omits `openViewMode` (Auto), an off-screen model
+   * `*ACTIVE` falls back to converted extents; an explicit `Saved` keeps it.
+   */
   Saved = 'saved'
 }
 
@@ -122,7 +126,9 @@ export interface AcApOpenDatabaseOptions extends Omit<
    *   real viewports, otherwise the viewport box).
    *
    * When omitted, Read and Review modes use {@link AcApOpenViewMode.Extents};
-   * Write mode uses {@link AcApOpenViewMode.Saved}.
+   * Write mode uses the saved view, falling back to converted model extents
+   * when the saved view is entirely outside them. Explicit Saved retains the
+   * saved view, including off-screen views.
    */
   openViewMode?: AcApOpenViewMode
 

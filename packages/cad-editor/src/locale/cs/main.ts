@@ -83,7 +83,8 @@ export default {
     export: 'Exportovat do DXF',
     exportImage: 'Exportovat do obrázku',
     options: 'Možnosti',
-    about: 'O aplikaci'
+    about: 'O aplikaci',
+    quit: 'Konec'
   },
   ribbon: {
     tab: {
@@ -854,7 +855,6 @@ export default {
     },
     setting: {
       tooltip: 'Nastavení zobrazení',
-      mouseBindings: 'Přiřazení myši',
       commandLine: 'Příkazový řádek',
       coordinate: 'Souřadnice',
       entityInfo: 'Informace o objektu',

@@ -4,6 +4,7 @@ import type { LanguageModel } from 'ai'
 
 import type { AcApLlmSettings } from '../storage/AcApLlmConfigStore.js'
 import { ACAP_LLM_ANTHROPIC_BROWSER_ACCESS_HEADER } from './anthropicBrowserAccess.js'
+import { acapLlmResolveHttpTransport } from './httpTransport.js'
 import { acapLlmNormalizeBaseUrl } from './normalizeLlmBaseUrl.js'
 import { acapLlmCreateOpenAiCompatibleFetch } from './openAiCompatibleFetch.js'
 
@@ -25,23 +26,33 @@ export function acapLlmCreateModel(settings: AcApLlmSettings): LanguageModel {
   }
 
   const baseURL = acapLlmNormalizeBaseUrl(settings.baseUrl)
+  const fetchImpl = acapLlmResolveHttpTransport()
 
   if (settings.protocol === 'anthropic-messages') {
     const anthropic = createAnthropic({
       apiKey: settings.apiKey,
       baseURL,
+      fetch: fetchImpl,
       headers: ACAP_LLM_ANTHROPIC_BROWSER_ACCESS_HEADER
     })
     return anthropic(settings.model)
   }
 
   if (settings.protocol === 'openai-responses') {
-    const openai = createOpenAI({ apiKey: settings.apiKey, baseURL })
+    const openai = createOpenAI({
+      apiKey: settings.apiKey,
+      baseURL,
+      fetch: fetchImpl
+    })
     return openai.responses(settings.model)
   }
 
   if (settings.kind === 'builtin' && settings.provider === 'openai') {
-    const openai = createOpenAI({ apiKey: settings.apiKey, baseURL })
+    const openai = createOpenAI({
+      apiKey: settings.apiKey,
+      baseURL,
+      fetch: fetchImpl
+    })
     return openai.chat(settings.model)
   }
 
@@ -50,7 +61,7 @@ export function acapLlmCreateModel(settings: AcApLlmSettings): LanguageModel {
   const openai = createOpenAI({
     apiKey: settings.apiKey,
     baseURL,
-    fetch: acapLlmCreateOpenAiCompatibleFetch()
+    fetch: acapLlmCreateOpenAiCompatibleFetch(fetchImpl)
   })
   return openai.chat(settings.model)
 }

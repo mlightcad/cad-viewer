@@ -8,6 +8,10 @@ title: '릴리스별 업그레이드 변경 기록'
 
 ## 최신 버전: 옵션, PICKBOX 및 기본 탐색 품질
 
+::: info Write 모드 Auto는 화면 밖 저장 모델 뷰에서 폴백합니다
+`openViewMode`를 생략하고 Write 모드가 Saved로 해석되는 경우(데모의 **Auto**), 모델 공간 VPORT `*ACTIVE`가 변환된 도면 범위**완전히 밖**에 있으면 지오메트리가 준비된 뒤 해당 범위로 다시 프레이밍합니다. `openViewMode: AcApOpenViewMode.Saved`를 명시하면 화면 밖이어도 저장된 뷰를 복원합니다. Read/Review 기본값(Extents)은 그대로입니다. [Simple CAD Viewer 통합](./integrate-simple-cad-viewer.md#viewer-options)을 참고하세요.
+:::
+
 ::: info `PICKBOX`가 AutoCAD 높이 의미에 맞춰집니다
 이 변경이 포함된 릴리스부터(일치하는 `@mlightcad/data-model` 필요) `PICKBOX`는 객체 선택 대상의**전체 높이**(픽셀)이며 AutoCAD와 같은 의미입니다(절반 크기가 아님). 기본값은 **10**에서 AutoCAD의 **3**으로 바뀝니다(범위 **0–50**). 옵션 대화 상자 미리 보기, 십자선 픽박스, 픽 히트 반경(`selectionBoxSize` = `PICKBOX / 2`)이 모두 이 값을 따릅니다. 이전 절반 크기 해석으로 큰 `PICKBOX`를 저장했다면 업그레이드 후 다시 조정하세요.
 :::

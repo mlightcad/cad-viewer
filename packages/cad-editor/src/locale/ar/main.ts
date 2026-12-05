@@ -7,7 +7,8 @@ export default {
     export: 'تصدير إلى DXF',
     exportImage: 'تصدير إلى صورة',
     options: 'خيارات',
-    about: 'حول'
+    about: 'حول',
+    quit: 'خروج'
   },
   ribbon: {
     tab: {
@@ -824,7 +825,6 @@ export default {
     },
     setting: {
       tooltip: 'إعدادات العرض',
-      mouseBindings: 'تعيينات الماوس',
       commandLine: 'سطر الأوامر',
       coordinate: 'الإحداثيات',
       entityInfo: 'معلومات العنصر',

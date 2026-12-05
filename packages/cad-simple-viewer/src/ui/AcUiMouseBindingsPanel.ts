@@ -40,8 +40,8 @@ function cloneBindings(value: AcApMouseBindings): AcApMouseBindings {
 }
 
 /**
- * Editable 2D / 3D mouse-binding fields shared by the standalone dialog and
- * the Options dialog. The caller owns saving and conflict messaging.
+ * Editable 2D / 3D mouse-binding fields shown in the Options dialog. The
+ * caller owns saving and conflict messaging.
  */
 export class AcUiMouseBindingsPanel {
   /** Root element containing the hint, fields, and error line. */

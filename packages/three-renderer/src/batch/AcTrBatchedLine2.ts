@@ -755,7 +755,8 @@ export class AcTrBatchedLine2 extends AcTrBatchedLine2Base {
     )
 
     const newPacked = this._getPackedSegmentArray()
-    copyArrayContents(oldPacked, newPacked)
+    // Only the packed extent holds data; the new buffer is zero-filled.
+    copyArrayContents(oldPacked, newPacked, this._nextSegmentStart * 6)
     this._copyStaticAttributes(oldGeometry)
     if (this._isDashedMaterial()) {
       // Dash distance storage is not cloned with static attributes; rebuild

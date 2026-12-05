@@ -26,6 +26,8 @@ export interface AcTrViewSessionState {
    * still matches the choice used when the file was opened.
    */
   openViewMode: AcApOpenViewMode
+  /** Whether Auto should validate the saved model view against geometry. */
+  autoSavedViewFallback?: boolean
   /** Layouts currently being batch-converted. */
   loadingLayouts: Set<AcDbObjectId>
   /** Missing raster images keyed by entity id. */

@@ -15,7 +15,6 @@ export default {
     layerShort: '画層',
     layout: 'レイアウト',
     settings: '設定',
-    mouseBindings: 'マウスの割り当て',
     simulatedMouseOn: 'マウス',
     simulatedMouseOff: 'ルーペ',
     measure: '計測',

@@ -65,7 +65,10 @@ export class AcApVisualStyleService {
 
     const vsId = vport.visualStyleObjectId ?? ''
     if (vsId) {
-      const style = db.openObjectForRead(vsId) ?? db.getObjectById(vsId)
+      // Soft-pointer: use getObjectById only. openObjectForRead goes through the
+      // active command transaction and throws lookupObject(<id>) not found when
+      // the visual-style handle is dangling (common after DWG/DXF conversion).
+      const style = db.getObjectById(vsId)
       if (style instanceof AcDbVisualStyle) {
         if (style.is2dWireframe()) return '2dWireframe'
         if (style.isWireframe()) return 'Wireframe'

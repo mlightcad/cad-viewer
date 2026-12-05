@@ -8,6 +8,10 @@ Tato stránka zaznamenává změny veřejného API a modulů pro `@mlightcad/cad
 
 ## Nejnovější verze: Možnosti, PICKBOX a výchozí kvalita navigace
 
+::: info Režim Write s Auto ustoupí od uložených modelových pohledů mimo obrazovku
+Když je `openViewMode` **vynecháno** a režim Write se vyhodnotí jako Saved (volba **Auto** v demu), modelový VPORT `*ACTIVE`, který leží **zcela mimo** převedené rozsahy výkresu, se po připravení geometrie přerámuje na tyto rozsahy. Explicitní `openViewMode: AcApOpenViewMode.Saved` stále obnoví uložený pohled i mimo obrazovku. Výchozí hodnoty Read/Review (Extents) se nemění. Viz [Integrace Simple CAD Viewer](./integrate-simple-cad-viewer.md#viewer-options).
+:::
+
 ::: info `PICKBOX` odpovídá významu výšky v AutoCADu
 Od vydání s touto změnou (a odpovídajícího `@mlightcad/data-model`) je `PICKBOX` **plná** výška cíle výběru objektů v pixelech — stejný význam jako v AutoCADu, nikoli poloviční velikost. Výchozí hodnota se mění z **10** na AutoCADovských **3** (rozsah **0–50**). Náhled v dialogu Možnosti, pickbox křížového kurzoru i poloměr zásahu výběru (`selectionBoxSize` = `PICKBOX / 2`) se řídí touto hodnotou. Pokud jste dříve uložili velké `PICKBOX` podle starého významu poloviční velikosti, po upgradu jej znovu nastavte.
 :::

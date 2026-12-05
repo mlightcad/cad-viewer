@@ -8,6 +8,10 @@ This page records public API and module-level upgrade changes for `@mlightcad/ca
 
 ## Latest: Options, PICKBOX, and default navigation quality
 
+::: info Write-mode Auto falls back from off-screen saved model views
+When `openViewMode` is **omitted** and Write mode resolves to Saved (the demo **Auto** choice), a model-space VPORT `*ACTIVE` that lies **entirely outside** converted drawing extents is reframed to those extents after geometry is ready. Passing `openViewMode: AcApOpenViewMode.Saved` explicitly still restores the saved view even when it is off-screen. Read/Review defaults (Extents) are unchanged. See [Integrate the Simple CAD Viewer](./integrate-simple-cad-viewer.md#viewer-options).
+:::
+
 ::: info `PICKBOX` matches AutoCAD height semantics
 Starting with the release that includes this change (and a matching `@mlightcad/data-model`), `PICKBOX` is the **full** object-selection target height in pixels — the same meaning as AutoCAD — not a half-size. The default changes from **10** to AutoCAD’s **3** (range **0–50**). The Options dialog preview, crosshair pickbox, and pick hit radius (`selectionBoxSize` = `PICKBOX / 2`) all follow that value. If you previously stored a large `PICKBOX` under the old half-size interpretation, re-tune it after upgrading.
 :::

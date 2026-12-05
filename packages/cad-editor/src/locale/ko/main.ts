@@ -7,7 +7,8 @@ export default {
     export: 'DXF로 내보내기',
     exportImage: '이미지로 내보내기',
     options: '옵션',
-    about: '정보'
+    about: '정보',
+    quit: '끝내기'
   },
   ribbon: {
     tab: {
@@ -829,7 +830,6 @@ export default {
     },
     setting: {
       tooltip: '표시 설정',
-      mouseBindings: '마우스 동작 지정',
       commandLine: '명령행',
       coordinate: '좌표',
       entityInfo: '객체 정보',

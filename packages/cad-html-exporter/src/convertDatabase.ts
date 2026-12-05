@@ -101,9 +101,34 @@ export async function convertDatabaseToSnapshot(
   const drawNoPlotLayers = options.drawNoPlotLayers === true
   return withWorkingDatabase(database, () =>
     withDrawNoPlotLayers(database, drawNoPlotLayers, () =>
-      convertOpenDatabaseToSnapshot(database, options)
+      withExportBatchGrowth(() =>
+        convertOpenDatabaseToSnapshot(database, options)
+      )
     )
   )
+}
+
+/**
+ * Batch buffer growth factor while converting. The viewer default (1.25x)
+ * keeps spare capacity low, but large text/hatch batches then re-copy about
+ * five times their final size while they grow. Export batches are dropped
+ * right after the snapshot, so trade that transient spare capacity for far
+ * less copying.
+ */
+const EXPORT_BATCH_GROWTH_FACTOR = 2
+
+/**
+ * Runs `fn` with {@link EXPORT_BATCH_GROWTH_FACTOR}, then restores the
+ * previous process-wide batch growth factor.
+ */
+async function withExportBatchGrowth<T>(fn: () => Promise<T>): Promise<T> {
+  const previous = AcTrBatchedGroup.bufferGrowthFactor
+  AcTrBatchedGroup.bufferGrowthFactor = EXPORT_BATCH_GROWTH_FACTOR
+  try {
+    return await fn()
+  } finally {
+    AcTrBatchedGroup.bufferGrowthFactor = previous
+  }
 }
 
 async function convertOpenDatabaseToSnapshot(

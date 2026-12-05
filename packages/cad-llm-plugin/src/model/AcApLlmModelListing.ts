@@ -1,5 +1,6 @@
 import type { AcApLlmApiProtocol } from '../storage/AcApLlmModelCatalog.js'
 import { ACAP_LLM_ANTHROPIC_BROWSER_ACCESS_HEADER } from './anthropicBrowserAccess.js'
+import { acapLlmResolveHttpTransport } from './httpTransport.js'
 import { acapLlmNormalizeBaseUrl } from './normalizeLlmBaseUrl.js'
 
 /** One model reported by a provider's model-listing endpoint. */
@@ -122,14 +123,15 @@ export function acapLlmParseModelListing(
  * settings form so a provider can be set up in one pass.
  *
  * @param target - Protocol, base URL and API key.
- * @param fetchImpl - Fetch implementation (injectable for tests).
+ * @param fetchImpl - Fetch implementation (defaults to the configured LLM
+ *   transport; injectable for tests).
  * @param signal - Optional abort signal.
  * @returns Discovered models.
  * @throws {@link AcApLlmModelListingError} on network, HTTP or format failures.
  */
 export async function acapLlmFetchAvailableModels(
   target: AcApLlmModelListingTarget,
-  fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis),
+  fetchImpl: typeof fetch = acapLlmResolveHttpTransport(),
   signal?: AbortSignal
 ): Promise<AcApLlmDiscoveredModel[]> {
   const url = acapLlmModelListingUrl(target.baseUrl, target.protocol)

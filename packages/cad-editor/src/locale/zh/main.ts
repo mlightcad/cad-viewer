@@ -7,7 +7,8 @@ export default {
     export: '导出为DXF',
     exportImage: '导出图片',
     options: '选项',
-    about: '关于'
+    about: '关于',
+    quit: '退出'
   },
   ribbon: {
     tab: {
@@ -802,7 +803,6 @@ export default {
     },
     setting: {
       tooltip: '显示设置',
-      mouseBindings: '鼠标绑定',
       commandLine: '命令行',
       coordinate: '坐标',
       entityInfo: '图元信息',

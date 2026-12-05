@@ -60,13 +60,33 @@ function guideSidebar(prefix: string, labels: Record<string, string>) {
         { text: labels.msResults, link: `${prefix}/guide/measure/results` }
       ]
     },
-    {
-      text: labels.pdfGroup,
-      collapsed: false,
-      items: [
-        { text: labels.pdfOverview, link: `${prefix}/guide/pdf/overview` }
-      ]
-    },
+    ...(labels.aiGroup
+      ? [
+          {
+            text: labels.aiGroup,
+            collapsed: false,
+            items: [
+              {
+                text: labels.aiModelSettings,
+                link: `${prefix}/guide/ai/model-settings`
+              },
+              { text: labels.aiAgent, link: `${prefix}/guide/ai/agent` },
+              ...(labels.aiSmartBlocks
+                ? [
+                    {
+                      text: labels.aiSmartBlocks,
+                      link: `${prefix}/guide/ai/smart-blocks`
+                    }
+                  ]
+                : []),
+              {
+                text: labels.aiPdfToCad,
+                link: `${prefix}/guide/ai/pdf-to-cad`
+              }
+            ]
+          }
+        ]
+      : []),
     {
       text: labels.scriptGroup,
       collapsed: false,
@@ -399,8 +419,11 @@ export default withMermaid({
               scApi: '脚本 API',
               scExamples: '脚本示例',
               scWriteWithAi: '用 AI 编写脚本',
-              pdfGroup: 'PDF 转 CAD',
-              pdfOverview: 'PDF 图纸转换'
+              aiGroup: 'AI 能力',
+              aiModelSettings: 'AI 模型设置',
+              aiAgent: 'CAD 智能助手',
+              aiSmartBlocks: '智能块',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/zh/development/': developmentSidebar('/zh', {
               groupGettingStarted: '快速上手',
@@ -487,8 +510,11 @@ export default withMermaid({
               scApi: 'Script API',
               scExamples: 'Script Examples',
               scWriteWithAi: 'Write Scripts with AI',
-              pdfGroup: 'PDF to CAD',
-              pdfOverview: 'Converting PDF Drawings'
+              aiGroup: 'AI Capabilities',
+              aiModelSettings: 'AI Model Settings',
+              aiAgent: 'CAD Agent',
+              aiSmartBlocks: 'Smart Blocks',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/development/': developmentSidebar('', {
               groupGettingStarted: 'Getting Started',
@@ -575,8 +601,11 @@ export default withMermaid({
               scApi: 'スクリプト API',
               scExamples: 'スクリプト例',
               scWriteWithAi: 'AI でスクリプトを作成',
-              pdfGroup: 'PDF から CAD へ',
-              pdfOverview: 'PDF 図面の変換'
+              aiGroup: 'AI 機能',
+              aiModelSettings: 'AI モデル設定',
+              aiAgent: 'CAD エージェント',
+              aiSmartBlocks: 'スマート ブロック',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/ja/development/': developmentSidebar('/ja', {
               groupGettingStarted: 'はじめに',
@@ -663,8 +692,11 @@ export default withMermaid({
               scApi: '스크립트 API',
               scExamples: '스크립트 예제',
               scWriteWithAi: 'AI로 스크립트 작성',
-              pdfGroup: 'PDF를 CAD로',
-              pdfOverview: 'PDF 도면 변환'
+              aiGroup: 'AI 기능',
+              aiModelSettings: 'AI 모델 설정',
+              aiAgent: 'CAD 에이전트',
+              aiSmartBlocks: '스마트 블록',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/ko/development/': developmentSidebar('/ko', {
               groupGettingStarted: '시작하기',
@@ -752,8 +784,11 @@ export default withMermaid({
               scApi: 'API البرنامج النصي',
               scExamples: 'أمثلة البرنامج النصي',
               scWriteWithAi: 'كتابة البرامج النصية باستخدام الذكاء الاصطناعي',
-              pdfGroup: 'من PDF إلى CAD',
-              pdfOverview: 'تحويل رسومات PDF'
+              aiGroup: 'إمكانات الذكاء الاصطناعي',
+              aiModelSettings: 'إعدادات نموذج الذكاء الاصطناعي',
+              aiAgent: 'وكيل CAD',
+              aiSmartBlocks: 'الكتل الذكية',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/ar/development/': developmentSidebar('/ar', {
               groupGettingStarted: 'البدء',
@@ -840,8 +875,11 @@ export default withMermaid({
               scApi: 'API skriptů',
               scExamples: 'Příklady skriptů',
               scWriteWithAi: 'Psaní skriptů pomocí AI',
-              pdfGroup: 'PDF do CAD',
-              pdfOverview: 'Převod výkresů PDF'
+              aiGroup: 'Funkce AI',
+              aiModelSettings: 'Nastavení modelu AI',
+              aiAgent: 'Agent AI',
+              aiSmartBlocks: 'Chytré bloky',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/cs/development/': developmentSidebar('/cs', {
               groupGettingStarted: 'Začínáme',
@@ -929,8 +967,11 @@ export default withMermaid({
               scApi: "Betik API'si",
               scExamples: 'Betik Örnekleri',
               scWriteWithAi: 'AI ile Betik Yazma',
-              pdfGroup: "PDF'ten CAD'e",
-              pdfOverview: 'PDF Çizimlerini Dönüştürme'
+              aiGroup: 'Yapay Zekâ Yetenekleri',
+              aiModelSettings: 'Yapay Zekâ Modeli Ayarları',
+              aiAgent: 'CAD Ajanı',
+              aiSmartBlocks: 'Akıllı Bloklar',
+              aiPdfToCad: 'PDF to CAD'
             }),
             '/tr/development/': developmentSidebar('/tr', {
               groupGettingStarted: 'Başlangıç',

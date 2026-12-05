@@ -5,6 +5,7 @@ import {
   acapFrameBoxToGeBox2d,
   acapResolveContentFrameBox,
   acapResolveLayoutFrameBox,
+  acapResolveSavedModelViewFallback,
   acapViewportPaperBox
 } from '../src/util/AcApLayoutViewFraming'
 
@@ -129,6 +130,7 @@ describe('acapResolveContentFrameBox', () => {
       layoutExtents: staleModelExtents,
       entityBox: modelEntities
     })
+
     expect(framed?.source).toBe('entityBox')
     expect(framed?.box.min.x).toBe(489920)
   })
@@ -158,5 +160,28 @@ describe('acapResolveContentFrameBox', () => {
       entityBox: modelEntities
     })
     expect(framed?.source).toBe('entityBox')
+  })
+})
+
+describe('acapResolveSavedModelViewFallback', () => {
+  const drawing = new AcGeBox2d({ x: 0, y: 0 }, { x: 100, y: 60 })
+
+  it('falls back when the saved view misses the drawing', () => {
+    const saved = new AcGeBox2d({ x: 500, y: 500 }, { x: 510, y: 510 })
+    expect(acapResolveSavedModelViewFallback(saved, drawing)).toBe(drawing)
+  })
+
+  it('preserves a view zoomed into part of the drawing', () => {
+    const saved = new AcGeBox2d({ x: 5, y: 5 }, { x: 10, y: 10 })
+    expect(acapResolveSavedModelViewFallback(saved, drawing)).toBeUndefined()
+  })
+
+  it('handles line-shaped extents and ignores empty extents', () => {
+    const saved = new AcGeBox2d({ x: 20, y: 20 }, { x: 30, y: 30 })
+    const line = new AcGeBox2d({ x: 0, y: 0 }, { x: 10, y: 0 })
+    expect(acapResolveSavedModelViewFallback(saved, line)).toBe(line)
+    expect(
+      acapResolveSavedModelViewFallback(saved, new AcGeBox2d())
+    ).toBeUndefined()
   })
 })

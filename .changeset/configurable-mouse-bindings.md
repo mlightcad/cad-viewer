@@ -3,4 +3,4 @@
 '@mlightcad/cad-editor': minor
 ---
 
-Add configurable mouse bindings (`AcApSettings.mouseBindings`) for 2D selection/pan/confirm and 3D selection/pan/orbit/confirm, expose them in the Options dialog's Mouse bindings tab, the status-bar settings menu, and the simple UI toolbar, and route selection, navigation, grips, and prompt confirmation through the configured buttons.
+Add configurable mouse bindings (`AcApSettings.mouseBindings`) for 2D selection/pan/confirm and 3D selection/pan/orbit/confirm, expose them in the Options dialog's Mouse bindings tab, and route selection, navigation, grips, and prompt confirmation through the configured buttons.

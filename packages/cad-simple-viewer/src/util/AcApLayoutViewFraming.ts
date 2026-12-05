@@ -212,3 +212,26 @@ export function acapResolveContentFrameBox(
     entityBox: input.entityBox
   })
 }
+
+/**
+ * Returns drawing extents when the saved view lies entirely outside them.
+ * A saved detail view that intersects the drawing is left unchanged.
+ */
+export function acapResolveSavedModelViewFallback(
+  savedView: AcGeBox2d,
+  drawingExtents: AcGeBox2d | undefined
+): AcGeBox2d | undefined {
+  const saved = toFrameBox(savedView)
+  const drawing = toFrameBox(drawingExtents)
+  if (!saved || !drawing) return undefined
+
+  if (
+    saved.max.x < drawing.min.x ||
+    saved.min.x > drawing.max.x ||
+    saved.max.y < drawing.min.y ||
+    saved.min.y > drawing.max.y
+  ) {
+    return drawingExtents
+  }
+  return undefined
+}
