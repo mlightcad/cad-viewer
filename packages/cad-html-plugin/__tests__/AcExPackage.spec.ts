@@ -5,6 +5,10 @@ import {
   acexHtmlSplitLayoutIntoSlices
 } from '@mlightcad/cad-html-core'
 import {
+  acexHtmlPackHtml,
+  acexHtmlPackHtmlEmbeddedPackage
+} from '@mlightcad/cad-html-core'
+import {
   ACEX_GEOMETRY_CHUNK_FETCH_CONCURRENCY,
   acexHtmlCreateOrderedBytePrefetcher,
   acexHtmlIsSafePackageHref,
@@ -100,6 +104,52 @@ function makeSnapshot(): AcExHtmlSnapshot {
 }
 
 describe('AcEx package format', () => {
+  it('only enables the host bridge for the explicitly configured parent origin', async () => {
+    const snapshot = makeSnapshot()
+    const viewerRuntime = '/* runtime */'
+    const hostBridge = { parentOrigin: 'https://host.example:443' }
+    const standalone = acexHtmlPackHtml(snapshot, { viewerRuntime })
+    const monolithic = acexHtmlPackHtml(snapshot, { viewerRuntime, hostBridge })
+    const embedded = await acexHtmlPackHtmlEmbeddedPackage(snapshot, {
+      viewerRuntime,
+      hostBridge
+    })
+    const multi = acexHtmlBuildPackage(snapshot, {
+      viewerRuntime,
+      hostBridge
+    }).html
+
+    expect(standalone).not.toContain('id="mlcad-host-bridge"')
+    for (const html of [monolithic, embedded, multi]) {
+      const config = html.match(
+        /<script id="mlcad-host-bridge" type="application\/json">([^<]+)<\/script>/
+      )
+      expect(JSON.parse(config?.[1] ?? '{}')).toEqual({
+        parentOrigin: 'https://host.example'
+      })
+    }
+
+    for (const parentOrigin of [
+      '*',
+      'null',
+      'file:///tmp/host.html',
+      'https://host.example/path',
+      'https://host.example/path/..',
+      'https://host.example/?',
+      'https://host.example/#',
+      'https://host.example\\',
+      'https://user@host.example',
+      'https://@host.example'
+    ]) {
+      expect(() =>
+        acexHtmlPackHtml(snapshot, {
+          viewerRuntime,
+          hostBridge: { parentOrigin }
+        })
+      ).toThrow()
+    }
+  })
+
   it('round-trips a geometry chunk through gzip', () => {
     const chunk = {
       version: ACEX_SNAPSHOT_VERSION,

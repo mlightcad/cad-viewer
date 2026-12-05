@@ -368,6 +368,7 @@ export class AcExMarkupController {
       this._updateIdleStatus()
       this._view.render()
       this._onStyleChange?.()
+      this._notifyRecordsChanged()
     } finally {
       this._restoring = false
     }

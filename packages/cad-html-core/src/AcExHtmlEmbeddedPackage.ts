@@ -24,7 +24,12 @@ import {
   type AcExHtmlBinaryEncoding,
   acexHtmlBytesToText,
   acexHtmlParseBinaryEncoding,
-  acexHtmlTextToBytes} from './AcExHtmlBinaryText.js'
+  acexHtmlTextToBytes
+} from './AcExHtmlBinaryText.js'
+import {
+  acexHtmlBuildHostBridgeScript,
+  type AcExHtmlHostBridgeConfig
+} from './AcExHtmlHostBridge.js'
 import { acexHtmlResolveLocale } from './AcExHtmlI18n.js'
 import { acexHtmlEstimateOsnapPrimitiveBytes } from './AcExHtmlOsnapCatalogCodec.js'
 import {
@@ -33,7 +38,8 @@ import {
 } from './AcExHtmlPackageBootstrap.js'
 import {
   acexHtmlBuildPackageDataAsync,
-  type AcExHtmlBuildPackageDataOptions} from './AcExHtmlPackageBuilder.js'
+  type AcExHtmlBuildPackageDataOptions
+} from './AcExHtmlPackageBuilder.js'
 import { acexHtmlParsePackageManifest } from './AcExHtmlPackageLoader.js'
 import {
   ACEX_EMBEDDED_CHUNK_MAX_BYTES,
@@ -88,6 +94,8 @@ export interface AcExHtmlPackHtmlEmbeddedOptions {
   maxChunkBytes?: number
   maxBatchBytes?: number
   maxOsnapChunkBytes?: number
+  /** Opt-in trusted parent for the embedded viewer host bridge. */
+  hostBridge?: AcExHtmlHostBridgeConfig
 }
 
 /**
@@ -132,6 +140,7 @@ export async function acexHtmlPackHtmlEmbeddedPackage(
   snapshot: AcExHtmlSnapshot,
   options: AcExHtmlPackHtmlEmbeddedOptions
 ): Promise<string> {
+  const hostBridgeScript = acexHtmlBuildHostBridgeScript(options.hostBridge)
   const title = options.title ?? snapshot.meta.title ?? 'CAD Drawing'
   const runtime = options.viewerRuntime
   const loadingBg = `#${snapshot.meta.background.toString(16).padStart(6, '0')}`
@@ -199,7 +208,7 @@ export async function acexHtmlPackHtmlEmbeddedPackage(
 </head>
 <body>
 ${acexHtmlBuildShellBody(loadingBg, viewerMode, exportLayouts)}
-${accessScript}  <script id="mlcad-package" type="application/json">${escapeInlineJson(
+${accessScript}${hostBridgeScript}  <script id="mlcad-package" type="application/json">${escapeInlineJson(
     JSON.stringify(packageConfig)
   )}</script>
 ${chunkScripts}  <script>${escapeInlineScript(runtime)}</script>

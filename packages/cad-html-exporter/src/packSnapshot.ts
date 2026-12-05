@@ -40,6 +40,7 @@ export async function packSnapshot(
     const pkg = await acexHtmlBuildPackageAsync(snapshot, {
       viewerRuntime,
       baseName,
+      hostBridge: options.hostBridge,
       ...packageBuild
     })
     const files = acexHtmlAppendPackagePreview(pkg.files, previewJpeg)
@@ -70,7 +71,8 @@ export async function packSnapshot(
       title: snapshot.meta.title,
       viewerRuntime,
       expiresAt,
-      password: options.password || undefined
+      password: options.password || undefined,
+      hostBridge: options.hostBridge
     })
   } else {
     const protectedSnapshot = await acexHtmlProtectEncodedSnapshot(
@@ -84,7 +86,8 @@ export async function packSnapshot(
       title: snapshot.meta.title,
       viewerRuntime,
       encoded: protectedSnapshot.encoded,
-      accessManifest: protectedSnapshot.manifest
+      accessManifest: protectedSnapshot.manifest,
+      hostBridge: options.hostBridge
     })
   }
 
