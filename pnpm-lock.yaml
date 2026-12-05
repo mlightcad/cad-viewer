@@ -198,6 +198,9 @@ importers:
       '@mlightcad/cad-editor-demo':
         specifier: workspace:*
         version: link:../cad-editor-demo
+      '@mlightcad/cad-html-exporter':
+        specifier: workspace:*
+        version: link:../cad-html-exporter
       '@mlightcad/cad-simple-viewer-demo':
         specifier: workspace:*
         version: link:../cad-simple-viewer-demo

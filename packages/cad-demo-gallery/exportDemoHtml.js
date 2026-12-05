@@ -5,6 +5,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { unzipSync } from 'fflate'
 
+import { exportFileToHtml } from '@mlightcad/cad-html-exporter'
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, '../..')
 const cliPath = path.resolve(
@@ -21,12 +23,14 @@ const multiScriptPath = path.resolve(
 )
 const outputDir = path.resolve(__dirname, './public/self-contained-html')
 const singleHtmlPath = path.join(outputDir, 'canteen.html')
+const bridgeHtmlPath = path.join(outputDir, 'canteen-bridge.html')
 const multiZipPath = path.join(outputDir, 'canteen.zip')
 const multiExtractDir = path.join(outputDir, 'canteen-progressive')
 const multiViewerPath = path.join(multiExtractDir, 'viewer.html')
 const dwgUrl =
   'https://cdn.jsdelivr.net/gh/mlightcad/cad-data@main/data/canteen.dwg'
 const dwgPath = path.join(outputDir, 'canteen.dwg')
+const hostBridgeParentOrigin = process.env.HOST_BRIDGE_PARENT_ORIGIN?.trim()
 
 if (!fs.existsSync(cliPath)) {
   console.error(
@@ -46,7 +50,12 @@ await fs.promises.mkdir(outputDir, { recursive: true })
 
 // Remove prior demo artifacts so the CLI does not write canteen-2.html / .zip
 // when the expected names already exist.
-for (const stale of [singleHtmlPath, multiZipPath, multiExtractDir]) {
+for (const stale of [
+  singleHtmlPath,
+  bridgeHtmlPath,
+  multiZipPath,
+  multiExtractDir
+]) {
   await fs.promises.rm(stale, { recursive: true, force: true })
 }
 
@@ -156,3 +165,28 @@ if (!fs.existsSync(multiViewerPath)) {
   process.exit(1)
 }
 console.log(`Wrote ${multiViewerPath}`)
+
+if (!hostBridgeParentOrigin) {
+  console.error(
+    'HOST_BRIDGE_PARENT_ORIGIN is required for the host-bridge demo HTML.\n' +
+      '  CI / GitHub Pages: HOST_BRIDGE_PARENT_ORIGIN=https://mlightcad.github.io\n' +
+      '  Local serve:       HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000'
+  )
+  process.exit(1)
+}
+
+console.log(
+  `Exporting host-bridge HTML demo (parentOrigin=${hostBridgeParentOrigin})…`
+)
+await exportFileToHtml(dwgPath, bridgeHtmlPath, {
+  exportFormat: 'single',
+  viewerMode: 'measure',
+  title: 'Canteen (host bridge)',
+  hostBridge: { parentOrigin: hostBridgeParentOrigin }
+})
+
+if (!fs.existsSync(bridgeHtmlPath)) {
+  console.error(`Expected output missing: ${bridgeHtmlPath}`)
+  process.exit(1)
+}
+console.log(`Wrote ${bridgeHtmlPath}`)

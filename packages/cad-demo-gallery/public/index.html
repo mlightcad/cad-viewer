@@ -743,6 +743,34 @@
               Locally, <code>pnpm export:demo-html</code> does the same export and unzip step.
             </p>
           </article>
+
+          <article class="card card-wide">
+            <h3>HTML viewer host bridge</h3>
+            <div class="pill-row">
+              <span class="pill">Host chrome</span>
+              <span class="pill">postMessage</span>
+              <span class="pill">Opt-in</span>
+            </div>
+            <p>
+              Embed an offline HTML export in a parent page and drive zoom, layers, measure, and
+              theme from host-owned chrome. The child file is exported with
+              <code>hostBridge: { parentOrigin }</code> and loaded with <code>?toolbar=host</code>
+              so the built-in offline toolbar stays hidden after connect.
+            </p>
+            <ul>
+              <li><strong>Same canteen sample</strong> — bridge-enabled single-file HTML next to the standalone demos</li>
+              <li><strong>Origin-validated channel</strong> — parent sends <code>hello</code> / commands; viewer replies with <code>ready</code> and <code>state-changed</code></li>
+              <li><strong>Product-shell pattern</strong> — keep drawing and file dialogs inside the iframe</li>
+            </ul>
+            <a class="button" href="./host-bridge-demo/" target="_blank" rel="noopener">Open host bridge demo</a>
+            <a class="button secondary" href="https://mlightcad.github.io/mlightcad/docs/development/html-viewer-host-bridge.html" target="_blank" rel="noopener">Developer guide</a>
+            <p class="note">
+              CI on <code>main</code> writes <code>self-contained-html/canteen-bridge.html</code> with
+              <code>HOST_BRIDGE_PARENT_ORIGIN=https://mlightcad.github.io</code>. Locally, set
+              <code>HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000</code> when running
+              <code>pnpm export:demo-html</code>.
+            </p>
+          </article>
         </div>
       </section>
 

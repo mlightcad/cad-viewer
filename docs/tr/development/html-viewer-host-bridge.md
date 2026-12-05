@@ -10,6 +10,14 @@ Dışa aktarılan çevrimdışı HTML görüntüleyiciler (`chtml` / `@mlightcad
 
 Bu kılavuz ana uygulama geliştiricileri içindir. Çok dosyalı ACEX paketleme ve statik barındırma için [Bulut DWG Web Görüntüleyici Oluşturma](./cloud-dwg-web-viewer) sayfasına bakın. Protokol türleri `@mlightcad/cad-html-core` içinde (`AcExHtmlHostBridge.ts`).
 
+## Çevrimiçi demo
+
+Köprü etkin kantin HTML dışa aktarımına karşı ana bilgisayar kromlu bir üst sayfayı deneyin:
+
+👉 [**HTML görüntüleyici ana bilgisayar köprüsü demosu**](https://mlightcad.github.io/mlightcad/host-bridge-demo/)
+
+Galeri CI’da `hostBridge.parentOrigin=https://mlightcad.github.io` ile `canteen-bridge.html` üretir. Yerelde `packages/cad-demo-gallery` içinde `HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html` çalıştırın.
+
 ---
 
 ## Ne zaman kullanılır

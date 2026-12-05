@@ -10,6 +10,7 @@ Official links:
 - Offline HTML converter (browser-only): https://mlightcad.github.io/mlightcad/cad-simple-viewer/html-converter.html
 - Offline HTML demo (self-contained): https://mlightcad.github.io/mlightcad/self-contained-html/canteen.html
 - Offline HTML demo (progressive multi-file): https://mlightcad.github.io/mlightcad/self-contained-html/canteen-progressive/viewer.html
+- HTML viewer host bridge demo: https://mlightcad.github.io/mlightcad/host-bridge-demo/
 - User guide: https://mlightcad.com/mlightcad/docs/
 - API docs: https://cad-viewer.readthedocs.io/en/latest/
 - GitHub repository: https://github.com/mlightcad/mlightcad

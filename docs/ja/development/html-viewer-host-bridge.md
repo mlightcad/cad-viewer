@@ -10,6 +10,14 @@ title: "HTML ビューア ホスト ブリッジ"
 
 このガイドはホスト アプリの開発者向けです。複数ファイルの ACEX パッケージのパッケージ化と静的ホスティングについては [クラウド DWG Web ビューアの構築](./cloud-dwg-web-viewer) を参照してください。プロトコル型は `@mlightcad/cad-html-core`（`AcExHtmlHostBridge.ts`）にあります。
 
+## オンライン デモ
+
+ホスト側クローム付きの親ページで、ブリッジ有効の食堂サンプル HTML を操作できます。
+
+👉 [**HTML ビューア ホスト ブリッジ デモ**](https://mlightcad.github.io/mlightcad/host-bridge-demo/)
+
+ギャラリーは CI で `hostBridge.parentOrigin=https://mlightcad.github.io` により `canteen-bridge.html` を生成します。ローカルでは `packages/cad-demo-gallery` で `HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html` を実行してください。
+
 ---
 
 ## 利用する場面

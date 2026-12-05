@@ -103,9 +103,13 @@ View mode uses about **83% less memory than AutoCAD 2020** and **77% less than G
 
 The same sample as a multi-file ACEX package: shell HTML + manifest + per-chunk geometry. Chunks load and paint progressively so first content appears sooner than a single monolithic payload.
 
-**How both demos are built:**
-- CI on `main` downloads `canteen.dwg` from cad-data, runs `exportDemoHtml.js` (single HTML + multi zip), then extracts the zip to `canteen-progressive/` for GitHub Pages
-- Locally: `pnpm export:demo-html` from this package after `pnpm build` (also writes `canteen.zip` and extracts it)
+#### HTML viewer host bridge (`/host-bridge-demo/`)
+
+A parent page with host-owned chrome that embeds `canteen-bridge.html` (same canteen sample, exported with `hostBridge: { parentOrigin }` and loaded with `?toolbar=host`). Use it to try zoom, layer toggles, measure Distance, and theme over the opt-in `postMessage` bridge.
+
+**How the offline HTML demos are built:**
+- CI on `main` downloads `canteen.dwg` from cad-data, runs `exportDemoHtml.js` (single HTML + multi zip + bridge HTML), then extracts the zip to `canteen-progressive/` for GitHub Pages
+- Locally: `HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html` from this package after `pnpm build` (also writes `canteen.zip` / `canteen-bridge.html` and extracts the progressive package)
 
 ## Getting Started
 
@@ -143,6 +147,7 @@ The examples will be available at:
 - HTML converter (upload DWG/DXF in the browser): `http://localhost:3000/cad-simple-viewer/html-converter.html`
 - Self-contained HTML demo: `http://localhost:3000/self-contained-html/canteen.html` (generate first with `pnpm export:demo-html`)
 - Progressive multi-file demo: `http://localhost:3000/self-contained-html/canteen-progressive/viewer.html` (same export step)
+- Host bridge demo: `http://localhost:3000/host-bridge-demo/` (same export step; requires `HOST_BRIDGE_PARENT_ORIGIN`)
 
 ### Self-Contained HTML Demo
 
@@ -155,7 +160,7 @@ To generate the file locally (requires a built workspace and Playwright Chromium
 ```bash
 pnpm build
 cd packages/cad-demo-gallery
-pnpm export:demo-html
+HOST_BRIDGE_PARENT_ORIGIN=http://localhost:3000 pnpm export:demo-html
 pnpm serve
 ```
 

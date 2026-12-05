@@ -111,14 +111,16 @@ jobs:
       - name: Pre-serve
         run: pnpm pre-serve
 
-      # Builds canteen.html (single-file) and canteen.zip (multi-file ACEX),
-      # then extracts the zip to self-contained-html/canteen-progressive/ so
-      # GitHub Pages can serve progressive chunk loading without a zip download.
+      # Builds canteen.html (single-file), canteen.zip (multi-file ACEX),
+      # canteen-bridge.html (host-bridge demo), then extracts the zip to
+      # self-contained-html/canteen-progressive/ so GitHub Pages can serve
+      # progressive chunk loading without a zip download.
       - name: Export self-contained HTML demos
         if: github.ref == 'refs/heads/main'
         run: node packages/cad-demo-gallery/exportDemoHtml.js
         env:
           PLAYWRIGHT_BROWSER_CHANNEL: chrome
+          HOST_BRIDGE_PARENT_ORIGIN: https://mlightcad.github.io
 
       - name: Verify progressive package extracted for Pages
         if: github.ref == 'refs/heads/main'
@@ -126,6 +128,7 @@ jobs:
           test -f packages/cad-demo-gallery/public/self-contained-html/canteen.html
           test -f packages/cad-demo-gallery/public/self-contained-html/canteen.zip
           test -f packages/cad-demo-gallery/public/self-contained-html/canteen-progressive/viewer.html
+          test -f packages/cad-demo-gallery/public/self-contained-html/canteen-bridge.html
 
       # Keep release/pages-only actions out of this job so PR builds do not
       # download softprops/action-gh-release or upload-pages-artifact (GitHub
