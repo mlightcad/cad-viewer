@@ -12,14 +12,24 @@ export default {
 
   example: {
     fileUpload: {
-      title: 'Select CAD File to View',
-      subtitle: 'Import DWG or DXF drawings into the viewer',
+      productMark: 'M',
+      productName: 'MLightCAD',
+      productAccent: 'Editor',
+      versionTag: 'v{version}',
+      title: 'Open DWG and DXF drawings in the browser',
+      subtitle: 'Local parsing — no CAD server required',
       fontCdnNotice:
         'If you are in a country or region with network access restrictions, please turn on a VPN. Default font files are hosted on GitHub; when access is limited they load very slowly, which can make opening drawings slow or cause text not to display correctly.',
       newDrawing: 'New Drawing',
       or: 'or',
       dropFile: 'Drop file or',
       browse: 'browse',
+
+      language: 'Language',
+      website: 'Official Website',
+      docs: 'Documentation',
+      github: 'GitHub',
+      copyright: '© MLightCAD',
 
       openOptions: 'Open options',
 

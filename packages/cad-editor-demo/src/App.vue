@@ -398,7 +398,7 @@ const handleNewDrawing = (
   height: 100%;
   margin: 0;
   padding: 0;
-  background: var(--ml-ui-bg-page, #141414);
+  background: #070c16;
 }
 
 .upload-screen {
@@ -406,15 +406,13 @@ const handleNewDrawing = (
   inset: 0;
   width: 100%;
   height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: safe center;
+  display: block;
   overflow-x: hidden;
   overflow-y: auto;
   margin: 0;
-  padding: 16px;
+  padding: 0;
   box-sizing: border-box;
-  background: var(--ml-ui-bg-page, #141414);
+  background: #070c16;
   z-index: 1000;
   pointer-events: auto;
 }

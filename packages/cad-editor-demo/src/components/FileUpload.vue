@@ -1,344 +1,453 @@
 <template>
-  <div class="file-upload-container">
-    <div class="upload-panel">
-      <div class="upload-main">
-        <section class="upload-hero">
-          <div class="upload-icon">
-            <el-icon :size="20">
-              <UploadFilled />
-            </el-icon>
-          </div>
-          <div class="upload-hero-text">
-            <h1 class="upload-title">
-              {{ t('example.fileUpload.title') }}
-            </h1>
-            <p class="upload-subtitle">
-              {{ t('example.fileUpload.subtitle') }}
-            </p>
-          </div>
-        </section>
-
-        <div class="upload-actions">
-          <div ref="fileOpenHost" class="file-open-host"></div>
+  <div class="landing">
+    <div class="landing-inner">
+      <div class="landing-top">
+        <div
+          ref="localeRoot"
+          class="locale"
+          :class="{ 'is-open': localeOpen }"
+          @keydown="onLocaleKeydown"
+        >
+          <button
+            type="button"
+            class="locale-trigger"
+            aria-haspopup="listbox"
+            :aria-expanded="localeOpen"
+            :aria-controls="localeMenuId"
+            :aria-label="t('example.fileUpload.language')"
+            @click="toggleLocaleMenu"
+          >
+            <span class="locale-globe" aria-hidden="true"></span>
+            <span class="locale-label">{{ currentLocaleLabel }}</span>
+            <span class="locale-chevron" aria-hidden="true"></span>
+          </button>
+          <ul
+            v-if="localeOpen"
+            :id="localeMenuId"
+            class="locale-menu"
+            role="listbox"
+            :aria-label="t('example.fileUpload.language')"
+            :aria-activedescendant="localeActiveOptionId"
+            tabindex="-1"
+          >
+            <li v-for="(option, index) in LOCALE_OPTIONS" :key="option.locale">
+              <button
+                :id="localeOptionId(option.locale)"
+                type="button"
+                role="option"
+                class="locale-option"
+                :class="{
+                  'is-active': option.locale === currentLocale,
+                  'is-focused': index === localeActiveIndex
+                }"
+                :aria-selected="option.locale === currentLocale"
+                tabindex="-1"
+                @click="selectLocale(option.locale)"
+              >
+                <span>{{ option.label }}</span>
+                <span
+                  v-if="option.locale === currentLocale"
+                  class="locale-check"
+                  aria-hidden="true"
+                ></span>
+              </button>
+            </li>
+          </ul>
         </div>
-
-        <p class="font-cdn-notice">
-          {{ t('example.fileUpload.fontCdnNotice') }}
-        </p>
       </div>
 
-      <section
-        class="settings-section"
-        :class="{ 'is-expanded': isSettingsExpanded }"
-      >
-        <button
-          type="button"
-          class="settings-header"
-          :aria-expanded="isSettingsExpanded"
-          aria-controls="open-options-panel"
-          @click="toggleSettings"
-        >
-          <h2 class="settings-title">
-            {{ t('example.fileUpload.openOptions') }}
-          </h2>
-          <span class="settings-chevron" aria-hidden="true"></span>
-        </button>
-
-        <div
-          id="open-options-panel"
-          class="settings-grid"
-          :hidden="!isSettingsExpanded"
-        >
-          <div class="setting-block setting-block--full">
-            <h3 class="setting-label">
-              {{ t('example.fileUpload.initialView') }}
-            </h3>
-            <div
-              class="pill-segment"
-              role="radiogroup"
-              :aria-label="t('example.fileUpload.initialView')"
-            >
-              <button
-                v-for="option in openViewModes"
-                :key="option.value"
-                type="button"
-                class="pill-option"
-                :class="{ 'is-active': selectedOpenViewMode === option.value }"
-                role="radio"
-                :aria-checked="selectedOpenViewMode === option.value"
-                :title="option.description"
-                @click="selectedOpenViewMode = option.value"
-              >
-                {{ option.label }}
-              </button>
+      <header class="hero">
+        <div class="hero-copy">
+          <div class="brand-row">
+            <div class="brand-mark" aria-hidden="true">
+              {{ t('example.fileUpload.productMark') }}
+            </div>
+            <div class="brand-text">
+              <h1 class="brand-title">
+                <span class="brand-name">{{
+                  t('example.fileUpload.productName')
+                }}</span>
+                <span class="brand-accent">{{
+                  t('example.fileUpload.productAccent')
+                }}</span>
+                <span class="brand-version">{{
+                  t('example.fileUpload.versionTag', { version: appVersion })
+                }}</span>
+              </h1>
             </div>
           </div>
-
-          <div class="setting-block setting-block--full">
-            <h3 class="setting-label">
-              {{ t('example.fileUpload.accessMode') }}
-            </h3>
-            <div
-              class="pill-segment"
-              role="radiogroup"
-              :aria-label="t('example.fileUpload.accessMode')"
-            >
-              <button
-                v-for="mode in accessModes"
-                :key="mode.value"
-                type="button"
-                class="pill-option"
-                :class="{ 'is-active': selectedMode === mode.value }"
-                role="radio"
-                :aria-checked="selectedMode === mode.value"
-                :title="mode.description"
-                @click="selectedMode = mode.value"
-              >
-                {{ mode.label }}
-              </button>
-            </div>
-          </div>
-
-          <div class="setting-block setting-block--full">
-            <h3 class="setting-label">
-              {{ t('example.fileUpload.curveQuality') }}
-            </h3>
-            <div
-              class="pill-segment"
-              role="radiogroup"
-              :aria-label="t('example.fileUpload.curveQuality')"
-            >
-              <button
-                v-for="option in curveQualityOptions"
-                :key="option.value"
-                type="button"
-                class="pill-option"
-                :class="{ 'is-active': selectedCircleSides === option.value }"
-                role="radio"
-                :aria-checked="selectedCircleSides === option.value"
-                :title="option.description"
-                @click="selectedCircleSides = option.value"
-              >
-                {{ option.label }}
-              </button>
-            </div>
-          </div>
-
-          <div class="setting-block setting-block--full">
-            <h3 class="setting-label">
-              {{ t('example.fileUpload.navigationQuality') }}
-            </h3>
-            <div
-              class="pill-segment"
-              role="radiogroup"
-              :aria-label="t('example.fileUpload.navigationQuality')"
-            >
-              <button
-                v-for="option in navigationQualityOptions"
-                :key="option.value"
-                type="button"
-                class="pill-option"
-                :class="{ 'is-active': navigationQuality === option.value }"
-                role="radio"
-                :aria-checked="navigationQuality === option.value"
-                :title="option.description"
-                @click="navigationQuality = option.value"
-              >
-                {{ option.label }}
-              </button>
-            </div>
-          </div>
-
-          <div class="setting-block">
-            <h3 class="setting-label">
-              {{ t('example.fileUpload.textRendering') }}
-            </h3>
-            <div
-              class="pill-segment"
-              role="radiogroup"
-              :aria-label="t('example.fileUpload.textRendering')"
-            >
-              <button
-                type="button"
-                class="pill-option"
-                :class="{ 'is-active': !useMainThreadDraw }"
-                role="radio"
-                :aria-checked="!useMainThreadDraw"
-                :title="t('example.fileUpload.workerHint')"
-                @click="useMainThreadDraw = false"
-              >
-                {{ t('example.fileUpload.worker') }}
-              </button>
-              <button
-                type="button"
-                class="pill-option"
-                :class="{ 'is-active': useMainThreadDraw }"
-                role="radio"
-                :aria-checked="useMainThreadDraw"
-                :title="t('example.fileUpload.mainThreadHint')"
-                @click="useMainThreadDraw = true"
-              >
-                {{ t('example.fileUpload.mainThread') }}
-              </button>
-            </div>
-          </div>
-
-          <div class="setting-block">
-            <h3 class="setting-label">
-              {{ t('example.fileUpload.progressive') }}
-            </h3>
-            <div
-              class="pill-segment"
-              role="radiogroup"
-              :aria-label="t('example.fileUpload.progressiveRendering')"
-            >
-              <button
-                type="button"
-                class="pill-option"
-                :class="{ 'is-active': progressiveRendering }"
-                role="radio"
-                :aria-checked="progressiveRendering"
-                :title="t('example.fileUpload.progressiveOnHint')"
-                @click="progressiveRendering = true"
-              >
-                {{ t('example.fileUpload.on') }}
-              </button>
-              <button
-                type="button"
-                class="pill-option"
-                :class="{ 'is-active': !progressiveRendering }"
-                role="radio"
-                :aria-checked="!progressiveRendering"
-                :title="t('example.fileUpload.progressiveOffHint')"
-                @click="progressiveRendering = false"
-              >
-                {{ t('example.fileUpload.off') }}
-              </button>
-            </div>
-          </div>
-
-          <div class="setting-block">
-            <h3 class="setting-label">
-              {{ t('example.fileUpload.nonPlottable') }}
-            </h3>
-            <div
-              class="pill-segment"
-              role="radiogroup"
-              :aria-label="t('example.fileUpload.nonPlottableLayers')"
-            >
-              <button
-                type="button"
-                class="pill-option"
-                :class="{ 'is-active': !drawNoPlotLayers }"
-                role="radio"
-                :aria-checked="!drawNoPlotLayers"
-                :title="t('example.fileUpload.hideHint')"
-                @click="drawNoPlotLayers = false"
-              >
-                {{ t('example.fileUpload.hide') }}
-              </button>
-              <button
-                type="button"
-                class="pill-option"
-                :class="{ 'is-active': drawNoPlotLayers }"
-                role="radio"
-                :aria-checked="drawNoPlotLayers"
-                :title="t('example.fileUpload.showHint')"
-                @click="drawNoPlotLayers = true"
-              >
-                {{ t('example.fileUpload.show') }}
-              </button>
-            </div>
-          </div>
-
-          <div class="setting-block setting-block--half">
-            <h3 class="setting-label">
-              {{ t('example.fileUpload.export') }}
-            </h3>
-            <div
-              class="pill-segment"
-              role="radiogroup"
-              :aria-label="t('example.fileUpload.export')"
-            >
-              <button
-                type="button"
-                class="pill-option"
-                :class="{ 'is-active': !disableExport }"
-                role="radio"
-                :aria-checked="!disableExport"
-                :title="t('example.fileUpload.exportEnableHint')"
-                @click="disableExport = false"
-              >
-                {{ t('example.fileUpload.exportEnable') }}
-              </button>
-              <button
-                type="button"
-                class="pill-option"
-                :class="{ 'is-active': disableExport }"
-                role="radio"
-                :aria-checked="disableExport"
-                :title="t('example.fileUpload.exportDisableHint')"
-                @click="disableExport = true"
-              >
-                {{ t('example.fileUpload.exportDisable') }}
-              </button>
-            </div>
-          </div>
-
-          <div class="setting-block setting-block--half">
-            <h3 class="setting-label">
-              {{ t('example.fileUpload.paperSpaceBackground') }}
-            </h3>
-            <div
-              class="pill-segment"
-              role="radiogroup"
-              :aria-label="t('example.fileUpload.paperSpaceBackground')"
-            >
-              <button
-                type="button"
-                class="pill-option"
-                :class="{
-                  'is-active':
-                    paperSpaceBackground === ACGI_PAPER_SPACE_BACKGROUND
-                }"
-                role="radio"
-                :aria-checked="
-                  paperSpaceBackground === ACGI_PAPER_SPACE_BACKGROUND
-                "
-                :title="t('example.fileUpload.paperSpaceWhiteHint')"
-                @click="paperSpaceBackground = ACGI_PAPER_SPACE_BACKGROUND"
-              >
-                {{ t('example.fileUpload.paperSpaceWhite') }}
-              </button>
-              <button
-                type="button"
-                class="pill-option"
-                :class="{
-                  'is-active':
-                    paperSpaceBackground === ACGI_MODEL_SPACE_BACKGROUND
-                }"
-                role="radio"
-                :aria-checked="
-                  paperSpaceBackground === ACGI_MODEL_SPACE_BACKGROUND
-                "
-                :title="t('example.fileUpload.paperSpaceBlackHint')"
-                @click="paperSpaceBackground = ACGI_MODEL_SPACE_BACKGROUND"
-              >
-                {{ t('example.fileUpload.paperSpaceBlack') }}
-              </button>
-            </div>
-          </div>
+          <p class="hero-lede">
+            {{ t('example.fileUpload.title') }}
+          </p>
+          <p class="hero-support">
+            {{ t('example.fileUpload.subtitle') }}
+          </p>
         </div>
-      </section>
+        <div class="hero-art">
+          <LandingBlueprintArt />
+        </div>
+      </header>
+
+      <div class="work-area">
+        <section class="glass-card open-card">
+          <div ref="fileOpenHost" class="file-open-host"></div>
+          <p class="font-cdn-notice">
+            {{ t('example.fileUpload.fontCdnNotice') }}
+          </p>
+        </section>
+
+        <section
+          class="glass-card settings-section"
+          :class="{ 'is-expanded': isSettingsExpanded }"
+        >
+          <button
+            type="button"
+            class="settings-header"
+            :aria-expanded="isSettingsExpanded"
+            aria-controls="open-options-panel"
+            @click="toggleSettings"
+          >
+            <h2 class="settings-title">
+              {{ t('example.fileUpload.openOptions') }}
+            </h2>
+            <span class="settings-chevron" aria-hidden="true"></span>
+          </button>
+
+          <div
+            id="open-options-panel"
+            class="settings-grid"
+            :hidden="!isSettingsExpanded"
+          >
+            <div class="setting-block setting-block--full">
+              <h3 class="setting-label">
+                {{ t('example.fileUpload.initialView') }}
+              </h3>
+              <div
+                class="pill-segment"
+                role="radiogroup"
+                :aria-label="t('example.fileUpload.initialView')"
+              >
+                <button
+                  v-for="option in openViewModes"
+                  :key="option.value"
+                  type="button"
+                  class="pill-option"
+                  :class="{
+                    'is-active': selectedOpenViewMode === option.value
+                  }"
+                  role="radio"
+                  :aria-checked="selectedOpenViewMode === option.value"
+                  :title="option.description"
+                  @click="selectedOpenViewMode = option.value"
+                >
+                  {{ option.label }}
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-block setting-block--full">
+              <h3 class="setting-label">
+                {{ t('example.fileUpload.accessMode') }}
+              </h3>
+              <div
+                class="pill-segment"
+                role="radiogroup"
+                :aria-label="t('example.fileUpload.accessMode')"
+              >
+                <button
+                  v-for="mode in accessModes"
+                  :key="mode.value"
+                  type="button"
+                  class="pill-option"
+                  :class="{ 'is-active': selectedMode === mode.value }"
+                  role="radio"
+                  :aria-checked="selectedMode === mode.value"
+                  :title="mode.description"
+                  @click="selectedMode = mode.value"
+                >
+                  {{ mode.label }}
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-block setting-block--full">
+              <h3 class="setting-label">
+                {{ t('example.fileUpload.curveQuality') }}
+              </h3>
+              <div
+                class="pill-segment"
+                role="radiogroup"
+                :aria-label="t('example.fileUpload.curveQuality')"
+              >
+                <button
+                  v-for="option in curveQualityOptions"
+                  :key="option.value"
+                  type="button"
+                  class="pill-option"
+                  :class="{
+                    'is-active': selectedCircleSides === option.value
+                  }"
+                  role="radio"
+                  :aria-checked="selectedCircleSides === option.value"
+                  :title="option.description"
+                  @click="selectedCircleSides = option.value"
+                >
+                  {{ option.label }}
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-block setting-block--full">
+              <h3 class="setting-label">
+                {{ t('example.fileUpload.navigationQuality') }}
+              </h3>
+              <div
+                class="pill-segment"
+                role="radiogroup"
+                :aria-label="t('example.fileUpload.navigationQuality')"
+              >
+                <button
+                  v-for="option in navigationQualityOptions"
+                  :key="option.value"
+                  type="button"
+                  class="pill-option"
+                  :class="{ 'is-active': navigationQuality === option.value }"
+                  role="radio"
+                  :aria-checked="navigationQuality === option.value"
+                  :title="option.description"
+                  @click="navigationQuality = option.value"
+                >
+                  {{ option.label }}
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <h3 class="setting-label">
+                {{ t('example.fileUpload.textRendering') }}
+              </h3>
+              <div
+                class="pill-segment"
+                role="radiogroup"
+                :aria-label="t('example.fileUpload.textRendering')"
+              >
+                <button
+                  type="button"
+                  class="pill-option"
+                  :class="{ 'is-active': !useMainThreadDraw }"
+                  role="radio"
+                  :aria-checked="!useMainThreadDraw"
+                  :title="t('example.fileUpload.workerHint')"
+                  @click="useMainThreadDraw = false"
+                >
+                  {{ t('example.fileUpload.worker') }}
+                </button>
+                <button
+                  type="button"
+                  class="pill-option"
+                  :class="{ 'is-active': useMainThreadDraw }"
+                  role="radio"
+                  :aria-checked="useMainThreadDraw"
+                  :title="t('example.fileUpload.mainThreadHint')"
+                  @click="useMainThreadDraw = true"
+                >
+                  {{ t('example.fileUpload.mainThread') }}
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <h3 class="setting-label">
+                {{ t('example.fileUpload.progressive') }}
+              </h3>
+              <div
+                class="pill-segment"
+                role="radiogroup"
+                :aria-label="t('example.fileUpload.progressiveRendering')"
+              >
+                <button
+                  type="button"
+                  class="pill-option"
+                  :class="{ 'is-active': progressiveRendering }"
+                  role="radio"
+                  :aria-checked="progressiveRendering"
+                  :title="t('example.fileUpload.progressiveOnHint')"
+                  @click="progressiveRendering = true"
+                >
+                  {{ t('example.fileUpload.on') }}
+                </button>
+                <button
+                  type="button"
+                  class="pill-option"
+                  :class="{ 'is-active': !progressiveRendering }"
+                  role="radio"
+                  :aria-checked="!progressiveRendering"
+                  :title="t('example.fileUpload.progressiveOffHint')"
+                  @click="progressiveRendering = false"
+                >
+                  {{ t('example.fileUpload.off') }}
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <h3 class="setting-label">
+                {{ t('example.fileUpload.nonPlottable') }}
+              </h3>
+              <div
+                class="pill-segment"
+                role="radiogroup"
+                :aria-label="t('example.fileUpload.nonPlottableLayers')"
+              >
+                <button
+                  type="button"
+                  class="pill-option"
+                  :class="{ 'is-active': !drawNoPlotLayers }"
+                  role="radio"
+                  :aria-checked="!drawNoPlotLayers"
+                  :title="t('example.fileUpload.hideHint')"
+                  @click="drawNoPlotLayers = false"
+                >
+                  {{ t('example.fileUpload.hide') }}
+                </button>
+                <button
+                  type="button"
+                  class="pill-option"
+                  :class="{ 'is-active': drawNoPlotLayers }"
+                  role="radio"
+                  :aria-checked="drawNoPlotLayers"
+                  :title="t('example.fileUpload.showHint')"
+                  @click="drawNoPlotLayers = true"
+                >
+                  {{ t('example.fileUpload.show') }}
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-block setting-block--half">
+              <h3 class="setting-label">
+                {{ t('example.fileUpload.export') }}
+              </h3>
+              <div
+                class="pill-segment"
+                role="radiogroup"
+                :aria-label="t('example.fileUpload.export')"
+              >
+                <button
+                  type="button"
+                  class="pill-option"
+                  :class="{ 'is-active': !disableExport }"
+                  role="radio"
+                  :aria-checked="!disableExport"
+                  :title="t('example.fileUpload.exportEnableHint')"
+                  @click="disableExport = false"
+                >
+                  {{ t('example.fileUpload.exportEnable') }}
+                </button>
+                <button
+                  type="button"
+                  class="pill-option"
+                  :class="{ 'is-active': disableExport }"
+                  role="radio"
+                  :aria-checked="disableExport"
+                  :title="t('example.fileUpload.exportDisableHint')"
+                  @click="disableExport = true"
+                >
+                  {{ t('example.fileUpload.exportDisable') }}
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-block setting-block--half">
+              <h3 class="setting-label">
+                {{ t('example.fileUpload.paperSpaceBackground') }}
+              </h3>
+              <div
+                class="pill-segment"
+                role="radiogroup"
+                :aria-label="t('example.fileUpload.paperSpaceBackground')"
+              >
+                <button
+                  type="button"
+                  class="pill-option"
+                  :class="{
+                    'is-active':
+                      paperSpaceBackground === ACGI_PAPER_SPACE_BACKGROUND
+                  }"
+                  role="radio"
+                  :aria-checked="
+                    paperSpaceBackground === ACGI_PAPER_SPACE_BACKGROUND
+                  "
+                  :title="t('example.fileUpload.paperSpaceWhiteHint')"
+                  @click="paperSpaceBackground = ACGI_PAPER_SPACE_BACKGROUND"
+                >
+                  {{ t('example.fileUpload.paperSpaceWhite') }}
+                </button>
+                <button
+                  type="button"
+                  class="pill-option"
+                  :class="{
+                    'is-active':
+                      paperSpaceBackground === ACGI_MODEL_SPACE_BACKGROUND
+                  }"
+                  role="radio"
+                  :aria-checked="
+                    paperSpaceBackground === ACGI_MODEL_SPACE_BACKGROUND
+                  "
+                  :title="t('example.fileUpload.paperSpaceBlackHint')"
+                  @click="paperSpaceBackground = ACGI_MODEL_SPACE_BACKGROUND"
+                >
+                  {{ t('example.fileUpload.paperSpaceBlack') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="landing-footer">
+        <div class="footer-links">
+          <a
+            class="footer-link"
+            :href="SITE_LINKS.website"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ t('example.fileUpload.website') }}
+          </a>
+          <span class="footer-sep" aria-hidden="true"></span>
+          <a
+            class="footer-link"
+            :href="SITE_LINKS.docs"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ t('example.fileUpload.docs') }}
+          </a>
+          <span class="footer-sep" aria-hidden="true"></span>
+          <a
+            class="footer-link"
+            :href="SITE_LINKS.github"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ t('example.fileUpload.github') }}
+          </a>
+        </div>
+        <span class="footer-copyright">{{
+          t('example.fileUpload.copyright')
+        }}</span>
+      </footer>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { UploadFilled } from '@element-plus/icons-vue'
+import { LOCALE_OPTIONS, useLocale } from '@mlightcad/cad-editor'
 import { AcApSettingManager } from '@mlightcad/cad-simple-viewer'
 import {
   AcApDataSourceManager,
+  type AcApLocale,
   AcApOpenViewMode,
   AcEdOpenMode,
   type AcEdUiTheme,
@@ -352,9 +461,18 @@ import {
   ACGI_MODEL_SPACE_BACKGROUND,
   ACGI_PAPER_SPACE_BACKGROUND
 } from '@mlightcad/data-model'
-import { ElIcon } from 'element-plus'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch
+} from 'vue'
 import { useI18n } from 'vue-i18n'
+
+import packageJson from '../../package.json'
+import LandingBlueprintArt from './LandingBlueprintArt.vue'
 
 interface Props {
   onFileSelect: (
@@ -402,6 +520,138 @@ interface Props {
 
 const props = defineProps<Props>()
 const { t } = useI18n({ useScope: 'global' })
+const { currentLocale, setLocale } = useLocale()
+
+const appVersion = packageJson.version
+
+const SITE_LINKS = {
+  website: 'https://mlightcad.com',
+  docs: 'https://mlightcad.com/mlightcad/docs/',
+  github: 'https://github.com/mlightcad/mlightcad'
+} as const
+
+const localeRoot = ref<HTMLElement | null>(null)
+const localeOpen = ref(false)
+const localeMenuId = 'landing-locale-menu'
+const localeActiveIndex = ref(0)
+
+const currentLocaleLabel = computed(
+  () =>
+    LOCALE_OPTIONS.find(option => option.locale === currentLocale.value)
+      ?.label ?? ''
+)
+
+const localeOptionId = (locale: AcApLocale) => `landing-locale-option-${locale}`
+
+const localeActiveOptionId = computed(() => {
+  const option = LOCALE_OPTIONS[localeActiveIndex.value]
+  return option ? localeOptionId(option.locale) : undefined
+})
+
+const applyDocumentDirection = (locale: AcApLocale) => {
+  document.documentElement.lang = locale
+  document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'
+}
+
+const focusLocaleTrigger = () => {
+  void nextTick(() =>
+    localeRoot.value
+      ?.querySelector<HTMLButtonElement>('.locale-trigger')
+      ?.focus()
+  )
+}
+
+const focusLocaleMenu = () => {
+  void nextTick(() =>
+    localeRoot.value
+      ?.querySelector<HTMLElement>('.locale-menu')
+      ?.focus({ preventScroll: true })
+  )
+}
+
+const closeLocaleMenu = (refocus = false) => {
+  localeOpen.value = false
+  if (refocus) focusLocaleTrigger()
+}
+
+const openLocaleMenu = () => {
+  const selectedIndex = LOCALE_OPTIONS.findIndex(
+    option => option.locale === currentLocale.value
+  )
+  localeActiveIndex.value = selectedIndex >= 0 ? selectedIndex : 0
+  localeOpen.value = true
+  focusLocaleMenu()
+}
+
+const toggleLocaleMenu = () => {
+  if (localeOpen.value) closeLocaleMenu(true)
+  else openLocaleMenu()
+}
+
+const moveLocaleActiveIndex = (delta: number) => {
+  const count = LOCALE_OPTIONS.length
+  if (count === 0) return
+  localeActiveIndex.value = (localeActiveIndex.value + delta + count) % count
+}
+
+const selectLocale = (locale: AcApLocale) => {
+  setLocale(locale)
+  closeLocaleMenu(true)
+}
+
+const onLocaleKeydown = (event: KeyboardEvent) => {
+  if (!localeOpen.value) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      openLocaleMenu()
+    }
+    return
+  }
+
+  switch (event.key) {
+    case 'Escape':
+      event.preventDefault()
+      event.stopPropagation()
+      closeLocaleMenu(true)
+      break
+    case 'ArrowDown':
+      event.preventDefault()
+      moveLocaleActiveIndex(1)
+      break
+    case 'ArrowUp':
+      event.preventDefault()
+      moveLocaleActiveIndex(-1)
+      break
+    case 'Home':
+      event.preventDefault()
+      localeActiveIndex.value = 0
+      break
+    case 'End':
+      event.preventDefault()
+      localeActiveIndex.value = Math.max(0, LOCALE_OPTIONS.length - 1)
+      break
+    case 'Enter':
+    case ' ': {
+      event.preventDefault()
+      const option = LOCALE_OPTIONS[localeActiveIndex.value]
+      if (option) selectLocale(option.locale)
+      break
+    }
+    default:
+      break
+  }
+}
+
+const onDocumentPointerDown = (event: PointerEvent) => {
+  if (!localeRoot.value?.contains(event.target as Node)) {
+    closeLocaleMenu()
+  }
+}
+
+watch(localeOpen, open => {
+  if (open) document.addEventListener('pointerdown', onDocumentPointerDown)
+  else document.removeEventListener('pointerdown', onDocumentPointerDown)
+})
 
 const fileOpenHost = ref<HTMLElement | null>(null)
 let fileOpenLanding: AcUiFileOpenLanding | null = null
@@ -443,12 +693,23 @@ const mountFileOpenLanding = () => {
   })
 }
 
+const remountFileOpenLanding = () => {
+  fileOpenLanding?.dispose()
+  fileOpenLanding = null
+  mountFileOpenLanding()
+}
+
 watch(
   () => props.theme,
   theme => {
     fileOpenLanding?.setTheme(theme)
   }
 )
+
+watch(currentLocale, locale => {
+  applyDocumentDirection(locale)
+  remountFileOpenLanding()
+})
 
 type OpenViewModeChoice = 'auto' | AcApOpenViewMode
 
@@ -501,12 +762,14 @@ onMounted(() => {
   mobileMediaQuery = window.matchMedia(MOBILE_MAX_WIDTH)
   syncMobileLayout()
   mobileMediaQuery.addEventListener('change', syncMobileLayout)
+  applyDocumentDirection(currentLocale.value)
   mountFileOpenLanding()
 })
 
 onUnmounted(() => {
   mobileMediaQuery?.removeEventListener('change', syncMobileLayout)
   mobileMediaQuery = null
+  document.removeEventListener('pointerdown', onDocumentPointerDown)
   fileOpenLanding?.dispose()
   fileOpenLanding = null
 })
@@ -603,102 +866,360 @@ const isValidFile = (file: File): boolean => {
 </script>
 
 <style scoped>
-.file-upload-container {
-  display: flex;
-  justify-content: center;
+.landing {
+  --landing-bg: #070c16;
+  --landing-panel: rgba(18, 28, 46, 0.72);
+  --landing-border: rgba(120, 160, 220, 0.14);
+  --landing-border-strong: rgba(122, 168, 240, 0.28);
+  --landing-text: #e9eefb;
+  --landing-text-dim: #93a3bd;
+  --landing-text-faint: #64748b;
+  --landing-accent: #3b82f6;
+  --landing-accent-strong: #2563eb;
+
+  position: relative;
   width: 100%;
-  max-width: 820px;
+  min-height: 100%;
+  margin: 0;
   padding: 0;
+  box-sizing: border-box;
+  color: var(--landing-text);
+  isolation: isolate;
+}
+
+.landing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      90% 70% at 72% 8%,
+      rgba(59, 130, 246, 0.22),
+      transparent 58%
+    ),
+    radial-gradient(
+      70% 55% at 18% 90%,
+      rgba(37, 99, 235, 0.12),
+      transparent 62%
+    ),
+    linear-gradient(180deg, #0c1b36 0%, var(--landing-bg) 42%, #050a14 100%);
+}
+
+.landing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(96, 165, 250, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 165, 250, 0.055) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(120% 95% at 62% 0%, #000 0%, transparent 74%);
+  -webkit-mask-image: radial-gradient(
+    120% 95% at 62% 0%,
+    #000 0%,
+    transparent 74%
+  );
+}
+
+.landing-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 20px 12px;
   box-sizing: border-box;
 }
 
-.upload-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto;
-  width: 100%;
-  border-radius: 14px;
-  background: var(--ml-ui-bg, #1d1e1f);
-  border: 1px solid var(--ml-ui-border, #4c4d4f);
-  box-shadow: var(--ml-ui-shadow, 0 6px 18px rgba(0, 0, 0, 0.35));
-  overflow: hidden;
-  color: var(--ml-ui-text, #e5eaf3);
-}
-
-.upload-main {
+.landing-top {
   display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: 18px 20px;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 34px;
 }
 
-.upload-hero {
+.locale {
+  position: relative;
+  z-index: 5;
+}
+
+.locale-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding-inline: 10px 9px;
+  border: 1px solid rgba(140, 175, 230, 0.2);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--landing-text-dim);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.locale-trigger:hover {
+  border-color: rgba(140, 175, 230, 0.36);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--landing-text);
+}
+
+.locale-trigger:focus-visible {
+  outline: none;
+  border-color: rgba(122, 168, 240, 0.55);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+}
+
+.locale.is-open .locale-trigger {
+  border-color: rgba(122, 168, 240, 0.42);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--landing-text);
+}
+
+.locale-globe {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px currentColor;
+  opacity: 0.85;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+}
+
+.locale-label {
+  color: var(--landing-text);
+  white-space: nowrap;
+}
+
+.locale-chevron {
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-inline-start: 1px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  color: var(--landing-text-faint);
+  transition: transform 0.18s ease;
+}
+
+.locale.is-open .locale-chevron {
+  transform: rotate(225deg) translateY(-1px);
+}
+
+.locale-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 8px);
+  z-index: 20;
+  min-width: 100%;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid rgba(122, 168, 240, 0.22);
+  border-radius: 11px;
+  background: rgba(13, 23, 40, 0.96);
+  box-shadow:
+    0 18px 40px rgba(2, 6, 16, 0.55),
+    0 2px 8px rgba(2, 6, 16, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(14px);
+}
+
+.locale-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--landing-text-dim);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.locale-option:hover,
+.locale-option:focus-visible,
+.locale-option.is-focused {
+  outline: none;
+  background: rgba(96, 150, 255, 0.14);
+  color: var(--landing-text);
+}
+
+.locale-option.is-active {
+  background: rgba(59, 130, 246, 0.16);
+  color: var(--landing-text);
+}
+
+.locale-option.is-active.is-focused {
+  background: rgba(59, 130, 246, 0.24);
+}
+
+.locale-check {
+  width: 0.45rem;
+  height: 0.75rem;
+  border-right: 1.6px solid var(--landing-accent);
+  border-bottom: 1.6px solid var(--landing-accent);
+  transform: rotate(45deg) translateY(-1px);
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: 4px 20px;
+  min-height: 0;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.brand-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 6px;
 }
 
-.upload-icon {
+.brand-mark {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--ml-ui-accent, #409eff);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #55a0ff 0%, #1d4ed8 100%);
   color: #ffffff;
-  box-shadow: 0 4px 12px
-    color-mix(in srgb, var(--ml-ui-accent, #409eff) 35%, transparent);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 8px 20px rgba(37, 99, 235, 0.32);
 }
 
-.upload-hero-text {
-  min-width: 0;
-}
-
-.upload-title {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ml-ui-text, #e5eaf3);
-  line-height: 1.25;
-}
-
-.upload-subtitle {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--ml-ui-text-muted, #cfd3dc);
-  line-height: 1.35;
-}
-
-.font-cdn-notice {
-  margin: 12px 0 0;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid
-    color-mix(
-      in srgb,
-      var(--ml-ui-accent, #409eff) 35%,
-      var(--ml-ui-border, #4c4d4f)
-    );
-  background: color-mix(
-    in srgb,
-    var(--ml-ui-accent, #409eff) 12%,
-    var(--ml-ui-bg-fill, #262727)
-  );
-  color: var(--ml-ui-text-muted, #cfd3dc);
-  font-size: 11px;
-  line-height: 1.45;
-}
-
-.upload-actions {
+.brand-title {
   display: flex;
-  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.brand-name {
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--landing-text);
+}
+
+.brand-accent {
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  background: linear-gradient(105deg, #6aa8ff 0%, #2f7bff 48%, #1d4ed8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-version {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--landing-border-strong);
+  background: rgba(59, 130, 246, 0.1);
+  color: #9cc4ff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.hero-lede {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--landing-text);
+}
+
+.hero-support {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--landing-text-dim);
+}
+
+.hero-art {
+  justify-self: end;
+  width: min(100%, 320px);
+  max-height: 140px;
+  margin-inline-end: -8px;
+  opacity: 0.9;
+  overflow: hidden;
+}
+
+.hero-art :deep(.blueprint) {
+  max-height: 140px;
+  width: auto;
+  margin-inline-start: auto;
+}
+
+.work-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.glass-card {
+  display: flex;
   flex-direction: column;
-  min-height: 0;
-  gap: 0;
+  min-width: 0;
+  padding: 14px 14px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--landing-border);
+  background: linear-gradient(
+    180deg,
+    rgba(20, 31, 51, 0.78),
+    rgba(10, 17, 30, 0.86)
+  );
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.open-card {
+  gap: 8px;
 }
 
 .file-open-host {
@@ -707,13 +1228,20 @@ const isValidFile = (file: File): boolean => {
   min-height: 0;
 }
 
+.font-cdn-notice {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid
+    color-mix(in srgb, var(--landing-accent) 32%, var(--landing-border));
+  background: color-mix(in srgb, var(--landing-accent) 10%, transparent);
+  color: var(--landing-text-dim);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
 .settings-section {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 18px 20px;
-  background: var(--ml-ui-bg-fill, #262727);
-  border-left: 1px solid var(--ml-ui-border, #4c4d4f);
+  justify-content: flex-start;
 }
 
 .settings-header {
@@ -722,7 +1250,7 @@ const isValidFile = (file: File): boolean => {
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   padding: 0;
   border: none;
   background: transparent;
@@ -732,10 +1260,25 @@ const isValidFile = (file: File): boolean => {
 }
 
 .settings-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--ml-ui-text, #e5eaf3);
+  color: var(--landing-text);
+}
+
+.settings-title::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(
+    180deg,
+    #6aa8ff 0%,
+    var(--landing-accent-strong) 100%
+  );
 }
 
 .settings-chevron {
@@ -746,7 +1289,7 @@ const isValidFile = (file: File): boolean => {
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: rotate(45deg);
-  color: var(--ml-ui-text-muted, #cfd3dc);
+  color: var(--landing-text-dim);
   transition: transform 0.2s ease;
 }
 
@@ -758,7 +1301,7 @@ const isValidFile = (file: File): boolean => {
   display: grid;
   /* Six tracks so a row of three options is thirds and a row of two is halves. */
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px 12px;
+  gap: 8px 10px;
 }
 
 .settings-grid[hidden] {
@@ -768,7 +1311,7 @@ const isValidFile = (file: File): boolean => {
 .setting-block {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   grid-column: span 2;
 }
 
@@ -786,26 +1329,26 @@ const isValidFile = (file: File): boolean => {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--ml-ui-text-muted, #cfd3dc);
+  color: var(--landing-text-dim);
 }
 
 .pill-segment {
   display: flex;
   gap: 0;
-  border: 1.5px solid var(--ml-ui-border, #4c4d4f);
-  border-radius: 7px;
-  background: var(--ml-ui-bg, #1d1e1f);
+  border: 1px solid var(--landing-border-strong);
+  border-radius: 8px;
+  background: rgba(7, 12, 22, 0.55);
   overflow: hidden;
 }
 
 .pill-option {
   flex: 1;
-  padding: 6px 8px;
+  padding: 7px 8px;
   border: none;
   background: transparent;
   font-size: 11px;
   font-weight: 600;
-  color: var(--ml-ui-text-muted, #cfd3dc);
+  color: var(--landing-text-dim);
   cursor: pointer;
   text-align: center;
   white-space: nowrap;
@@ -815,35 +1358,90 @@ const isValidFile = (file: File): boolean => {
 }
 
 .pill-option:not(:last-child) {
-  border-right: 1px solid var(--ml-ui-border, #4c4d4f);
+  border-inline-end: 1px solid var(--landing-border);
 }
 
 .pill-option:hover:not(.is-active) {
-  background: color-mix(in srgb, var(--ml-ui-accent, #409eff) 8%, transparent);
-  color: var(--ml-ui-text, #e5eaf3);
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--landing-text);
 }
 
 .pill-option.is-active {
-  background: color-mix(in srgb, var(--ml-ui-accent, #409eff) 18%, transparent);
-  color: var(--ml-ui-accent, #409eff);
+  background: rgba(59, 130, 246, 0.22);
+  color: #9cc4ff;
 }
 
-/* Narrow viewports: stack upload + settings as two vertical rows */
-@media (max-width: 768px) {
-  .file-upload-container {
-    max-width: 100%;
-  }
+.landing-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--landing-border);
+  font-size: 12px;
+  color: var(--landing-text-faint);
+}
 
-  .upload-panel {
+.footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.footer-link {
+  color: var(--landing-text-dim);
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.footer-link:hover {
+  color: #9cc4ff;
+}
+
+.footer-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--landing-text-faint);
+  opacity: 0.55;
+}
+
+.footer-copyright {
+  color: var(--landing-text-faint);
+}
+
+@media (max-width: 900px) {
+  .hero {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
   }
 
-  .settings-section {
-    border-left: none;
-    border-top: 1px solid var(--ml-ui-border, #4c4d4f);
-    padding-top: 12px;
-    padding-bottom: 12px;
+  .hero-art {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    width: min(48%, 260px);
+    max-height: 110px;
+    margin: 0;
+    opacity: 0.22;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-copy {
+    max-width: 36rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .landing-inner {
+    padding: 8px 12px 10px;
+    gap: 8px;
+  }
+
+  .work-area {
+    grid-template-columns: 1fr;
   }
 
   .settings-header {
@@ -852,7 +1450,7 @@ const isValidFile = (file: File): boolean => {
   }
 
   .settings-section.is-expanded .settings-header {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .settings-chevron {
@@ -871,13 +1469,15 @@ const isValidFile = (file: File): boolean => {
   .setting-block--full {
     grid-column: 1 / -1;
   }
+
+  .hero-art {
+    display: none;
+  }
 }
 
 @media (max-width: 400px) {
-  .upload-main,
-  .settings-section {
-    padding-left: 14px;
-    padding-right: 14px;
+  .glass-card {
+    padding: 14px;
   }
 
   .settings-grid {
@@ -888,6 +1488,12 @@ const isValidFile = (file: File): boolean => {
   .setting-block--half,
   .setting-block--full {
     grid-column: auto;
+  }
+
+  .brand-mark {
+    width: 42px;
+    height: 42px;
+    font-size: 19px;
   }
 }
 </style>
