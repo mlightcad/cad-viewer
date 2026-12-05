@@ -27,8 +27,12 @@ const bridgeHtmlPath = path.join(outputDir, 'canteen-bridge.html')
 const multiZipPath = path.join(outputDir, 'canteen.zip')
 const multiExtractDir = path.join(outputDir, 'canteen-progressive')
 const multiViewerPath = path.join(multiExtractDir, 'viewer.html')
-const dwgUrl =
+// Prefer GitHub raw for CI reliability — jsDelivr occasionally returns 403
+// for this binary (same fallback idea as nodeFontLoader fonts.json).
+const dwgUrls = [
+  'https://raw.githubusercontent.com/mlightcad/cad-data/main/data/canteen.dwg',
   'https://cdn.jsdelivr.net/gh/mlightcad/cad-data@main/data/canteen.dwg'
+]
 const dwgPath = path.join(outputDir, 'canteen.dwg')
 const hostBridgeParentOrigin = process.env.HOST_BRIDGE_PARENT_ORIGIN?.trim()
 
@@ -59,16 +63,33 @@ for (const stale of [
   await fs.promises.rm(stale, { recursive: true, force: true })
 }
 
-if (!fs.existsSync(dwgPath)) {
-  console.log(`Downloading sample drawing from ${dwgUrl}`)
-  const response = await fetch(dwgUrl)
-  if (!response.ok) {
-    throw new Error(
-      `Failed to download canteen.dwg (${response.status} ${response.statusText})`
-    )
+async function downloadSampleDwg(destPath) {
+  const errors = []
+  for (const url of dwgUrls) {
+    console.log(`Downloading sample drawing from ${url}`)
+    try {
+      const response = await fetch(url)
+      if (!response.ok) {
+        errors.push(`${url} → ${response.status} ${response.statusText}`)
+        continue
+      }
+      const bytes = Buffer.from(await response.arrayBuffer())
+      if (bytes.length === 0) {
+        errors.push(`${url} → empty body`)
+        continue
+      }
+      await fs.promises.writeFile(destPath, bytes)
+      return
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      errors.push(`${url} → ${message}`)
+    }
   }
-  const bytes = Buffer.from(await response.arrayBuffer())
-  await fs.promises.writeFile(dwgPath, bytes)
+  throw new Error(`Failed to download canteen.dwg:\n  ${errors.join('\n  ')}`)
+}
+
+if (!fs.existsSync(dwgPath)) {
+  await downloadSampleDwg(dwgPath)
 }
 
 function runExport(scriptPath, label) {
